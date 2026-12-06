@@ -1,0 +1,141 @@
+// ================= 이야기 진행 =================
+if(!save.story){
+  save.story = { step:'c1_intro', pieces:[], flags:{} };
+  if(save.introSeen) save.story.funds = true; // 예전 저장은 시작 금화를 이미 받았음
+  persist();
+}
+if(save.story.step === 'c2_wait'){ save.story.step = 'c2_elmina'; persist(); } // 2장 준비 중이던 저장 이어받기
+
+const Story = {
+  step(){ return STEPS[save.story.step] || STEPS.c1_intro; },
+
+  goalText(){
+    if(this.stormLon !== null) return `폭풍을 뚫고 동경 ${this.step().storm.passLon}°까지 (지금 ${this.stormLon.toFixed(1)}°)`;
+    const g = this.step().goal; return typeof g === 'function' ? g() : g;
+  },
+  stormLon: null, // 폭풍 구간 안에 있을 때 내 경도
+
+  refreshGoal(){
+    const s = this.step();
+    $('goal').innerHTML = `<span class="chapTag">제${s.chap}장</span>${this.goalText()}`;
+  },
+
+  setStep(id){ save.story.step = id; persist(); this.refreshGoal(); },
+
+  addPiece(n){
+    if(save.story.pieces.includes(n)) return;
+    save.story.pieces.push(n); save.story.pieces.sort(); persist();
+  },
+
+  // 금색 화살표가 가리킬 곳
+  target(sea){
+    const t = this.step().target; if(!t) return null;
+    if(t.port){
+      const p = sea.ports.find(p => p.id === t.port);
+      return p ? { x:p.x, y:p.y, nm:p.nm } : null;
+    }
+    if(this.stormLon !== null){
+      const st = this.step().storm, [x, y] = geo(st.passLon + 1.5, -36);
+      return { x, y, nm:`동경 ${st.passLon}°` };
+    }
+    if(t.pt){ const [x, y] = geo(t.pt.lon, t.pt.lat); return { x, y, nm:t.pt.nm }; }
+    if(t.boss){
+      const b = BOSSES[t.boss], e = sea.enemies.find(e => e.bossId === t.boss && e.alive);
+      if(e) return { x:e.img.x, y:e.img.y, nm:b.nm, boss:true };
+      const [x, y] = geo(b.lon, b.lat);
+      return { x, y, nm:`${b.nm} 출몰 해역`, zone:true };
+    }
+    return null;
+  },
+
+  // 이야기 사건 하나 실행: 동작 → 조각 → 대화 → 다음 단계
+  fire(ev, done){
+    if(ev.run && STORY_RUN[ev.run]) STORY_RUN[ev.run]();
+    if(ev.piece) this.addPiece(ev.piece);
+    Dialog.play(ev.scene, () => {
+      if(ev.next) this.setStep(ev.next);
+      if(done) done();
+    });
+  },
+
+  // 항구에 들어갈 때 (사건이 이어지면 차례로 실행)
+  onPortEnter(p, done){
+    const on = this.step().onPort, ev = on && (on[p.id] || on.any);
+    if(ev && (!ev.when || ev.when())) this.fire(ev, () => this.onPortEnter(p, done));
+    else if(done) done();
+  },
+
+  // 항구에 생기는 특별 버튼
+  portAction(p){
+    const a = this.step().action;
+    return a && p && a.port === p.id ? a : null;
+  },
+
+  onBossDown(id){
+    save.story.flags['down_' + id] = true; persist(); // 같은 보스가 다시 나오지 않게
+    const ev = this.step().onBoss && this.step().onBoss[id];
+    if(!ev) return;
+    setTimeout(() => this.fire(ev), 1600); // 가라앉는 모습을 잠깐 보여 준 뒤
+  },
+
+  // 해적 보스 등장·퇴장 (바다에서 매 순간 확인)
+  bossZone(sea){
+    const id = this.step().boss; if(!id) return false;
+    const b = BOSSES[id], [bx, by] = geo(b.lon, b.lat), pl = sea.player.img;
+    return Math.hypot(pl.x - bx, pl.y - by) < 2600;
+  },
+
+  // 바다에서 매 순간: 보스, 바다 사건, 폭풍 구간
+  updateSea(sea){
+    this.updateBoss(sea);
+    if(!Dialog.open()) this.updateSeaEvent(sea);
+    if(!Dialog.open()) this.updateStorm(sea);
+  },
+
+  updateSeaEvent(sea){
+    const ev = this.step().seaEvent;
+    if(!ev || save.story.flags[ev.id] || !sea.player.alive || !ev.when(sea)) return;
+    save.story.flags[ev.id] = true; persist();
+    const pl = sea.player, h = pl.st.heading;
+    const n = ev.ship ? sea.spawnNeutral(ev.ship, ev.shipName, pl.img.x + Math.cos(h + 0.9)*260, pl.img.y + Math.sin(h + 0.9)*260, h) : null;
+    Dialog.play(ev.scene, () => { if(n) n.leaving = true; });
+  },
+
+  updateStorm(sea){
+    const st = this.step().storm;
+    if(!st || !sea.player.alive){ if(sea.forceStorm) sea.forceStorm = false; this.stormLon = null; return; }
+    const [lon, lat] = toLonLat(sea.player.img.x, sea.player.img.y);
+    if(st.zone(lon, lat) && lon < st.passLon){
+      this.stormLon = lon;
+      if(!sea.forceStorm){
+        sea.forceStorm = true; sea.wind.a = PI; // 폭풍이 닥치면 바로 서풍(서쪽으로 미는 바람)
+        if(!save.story.flags.stormSeen){ save.story.flags.stormSeen = true; persist(); Dialog.play(st.start); }
+      }
+      sea.wind.target = PI; sea.wind.t = 5; // 바람이 서쪽으로 밀어냄
+    } else if(sea.forceStorm){
+      sea.forceStorm = false; this.stormLon = null;
+      if(lon >= st.passLon){ // 통과!
+        sea.weather.t = 0.5; sea.wind.t = 0;
+        this.fire(st);
+      }
+    } else this.stormLon = null;
+    this.refreshGoal();
+  },
+
+  updateBoss(sea){
+    const id = this.step().boss; if(!id || !sea.player.alive || save.story.flags['down_' + id]) return;
+    const b = BOSSES[id], [bx, by] = geo(b.lon, b.lat), pl = sea.player.img;
+    const e = sea.enemies.find(e => e.bossId === id && e.alive);
+    if(!e){
+      if(Math.hypot(pl.x - bx, pl.y - by) < 1500 && !sea.enemies.some(x => x.alive)){
+        sea.spawnBoss(id, b, bx, by);
+        if(b.appear && !save.story.flags['appear_' + id]){
+          save.story.flags['appear_' + id] = true; persist();
+          Dialog.play(b.appear);
+        } else toast(`⚠ ${b.nm}이 나타났다!`);
+      }
+    } else if(Math.hypot(pl.x - e.img.x, pl.y - e.img.y) > 4500) sea.removeEnemy(e);
+  },
+};
+
+Story.refreshGoal();

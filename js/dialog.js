@@ -1,0 +1,105 @@
+// ================= 대화창 =================
+// 인물 얼굴: 모자·옷 모양만 다른 실루엣 (나중에 그림 파일로 바꾸면 돼요)
+function portrait(c){
+  const ink = c.old ? '#2b2116' : '#10181c', rim = 'rgba(243,236,217,.35)';
+  const hats = {
+    // 챙 넓은 모자 + 깃털
+    hero: `<ellipse cx="50" cy="35" rx="30" ry="6" fill="${ink}"/><path d="M33 34 Q34 18 50 17 Q66 18 67 34 Z" fill="${ink}"/><path d="M62 22 Q78 10 84 16 Q74 18 66 28 Z" fill="#c9a24a"/>`,
+    // 두건 + 수염
+    sailor: `<path d="M30 38 Q30 18 50 17 Q70 18 70 38 Q60 30 50 30 Q40 30 30 38 Z" fill="#8a2f2f"/><path d="M68 30 L80 40 L70 38 Z" fill="#8a2f2f"/><path d="M36 52 Q50 72 64 52 Q60 64 50 66 Q40 64 36 52 Z" fill="#6b6b6b"/>`,
+    // 스페인 투구(모리온) + 주름 깃
+    official: `<path d="M26 34 Q50 26 74 34 Q66 30 62 22 Q50 6 38 22 Q34 30 26 34 Z" fill="#9aa3a8"/><path d="M50 8 Q54 14 50 18 Q46 14 50 8 Z" fill="#9aa3a8"/><ellipse cx="50" cy="73" rx="22" ry="6" fill="#efe8d6"/>`,
+    // 머릿수건
+    merchant: `<path d="M28 60 Q24 26 50 18 Q76 26 72 60 Q68 40 50 34 Q32 40 28 60 Z" fill="#c98f3a"/>`,
+    // 군모 + 콧수염
+    officer: `<path d="M32 32 L68 32 L64 18 Q50 12 36 18 Z" fill="${ink}"/><rect x="30" y="31" width="40" height="5" rx="2" fill="#c9a24a"/><path d="M40 55 Q50 50 60 55 Q50 58 40 55 Z" fill="#3a2a1a"/>`,
+    // 네덜란드: 높은 모자 + 주름 깃
+    dutch: `<path d="M34 34 L38 10 Q50 6 62 10 L66 34 Z" fill="${ink}"/><ellipse cx="50" cy="35" rx="26" ry="5" fill="${ink}"/><rect x="37" y="27" width="26" height="4" fill="#e07b1f"/><ellipse cx="50" cy="73" rx="24" ry="7" fill="#f6f1e4"/>`,
+    // 신부: 두건 + 흰 깃
+    priest: `<path d="M26 64 Q24 22 50 20 Q76 22 74 64 Q68 38 50 34 Q32 38 26 64 Z" fill="#2a2a36"/><rect x="44" y="68" width="12" height="7" rx="2" fill="#f3ecd9"/>`,
+    // 터번 + 수염
+    corsair: `<path d="M28 36 Q26 14 50 12 Q74 14 72 36 Q62 28 50 28 Q38 28 28 36 Z" fill="#e8e0cc"/><path d="M34 26 Q50 20 66 26" stroke="#c9533b" stroke-width="3" fill="none"/><path d="M36 54 Q50 74 64 54 Q60 66 50 68 Q40 66 36 54 Z" fill="#1a1410"/>`,
+  };
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" rx="14" fill="${c.bg || '#33454d'}"/>
+    <path d="M14 100 Q16 74 50 70 Q84 74 86 100 Z" fill="${ink}"/>
+    <circle cx="50" cy="46" r="17" fill="${ink}"/>
+    ${hats[c.look] || ''}
+    <rect x="1" y="1" width="98" height="98" rx="13" fill="none" stroke="${rim}" stroke-width="2"/>
+  </svg>`;
+}
+
+const Dialog = (() => {
+  const $box = $('dialog'), $face = $('dFace'), $name = $('dName'), $text = $('dText'), $choices = $('dChoices'), $next = $('dNext');
+  const slow = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let queue = [], onDone = null, typing = null, full = '', waitingChoice = false;
+  const open = () => !$box.hidden;
+
+  function show(line){
+    if(line.run){ STORY_RUN[line.run] && STORY_RUN[line.run](); step(); return; }
+    if(line.choice){
+      waitingChoice = true; $next.hidden = true;
+      $choices.innerHTML = line.choice.map((c, i) => `<button data-i="${i}">${c.t}</button>`).join('');
+      $choices.hidden = false;
+      $choices.onclick = e => {
+        const b = e.target.closest('button[data-i]'); if(!b) return;
+        const c = line.choice[Number(b.dataset.i)];
+        waitingChoice = false; $choices.hidden = true; $choices.innerHTML = '';
+        queue = [...(c.reply || []), ...queue];
+        step();
+      };
+      return;
+    }
+    const [who, words] = line, c = CHARS[who] || CHARS.narr;
+    const nm = typeof c.nm === 'function' ? c.nm() : c.nm;
+    full = words.replace(/주앙/g, HERO());
+    $box.dataset.kind = who === 'narr' || who === 'sys' || who === 'title' ? who : 'talk';
+    $face.innerHTML = c.look ? portrait(c) : '';
+    $face.hidden = !c.look;
+    $name.textContent = nm || '';
+    $name.hidden = !nm;
+    $next.hidden = true;
+    clearInterval(typing);
+    if(slow){ $text.textContent = full; $next.hidden = false; return; }
+    let i = 0; $text.textContent = '';
+    typing = setInterval(() => {
+      i += 2; $text.textContent = full.slice(0, i);
+      if(i >= full.length){ clearInterval(typing); typing = null; $next.hidden = false; }
+    }, 28);
+  }
+
+  function step(){
+    if(!queue.length){ close(); return; }
+    show(queue.shift());
+  }
+
+  function close(){
+    clearInterval(typing); typing = null;
+    $box.hidden = true;
+    const f = onDone; onDone = null;
+    if(f) f();
+  }
+
+  function advance(){
+    if(waitingChoice) return;
+    if(typing){ clearInterval(typing); typing = null; $text.textContent = full; $next.hidden = false; return; }
+    step();
+  }
+
+  $box.addEventListener('click', e => { if(!e.target.closest('#dChoices')) advance(); });
+  document.addEventListener('keydown', e => {
+    if(open() && !waitingChoice && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); advance(); }
+  });
+
+  // 장면 재생: 끝나면 done() 호출
+  function play(id, done){
+    const lines = SCENES[id];
+    if(!lines){ if(done) done(); return; }
+    const sea = seaScene(); if(sea){ sea.gasId = null; } held.L = held.R = false;
+    queue = lines.slice(); onDone = done || null;
+    $box.hidden = false; $choices.hidden = true;
+    step();
+  }
+
+  return { play, open };
+})();

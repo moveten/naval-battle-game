@@ -21,7 +21,7 @@
   <div class="stat"><span>짐</span><b id="cargoN">0/40</b></div>
   <div class="stat pos" id="pos">북위 38.6° · 서경 9.7°</div>
 </div>
-<div class="hud" id="kills">격침 0</div>
+<div class="hud" id="goal"></div>
 <div class="hud" id="right" aria-label="나침반">
   <svg id="compass" viewBox="0 0 48 48">
     <circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-opacity=".35"/>
@@ -49,20 +49,21 @@
 <div id="hint">왼쪽 화면 어디든 누르면 가속 · 오른손 회전<br><small>바람(파란 화살표)을 등지면 빨라요 · 해안 가까이 가면 항구 발견</small></div>
 <div id="toast"></div>
 
-<!-- 침몰 -->
-<div class="overlay" id="over" hidden><p id="overTitle">침몰했습니다</p><p id="overSub"></p><button class="primary" id="again">다시 출항</button></div>
-
-<!-- 이야기 시작 -->
-<div class="overlay" id="intro" hidden>
-  <div class="sheet story">
-    <p class="chap">제1장</p>
-    <h2>1600년, 리스본</h2>
-    <p>1578년, 아버지는 세바스티앙 왕을 따라 아프리카 원정에 나섰다가 돌아오지 못했다.</p>
-    <p>가문에 남은 것은 낡은 배 한 척, 그리고 아버지가 남긴 찢어진 해도 한 조각.</p>
-    <p>해도 귀퉁이에 희미한 글씨가 남아 있다. <em>“동방의 끝, 황금의 섬.”</em></p>
-    <button class="primary" id="introGo">항해를 준비한다</button>
+<!-- 대화창 -->
+<div id="dialog" hidden>
+  <div class="dPanel" role="dialog" aria-live="polite">
+    <div class="dFace" id="dFace"></div>
+    <div class="dBody">
+      <p class="dName" id="dName"></p>
+      <p class="dText" id="dText"></p>
+      <div class="dChoices" id="dChoices" hidden></div>
+    </div>
+    <span class="dNext" id="dNext" aria-hidden="true">▼</span>
   </div>
 </div>
+
+<!-- 침몰 -->
+<div class="overlay" id="over" hidden><p id="overTitle">침몰했습니다</p><p id="overSub"></p><button class="primary" id="again">다시 출항</button></div>
 
 <!-- 항구 -->
 <div class="overlay" id="port" hidden>
@@ -73,6 +74,7 @@
     <p class="desc" id="pDesc"></p>
     <p class="status" id="pStatus"></p>
     <div class="menu">
+      <button class="wide story" id="pStory" hidden></button>
       <button id="pRepair">수리</button>
       <button id="pCrew">선원 모집</button>
       <button id="pShip">조선소 · 강화</button>
@@ -104,17 +106,30 @@
   </div>
 </div>
 
+<!-- 해도 조각 -->
+<div class="overlay" id="pieces" hidden>
+  <div class="sheet pieceSheet">
+    <h2>아버지의 해도</h2>
+    <p class="gold" id="piecesInfo"></p>
+    <div class="pieceGrid" id="pieceGrid"></div>
+    <button class="primary" id="piecesClose">지도로 돌아가기</button>
+  </div>
+</div>
+
 <!-- 세계 지도 -->
 <div class="overlay" id="map" hidden>
   <div class="mapHead"><b>세계 지도</b><span id="mapInfo"></span></div>
   <canvas id="mapCanvas"></canvas>
-  <button class="primary" id="mapClose">닫기</button>
+  <div class="mapBtns"><button class="primary" id="mapClose">닫기</button><button class="reset" id="piecesBtn">📜 해도 조각</button><button class="reset" id="resetBtn">처음부터 다시</button></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/world.js"></script>
 <script src="js/trade.js"></script>
+<script src="js/story.js"></script>
+<script src="js/dialog.js"></script>
+<script src="js/quest.js"></script>
 <script src="js/sea.js"></script>
 <script src="js/board.js"></script>
 <script src="js/duel.js"></script>

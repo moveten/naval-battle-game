@@ -1,5 +1,5 @@
 // ================= 항구·정비소·지도·이야기 화면 =================
-const $port = $('port'), $map = $('map'), $intro = $('intro'), $dock = $('dockBtn');
+const $port = $('port'), $map = $('map'), $dock = $('dockBtn');
 const seaScene = () => game.scene.getScene('sea');
 
 // ---------- 항구 ----------
@@ -16,7 +16,23 @@ function portStatus(){
   const need = pl.maxCrew - pl.crew, n = Math.min(need, Math.floor(save.gold / CREW_COST));
   $('pCrew').textContent = need === 0 ? '선원 모집 · 가득 참' : `선원 모집 · ${n}명 ${n*CREW_COST} 금화`;
   $('pCrew').disabled = n === 0;
+  renderStoryBtn();
 }
+
+// 이야기 단계에 따라 항구에 생기는 특별 버튼
+function renderStoryBtn(){
+  const p = seaScene().inPort, a = Story.portAction(p), b = $('pStory');
+  b.hidden = !a; if(!a) return;
+  const ok = !a.when || a.when();
+  b.textContent = ok ? a.label : `${a.label} · 금화가 모자라요`;
+  b.disabled = !ok;
+}
+$('pStory').addEventListener('click', () => {
+  const p = seaScene().inPort, a = Story.portAction(p);
+  if(!a || (a.when && !a.when())) return;
+  $port.hidden = true;
+  Story.fire(a, () => Story.onPortEnter(p, () => { portStatus(); $port.hidden = false; }));
+});
 
 function openPort(sea, p){
   sea.inPort = p; sea.gasId = null; held.L = held.R = false;
@@ -32,14 +48,8 @@ function openPort(sea, p){
   $('pRumor').hidden = true;
   $dock.hidden = true; sea.dockShown = null;
   portStatus();
-  if(!save.introSeen){ $intro.hidden = false; return; }
-  $port.hidden = false;
+  Story.onPortEnter(p, () => { save.introSeen = true; persist(); portStatus(); $port.hidden = false; });
 }
-
-$('introGo').addEventListener('click', () => {
-  save.introSeen = true; addGold(150); $intro.hidden = true; portStatus(); $port.hidden = false;
-  toast('아버지가 남긴 금화 150닢을 받았다');
-});
 
 $dock.addEventListener('click', () => { const sea = seaScene(); if(sea.nearPort) openPort(sea, sea.nearPort); });
 
@@ -128,12 +138,42 @@ function drawMap(){
   ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, -6); ctx.lineTo(-3, 0); ctx.lineTo(-6, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
   ctx.strokeStyle = 'rgba(201,162,74,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 13, 0, PI*2); ctx.stroke();
+  const goal = Story.target(sea);
+  if(goal){
+    const gx = ox + goal.x*s, gy = oy + goal.y*s;
+    ctx.strokeStyle = '#f3c95a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(gx, gy, 9, 0, PI*2); ctx.stroke();
+    ctx.font = 'bold 12px "Gowun Batang", serif'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3;
+    ctx.strokeText('목표: ' + goal.nm, gx + 12, gy + 16); ctx.fillStyle = '#f3dfa0'; ctx.fillText('목표: ' + goal.nm, gx + 12, gy + 16);
+  }
   const n = PORTS.filter(p => save.found[p.id]).length;
-  $('mapInfo').textContent = `발견한 항구 ${n} / ${PORTS.length}`;
+  $('mapInfo').textContent = `발견한 항구 ${n}/${PORTS.length} · 해도 조각 ${save.story.pieces.length}/6`;
 }
 $('mapBtn').addEventListener('click', () => {
   const sea = seaScene(); if(sea.inPort || sea.boarding) return;
   sea.mapOpen = true; sea.gasId = null; $map.hidden = false; drawMap();
 });
-$('mapClose').addEventListener('click', () => { $map.hidden = true; seaScene().mapOpen = false; });
+$('mapClose').addEventListener('click', () => { $map.hidden = true; seaScene().mapOpen = false; resetArm(false); });
+
+// ---------- 해도 조각 ----------
+function renderPieces(){
+  const have = save.story.pieces;
+  $('piecesInfo').textContent = have.length === 6 ? '여섯 조각이 모두 모였다. 섬의 위치가 드러난다.' : `모은 조각 ${have.length}/6 · 모두 모으면 황금의 섬이 지도에 나타나요`;
+  $('pieceGrid').innerHTML = [1, 2, 3, 4, 5, 6].map(n => {
+    const p = PIECES[n];
+    return have.includes(n)
+      ? `<div class="piece got p${n}"><b>조각 ${n}</b><span class="where">${p.place}</span><span class="clue">${p.clue}</span></div>`
+      : `<div class="piece missing"><b>?</b><span class="where">아직 찾지 못했어요</span></div>`;
+  }).join('');
+}
+$('piecesBtn').addEventListener('click', () => { $map.hidden = true; renderPieces(); $('pieces').hidden = false; });
+$('piecesClose').addEventListener('click', () => { $('pieces').hidden = true; $map.hidden = false; drawMap(); });
+
+// 처음부터 다시 (두 번 눌러야 지워짐)
+let resetArmed = false;
+function resetArm(on){ resetArmed = on; $('resetBtn').textContent = on ? '정말 지울까요? 한 번 더 누르면 처음부터' : '처음부터 다시'; $('resetBtn').classList.toggle('danger', on); }
+$('resetBtn').addEventListener('click', () => {
+  if(!resetArmed){ resetArm(true); return; }
+  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('naval-save-v1'); } catch(e) {}
+  location.reload();
+});
 window.addEventListener('resize', () => { if(!$map.hidden) drawMap(); });

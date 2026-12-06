@@ -78,6 +78,14 @@ function addCargo(gid, q, totalCost){
   c.q += q; c.c += totalCost;
 }
 function clearCargo(){ save.cargo = {}; persist(); }
+const cargoQ = gid => (save.cargo[gid] ? save.cargo[gid].q : 0);
+function removeCargo(gid, q){
+  const c = save.cargo[gid]; if(!c) return;
+  const avg = c.c / c.q, n = Math.min(q, c.q);
+  c.q -= n; c.c -= avg*n;
+  if(c.q <= 0) delete save.cargo[gid];
+  persist();
+}
 
 // 받침에 따라 을/를
 const eul = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c % 28 ? '을' : '를'; };

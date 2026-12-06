@@ -25,7 +25,7 @@ button{ font-family:inherit; }
 .bar i{ display:block; height:100%; width:100%; transition:width .15s; }
 #hullF{ background:var(--brass); } #sailF{ background:var(--ink); }
 .stat b{ color:var(--brass); }
-#kills{ left:50%; transform:translateX(-50%); font-size:.95rem; white-space:nowrap; }
+#goal{ left:50%; transform:translateX(-50%); font-size:.95rem; white-space:nowrap; }
 #right{ right:calc(env(safe-area-inset-right,0px) + 12px); padding:6px; border-radius:50%; }
 #compass{ width:48px; height:48px; display:block; }
 #needle, #windArrow{ transform-origin:24px 24px; }
@@ -54,7 +54,7 @@ button{ font-family:inherit; }
 #dhud .vs{ font-weight:700; color:var(--brass); }
 
 body:not(.boarding) #bhud, body:not(.duel) #dhud, body:not(.duel) #duelBtns{ display:none; }
-body.boarding #left, body.boarding #right, body.boarding #kills, body.boarding #turn, body.boarding #throttle, body.boarding body.duel #bhud{ display:none; }
+body.boarding #left, body.boarding #right, body.boarding #goal, body.boarding #turn, body.boarding #throttle, body.boarding body.duel #bhud{ display:none; }
 
 #hint{ position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 112px); transform:translateX(-50%);
   background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 16px; font-size:.92rem;
@@ -147,3 +147,65 @@ body.boarding #left, body.boarding #right, body.boarding #kills, body.boarding #
 
 .overlay{ z-index:40; }
 #toast{ z-index:60; }
+
+/* ===== 이야기 목표 ===== */
+#goal{ max-width:calc(100vw - 360px); text-align:center; font-size:.85rem; line-height:1.4; white-space:normal; }
+#goal .chapTag{ display:inline-block; margin-right:6px; padding:0 7px; border-radius:8px; background:rgba(201,162,74,.28); color:var(--brass); font-size:.75rem; font-weight:700; }
+@media (max-width:640px){ #goal{ top:calc(env(safe-area-inset-top,0px) + 170px); max-width:80vw; } }
+.menu .story{ background:rgba(201,162,74,.22); border-color:var(--brass); color:var(--ink); }
+.menu .story:disabled{ opacity:.6; }
+.mapBtns{ display:flex; gap:10px; align-items:center; }
+.mapBtns .reset{ margin-top:8px; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:transparent; color:var(--ink); font:700 .85rem "Gowun Batang",serif; cursor:pointer; }
+.mapBtns .reset.danger{ border-color:var(--blood); background:var(--blood); color:#fff; }
+
+/* ===== 대화창 ===== */
+#dialog{ position:fixed; inset:0; z-index:50; display:flex; align-items:flex-end; justify-content:center; padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px); background:linear-gradient(to top, rgba(6,20,27,.7), rgba(6,20,27,.15) 60%); cursor:pointer; }
+#dialog[hidden]{ display:none; }
+.dPanel{ position:relative; display:flex; gap:14px; align-items:flex-start; width:min(760px,100%); min-height:118px; padding:14px 16px; border-radius:16px; background:rgba(14,32,40,.94); border:1px solid var(--brass); box-shadow:0 8px 28px rgba(0,0,0,.45); }
+.dFace{ flex:none; width:92px; height:92px; }
+.dFace[hidden]{ display:none; }
+.dFace svg{ width:100%; height:100%; display:block; }
+.dBody{ flex:1; min-width:0; }
+.dName{ margin:0 0 4px; color:var(--brass); font-weight:700; font-size:.95rem; }
+.dName[hidden]{ display:none; }
+.dText{ margin:0; font-size:1.02rem; line-height:1.65; min-height:3.2em; }
+#dialog[data-kind="narr"] .dText{ font-style:italic; color:#e3dccb; }
+#dialog[data-kind="sys"] .dText{ color:#f3dfa0; font-weight:700; text-align:center; padding-top:.6em; }
+.dNext{ position:absolute; right:14px; bottom:8px; color:var(--brass); font-size:.8rem; animation:dBob 1s ease-in-out infinite; }
+.dNext[hidden]{ display:none; }
+@keyframes dBob{ 50%{ transform:translateY(3px); } }
+.dChoices{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.dChoices[hidden]{ display:none; }
+.dChoices button{ text-align:left; padding:11px 14px; border-radius:10px; border:1px solid var(--brass); background:rgba(201,162,74,.15); color:var(--ink); font:700 .95rem "Gowun Batang",serif; cursor:pointer; }
+.dChoices button:hover, .dChoices button:focus-visible{ background:var(--brass); color:#2a1a0c; outline:none; }
+@media (max-height:520px){ .dPanel{ min-height:96px; padding:10px 14px; } .dFace{ width:76px; height:76px; } .dText{ font-size:.95rem; } }
+@media (prefers-reduced-motion: reduce){ .dNext{ animation:none; } }
+#dialog[data-kind="title"] .dText{ text-align:center; font-size:1.6rem; font-weight:700; color:var(--brass); letter-spacing:.04em; padding-top:.5em; }
+
+/* ===== 해도 조각 ===== */
+.pieceSheet{ width:min(620px,100%); }
+.pieceGrid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin:8px 0 4px; }
+.piece{ min-height:118px; padding:12px 12px 14px; display:flex; flex-direction:column; gap:4px; line-height:1.4; }
+.piece b{ font-size:.95rem; }
+.piece .where{ font-size:.75rem; opacity:.75; }
+.piece .clue{ font-size:.85rem; }
+.piece.got{ background:linear-gradient(160deg, #efe2bd, #d9c38f); color:#3a2a14; box-shadow:0 3px 10px rgba(0,0,0,.35); }
+.piece.got b{ color:#7a4a14; }
+.piece.p1{ clip-path:polygon(0 4%, 18% 0, 46% 3%, 72% 0, 100% 5%, 97% 38%, 100% 70%, 96% 100%, 60% 96%, 30% 100%, 3% 95%, 0 60%); }
+.piece.p2{ clip-path:polygon(3% 0, 35% 4%, 66% 0, 100% 3%, 96% 30%, 100% 62%, 97% 100%, 70% 95%, 38% 100%, 0 97%, 4% 66%, 0 30%); }
+.piece.p3{ clip-path:polygon(0 2%, 30% 0, 58% 5%, 100% 0, 97% 34%, 100% 66%, 95% 97%, 64% 100%, 28% 95%, 0 100%, 3% 64%, 0 32%); }
+.piece.p4{ clip-path:polygon(2% 3%, 40% 0, 70% 4%, 100% 0, 98% 40%, 100% 74%, 97% 100%, 58% 97%, 26% 100%, 0 96%, 3% 58%, 0 26%); }
+.piece.p5{ clip-path:polygon(0 0, 28% 4%, 60% 0, 97% 3%, 100% 34%, 96% 68%, 100% 100%, 66% 95%, 34% 100%, 3% 97%, 0 66%, 4% 34%); }
+.piece.p6{ clip-path:polygon(4% 0, 34% 3%, 64% 0, 100% 4%, 97% 36%, 100% 68%, 96% 97%, 62% 100%, 32% 96%, 0 100%, 2% 62%, 0 30%); }
+.piece.missing{ border:2px dashed var(--line); border-radius:10px; align-items:center; justify-content:center; text-align:center; opacity:.7; }
+.piece.missing b{ font-size:1.6rem; color:var(--brass); }
+@media (max-width:420px){ .pieceGrid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@media (max-height:520px){ .piece{ min-height:92px; padding:9px 10px; } .piece .clue{ font-size:.8rem; } }
+@media (max-height:520px){
+  .pieceSheet{ width:min(760px,100%); padding:10px 14px; }
+  .pieceSheet h2{ font-size:1.15rem; margin:0; }
+  .pieceSheet .gold{ margin:2px 0 4px; font-size:.82rem; }
+  .pieceGrid{ gap:8px; margin:4px 0 2px; }
+  .piece{ min-height:78px; padding:7px 10px 9px; gap:2px; }
+  .pieceSheet .primary{ margin-top:8px; padding:9px 20px; }
+}

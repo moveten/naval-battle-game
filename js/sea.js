@@ -29,11 +29,12 @@ class Sea extends Phaser.Scene {
     this.drawShip('ship_torn', 0x4a2a14, 0x8a5a32, 0xf3ecd9, 0xc9a24a, true);
     this.drawShip('enemy', 0x2b1e18, 0x5a4030, 0x3b3633, 0xc9533b, false);
     this.drawShip('enemy_torn', 0x2b1e18, 0x5a4030, 0x3b3633, 0xc9533b, true);
+    this.drawShip('dutch', 0x3a2a1a, 0x7a5a3a, 0xf6f1e4, 0xe07b1f, false);
   }
 
   create(){
     this.makeTextures();
-    kills = 0; $kills.textContent = `격침 0 · 최고 ${save.best}`;
+    kills = 0; Story.refreshGoal();
     $over.hidden = true; $('overTitle').textContent = '침몰했습니다';
     showGold();
     this.grapple = 0; this.boarding = false; this.inPort = null; this.mapOpen = false;
@@ -65,10 +66,12 @@ class Sea extends Phaser.Scene {
     this.player = this.makeShip(start.x, start.y, 'ship', true, 0);
     this.player.st.heading = start.out; this.player.img.rotation = start.out;
     this.enemies = []; this.enemyT = 45;
+    this.neutrals = []; this.forceStorm = false; Story.stormLon = null;
     this.fxHigh = this.add.graphics().setDepth(5);
     this.ballG = this.add.graphics().setDepth(5); this.balls = [];
     this.hpG = this.add.graphics().setDepth(6);
     this.uiG = this.add.graphics().setScrollFactor(0).setDepth(20);
+    this.goalLabel = this.add.text(0, 0, '', { fontFamily:FONT, fontSize:'14px', fontStyle:'bold', color:'#f3dfa0', stroke:'#0b1e26', strokeThickness:4 }).setScrollFactor(0).setDepth(21).setOrigin(0.5);
     this.dark = this.add.rectangle(0, 0, 4000, 4000, 0x061018, 1).setOrigin(0).setScrollFactor(0).setDepth(15).setAlpha(0);
     this.stormG = this.add.graphics().setScrollFactor(0).setDepth(16);
     this.rain = Array.from({ length:90 }, () => ({ x:Math.random()*2000, y:Math.random()*1200, s:500 + Math.random()*300 }));
@@ -264,7 +267,7 @@ class Sea extends Phaser.Scene {
     const side = rel > 0 ? 1 : -1;
     if(sh.reload[side] > 0) return;
     sh.reload[side] = this.reloadTime(sh);
-    const dmg = sh.isPlayer ? stat.dmg() : DMG + Math.min(sh.lvl, 6);
+    const dmg = sh.isPlayer ? stat.dmg() : (sh.bossDmg || DMG + Math.min(sh.lvl, 6));
     const h = sh.st.heading, dir = h + side*PI/2, lead = dist / BALL_SPEED;
     const ax = t.img.x + t.st.vx*lead, ay = t.img.y + t.st.vy*lead;
     for(const k of [-22, 0, 22]){
@@ -323,7 +326,6 @@ class Sea extends Phaser.Scene {
 
   addKill(gold, msg){
     kills++; if(kills > save.best){ save.best = kills; persist(); }
-    $kills.textContent = `격침 ${kills} · 최고 ${save.best}`;
     addGold(gold); toast(`${msg} +${gold} 금화`);
     this.enemyT = 50 + Math.random()*40;
   }
@@ -349,7 +351,62 @@ class Sea extends Phaser.Scene {
     this.tweens.add({ targets:t.img, scaleY:0.25, scaleX:0.8, angle:t.img.angle + 35, alpha:0, duration:2600, ease:'Quad.easeIn',
       onComplete:() => { if(!t.isPlayer){ t.img.destroy(); this.enemies = this.enemies.filter(e => e !== t); } } });
     if(t.isPlayer) this.time.delayedCall(1800, () => this.gameOver('침몰했습니다'));
-    else { this.addKill(GOLD_SINK, '해적선 격침!'); this.repair(this.player); }
+    else {
+      if(t.bossLabel){ t.bossLabel.destroy(); t.bossLabel = null; }
+      this.addKill(GOLD_SINK, t.bossId ? `${BOSSES[t.bossId].nm} 격침!` : '해적선 격침!'); this.repair(this.player);
+      if(t.bossId) Story.onBossDown(t.bossId);
+    }
+  }
+
+  // 이야기 보스 등장
+  spawnBoss(id, b, bx, by){
+    let x = bx, y = by;
+    for(let i = 0; i < 20 && isLand(x, y); i++){ x = bx + (Math.random() - .5)*400; y = by + (Math.random() - .5)*400; }
+    const e = this.makeShip(x, y, 'enemy', false, b.lvl);
+    e.bossId = id; e.maxHull = e.hull = b.hull; e.maxCrew = e.crew = b.crew; e.bossDmg = b.dmg;
+    e.st.heading = Math.atan2(this.player.img.y - y, this.player.img.x - x);
+    e.img.setScale(1.15);
+    e.bossLabel = this.add.text(x, y - 62, b.nm, { fontFamily:FONT, fontSize:'15px', fontStyle:'bold', color:'#ffb4a3', stroke:'#0b1e26', strokeThickness:4 }).setOrigin(0.5).setDepth(7);
+    this.enemies.push(e);
+    return e;
+  }
+
+  distToPort(id){
+    const p = this.ports.find(p => p.id === id), pl = this.player.img;
+    return p ? Math.hypot(p.x - pl.x, p.y - pl.y) : Infinity;
+  }
+
+  // 싸우지 않는 배 (이야기 장면용)
+  spawnNeutral(key, nm, x, y, heading){
+    for(let i = 0; i < 12 && isLand(x, y); i++){ x += (Math.random() - .5)*300; y += (Math.random() - .5)*300; }
+    const n = { img:this.add.image(x, y, key).setDepth(4).setRotation(heading), heading, leaving:false, t:0 };
+    n.label = this.add.text(x, y - 46, nm, { fontFamily:FONT, fontSize:'14px', fontStyle:'bold', color:'#ffd2a1', stroke:'#0b1e26', strokeThickness:4 }).setOrigin(0.5).setDepth(7);
+    this.neutrals.push(n);
+    return n;
+  }
+
+  updateNeutrals(dt){
+    const pl = this.player.img;
+    for(const n of [...this.neutrals]){
+      n.t += dt;
+      if(n.leaving){ // 내 배에서 멀어지는 쪽으로 천천히 떠남
+        const away = Math.atan2(n.img.y - pl.y, n.img.x - pl.x);
+        n.heading += W(away - n.heading) * Math.min(1, dt*0.8);
+      }
+      const sp = n.leaving ? 140 : 40, nx = n.img.x + Math.cos(n.heading)*sp*dt, ny = n.img.y + Math.sin(n.heading)*sp*dt;
+      if(!isLand(nx, ny)){ n.img.x = nx; n.img.y = ny; } else n.heading += 0.8*dt;
+      n.img.rotation = n.heading;
+      n.label.setPosition(n.img.x, n.img.y - 46);
+      if((n.leaving && Math.hypot(n.img.x - pl.x, n.img.y - pl.y) > 1800) || n.t > 90){
+        n.img.destroy(); n.label.destroy(); this.neutrals = this.neutrals.filter(x => x !== n);
+      }
+    }
+  }
+
+  removeEnemy(e){
+    e.alive = false; e.img.destroy();
+    if(e.bossLabel){ e.bossLabel.destroy(); e.bossLabel = null; }
+    this.enemies = this.enemies.filter(x => x !== e);
   }
 
   startBoarding(e){
@@ -368,10 +425,12 @@ class Sea extends Phaser.Scene {
       e.alive = false;
       this.floatText(e.img.x, e.img.y - 20, '나포!', '#c9a24a');
       this.tweens.add({ targets:e.img, alpha:0, duration:1200, onComplete:() => { e.img.destroy(); this.enemies = this.enemies.filter(x => x !== e); } });
-      this.addKill(GOLD_CAPTURE, '나포 성공!');
+      if(e.bossLabel){ e.bossLabel.destroy(); e.bossLabel = null; }
+      this.addKill(GOLD_CAPTURE, e.bossId ? `${BOSSES[e.bossId].nm} 나포!` : '나포 성공!');
       this.repair(pl);
       pl.crew = Math.min(pl.maxCrew, res.survivors + 3);
       this.loot();
+      if(e.bossId) Story.onBossDown(e.bossId);
     } else this.time.delayedCall(500, () => this.gameOver('백병전 패배'));
   }
 
@@ -388,7 +447,7 @@ class Sea extends Phaser.Scene {
   }
 
   update(time, delta){
-    if(this.inPort || this.mapOpen) return; // 항구·지도 화면에선 멈춤
+    if(this.inPort || this.mapOpen || Dialog.open()) return; // 항구·지도·대화 화면에선 멈춤
     const dt = Math.min(delta/1000, 0.05);
     const pl = this.player, s = pl.st, k = this.keys, w = this.wasd, cam = this.cameras.main;
     this.shakeCool -= dt;
@@ -411,6 +470,7 @@ class Sea extends Phaser.Scene {
 
     // 3) 폭풍
     const wt = this.weather; wt.t -= dt;
+    if(this.forceStorm){ if(!wt.storm) wt.t = 0; else wt.t = Math.max(wt.t, 5); } // 이야기 폭풍: 구간을 벗어날 때까지 계속
     if(wt.t <= 0){
       wt.storm = !wt.storm;
       wt.t = wt.storm ? 25 : 80 + Math.random()*40;
@@ -421,7 +481,14 @@ class Sea extends Phaser.Scene {
     const sg = this.stormG; sg.clear();
     if(wt.storm){
       wt.bolt -= dt;
-      if(wt.bolt <= 0){ wt.bolt = 3 + Math.random()*4; cam.flash(140, 210, 225, 255); cam.shake(200, 0.004); }
+      if(wt.bolt <= 0){
+        wt.bolt = this.forceStorm ? 2 + Math.random()*2.5 : 3 + Math.random()*4;
+        cam.flash(140, 210, 225, 255); cam.shake(200, 0.004);
+        if(this.forceStorm && pl.alive && Math.random() < 0.5){ // 폭풍의 곶: 번개가 배에 떨어짐
+          pl.hull -= 5; this.floatText(pl.img.x, pl.img.y - 30, '번개! 선체 -5', '#bfe3ff');
+          if(pl.hull <= 0) this.sink(pl);
+        }
+      }
       const SW2 = this.scale.width, SH2 = this.scale.height, wx = Math.cos(this.wind.a)*0.4;
       sg.lineStyle(1, 0xbfdbe6, 0.35);
       for(const r of this.rain){
@@ -481,14 +548,17 @@ class Sea extends Phaser.Scene {
     for(const sh of [pl, ...this.enemies]){ sh.reload['-1'] = Math.max(0, sh.reload['-1'] - dt); sh.reload['1'] = Math.max(0, sh.reload['1'] - dt); }
     this.enemyT -= dt;
     if(pl.alive && this.enemyT <= 0 && !this.enemies.some(e => e.alive)){
-      if(!portClose && this.spawnEnemy()) this.enemyT = 60 + Math.random()*40;
+      if(!portClose && !Story.bossZone(this) && this.spawnEnemy()) this.enemyT = 60 + Math.random()*40;
       else this.enemyT = 5;
     }
+    Story.updateSea(this);
+    if(Dialog.open()) return;
+    this.updateNeutrals(dt);
     let nearest = null, nd = Infinity;
     for(const e of [...this.enemies]){
       if(!e.alive) continue;
       const d = Math.hypot(e.img.x - pl.img.x, e.img.y - pl.img.y);
-      if(d > 2600){ e.alive = false; e.img.destroy(); this.enemies = this.enemies.filter(x => x !== e); this.enemyT = 30; continue; }
+      if(d > 2600 && !e.bossId){ this.removeEnemy(e); this.enemyT = 30; continue; }
       if(d < nd){ nd = d; nearest = e; }
     }
     this.nearestDist = nd;
@@ -588,6 +658,7 @@ class Sea extends Phaser.Scene {
       if(!e.alive) continue;
       hg.fillStyle(0x000000, .45).fillRect(e.img.x-30, e.img.y-46, 60, 6);
       hg.fillStyle(0xc9533b, 1).fillRect(e.img.x-30, e.img.y-46, 60*Math.max(0, e.hull)/e.maxHull, 6);
+      if(e.bossLabel) e.bossLabel.setPosition(e.img.x, e.img.y - 62);
     }
 
     this.water.tilePositionX = cam.scrollX + time*0.006;
@@ -601,6 +672,26 @@ class Sea extends Phaser.Scene {
       ug.fillStyle(0xc9a24a, 0.85).fillTriangle(gx, gy - 14, gx - 11, gy + 8, gx + 11, gy + 8);
     }
     const SW = this.scale.width, SH = this.scale.height, cx = SW/2, cy = SH/2;
+    // 이야기 목표: 화면 밖이면 금색 화살표, 화면 안이면 금색 고리
+    const goal = pl.alive ? Story.target(this) : null;
+    this.goalLabel.setVisible(false);
+    if(goal){
+      const gx = goal.x - cam.scrollX, gy = goal.y - cam.scrollY;
+      if(gx > 0 && gx < SW && gy > 0 && gy < SH){
+        if(!goal.boss){
+          const r = (goal.zone ? 150 : 48) + Math.sin(time/250)*6;
+          ug.lineStyle(3, 0xf3c95a, 0.75).strokeCircle(gx, gy, r);
+          this.goalLabel.setText(goal.nm).setPosition(gx, gy - r - 14).setVisible(!goal.zone || Math.hypot(gx - cx, gy - cy) > 120);
+        }
+      } else {
+        const a = Math.atan2(gy - cy, gx - cx), tx = Math.cos(a), ty = Math.sin(a);
+        const kk = Math.min((SW/2 - 60)/Math.max(Math.abs(tx), 1e-6), (SH/2 - 60)/Math.max(Math.abs(ty), 1e-6));
+        const px = cx + tx*kk, py = cy + ty*kk;
+        ug.fillStyle(0xf3c95a, 0.95).fillTriangle(px + tx*20, py + ty*20, px - ty*13 - tx*8, py + tx*13 - ty*8, px + ty*13 - tx*8, py - tx*13 - ty*8);
+        ug.lineStyle(2, 0x0b1e26, 0.8).strokeTriangle(px + tx*20, py + ty*20, px - ty*13 - tx*8, py + tx*13 - ty*8, px + ty*13 - tx*8, py - tx*13 - ty*8);
+        this.goalLabel.setText(goal.nm).setPosition(px - tx*30, py - ty*30).setVisible(true);
+      }
+    }
     for(const e of this.enemies){
       if(!e.alive) continue;
       const sx = e.img.x - cam.scrollX, sy = e.img.y - cam.scrollY;
@@ -623,6 +714,7 @@ class Sea extends Phaser.Scene {
     this.posT -= dt;
     if(this.posT <= 0){
       this.posT = 0.3;
+      Story.refreshGoal();
       const [lon, lat] = toLonLat(pl.img.x, pl.img.y);
       $pos.textContent = `${lat >= 0 ? '북위' : '남위'} ${Math.abs(lat).toFixed(1)}° · ${lon >= 0 ? '동경' : '서경'} ${Math.abs(lon).toFixed(1)}°`;
     }
