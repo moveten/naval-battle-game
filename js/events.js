@@ -234,7 +234,7 @@ const EVENTS = {
       sys('30초 동안 속도가 빨라진다'),
     ] },
 
-  scurvy: { w:20, when:c => c.voyage > 160 && c.pl.crew > 4,
+  scurvy: { w:20, when:c => c.voyage > 100 && c.pl.crew > 4, // 출항 100일이 넘으면
     lines:c => {
       const food = ['rice', 'olive', 'wine', 'sugar', 'herring', 'tea'].filter(id => cargoQ(id) >= 3);
       const loss = 2 + rnd(2);

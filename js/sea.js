@@ -253,7 +253,7 @@ class Sea extends Phaser.Scene {
   stepShip(sh, throttle, steer, dt, time, spin = 0){
     const s = sh.st, img = sh.img;
     const storm = this.weather.storm;
-    const windFx = 1 + (storm ? 0.35 : 0.25) * Math.cos(s.heading - this.wind.a);
+    const windFx = 1 + (storm ? 0.35 : (this.windK || 0.25)) * Math.cos(s.heading - this.wind.a);
     const sailPower = (0.45 + 0.55 * sh.sail/100) * (sh.isPlayer ? stat.speedMul() : 1) * windFx * Events.speedMul(this, sh.isPlayer);
     const target = throttle * MAX_SPEED * sailPower;
     let accel;
@@ -527,9 +527,13 @@ class Sea extends Phaser.Scene {
     }
 
     // 2) 바람 (천천히 바뀜)
+    const [plon, plat] = toLonLat(pl.img.x, pl.img.y), mon = this.forceStorm ? null : Calendar.monsoon(plon, plat);
+    this.monsoon = mon;
+    this.windK = mon ? mon.k : 0.25; // 바람이 배 속도에 주는 영향 (계절풍은 더 셈)
+    if(mon){ this.wind.target = mon.a + Math.sin(time/7000)*0.2; this.wind.t = 3; }
     this.wind.t -= dt;
     if(this.wind.t <= 0){ this.wind.t = 20 + Math.random()*15; this.wind.target = this.wind.a + (Math.random() - 0.5)*PI; }
-    this.wind.a += W(this.wind.target - this.wind.a) * Math.min(1, dt*0.3);
+    this.wind.a += W(this.wind.target - this.wind.a) * Math.min(1, dt*(mon ? 0.8 : 0.3));
 
     // 3) 폭풍
     const wt = this.weather; wt.t -= dt;
@@ -617,6 +621,9 @@ class Sea extends Phaser.Scene {
     Story.updateSea(this);
     if(Dialog.open()) return;
     Events.update(this, dt);
+    if(Dialog.open()) return;
+    Calendar.tick(dt);
+    Calendar.showPending(this);
     if(Dialog.open()) return;
     this.updateNeutrals(dt);
     let nearest = null, nd = Infinity;
@@ -789,6 +796,9 @@ class Sea extends Phaser.Scene {
       Story.refreshGoal();
       const [lon, lat] = toLonLat(pl.img.x, pl.img.y);
       $pos.textContent = `${lat >= 0 ? '북위' : '남위'} ${Math.abs(lat).toFixed(1)}° · ${lon >= 0 ? '동경' : '서경'} ${Math.abs(lon).toFixed(1)}°`;
+      $('date').textContent = `${Calendar.fmt()} · 출항 ${Math.floor((this.voyageT || 0) / DAY_SEC)}일째`;
+      $('monsoon').hidden = !this.monsoon;
+      if(this.monsoon) $('monsoon').textContent = `🌀 ${this.monsoon.nm}`;
     }
   }
 }

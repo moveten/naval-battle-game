@@ -20,6 +20,8 @@
   <div class="stat"><span>선원</span><b id="crew">20</b></div>
   <div class="stat"><span>짐</span><b id="cargoN">0/40</b></div>
   <div class="stat pos" id="pos">북위 38.6° · 서경 9.7°</div>
+  <div class="stat date" id="date">1600년 3월 1일</div>
+  <div class="stat monsoon" id="monsoon" hidden></div>
 </div>
 <div class="hud" id="goal"></div>
 <div class="hud" id="right" aria-label="나침반">
@@ -126,6 +128,7 @@
 <!-- 세계 지도 -->
 <div class="overlay" id="map" hidden>
   <div class="mapHead"><b>세계 지도</b><span id="mapInfo"></span></div>
+  <p class="mapSeason" id="mapSeason"></p>
   <canvas id="mapCanvas"></canvas>
   <div class="mapBtns"><button class="primary" id="mapClose">닫기</button><button class="reset" id="piecesBtn">📜 해도 조각</button><button class="reset" id="resetBtn">처음부터 다시</button></div>
 </div>
@@ -139,6 +142,7 @@
 <script src="js/dialog.js"></script>
 <script src="js/quest.js"></script>
 <script src="js/events.js"></script>
+<script src="js/calendar.js"></script>
 <script src="js/sea.js"></script>
 <script src="js/board.js"></script>
 <script src="js/duel.js"></script>

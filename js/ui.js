@@ -7,7 +7,7 @@ const repairCost = pl => Math.ceil((pl.maxHull - pl.hull)*0.4 + (100 - pl.sail)*
 
 function portStatus(){
   const pl = seaScene().player;
-  $('pStatus').innerHTML = `선체 <b>${Math.ceil(pl.hull)}/${pl.maxHull}</b> · 돛 <b>${Math.ceil(pl.sail)}%</b> · 선원 <b>${pl.crew}/${pl.maxCrew}</b> · 금화 <b>${save.gold}</b>`;
+  $('pStatus').innerHTML = `<b>${Calendar.fmt()}</b> · 선체 <b>${Math.ceil(pl.hull)}/${pl.maxHull}</b> · 돛 <b>${Math.ceil(pl.sail)}%</b> · 선원 <b>${pl.crew}/${pl.maxCrew}</b> · 금화 <b>${save.gold}</b>`;
   $('pStatus').innerHTML += ` · 짐 <b>${cargoUsed()}/${stat.hold()}</b>`;
   $('cargoN').textContent = `${cargoUsed()}/${stat.hold()}`;
   const rc = repairCost(pl);
@@ -51,7 +51,7 @@ function openPort(sea, p){
   Story.onPortEnter(p, () => { save.introSeen = true; persist(); portStatus(); $port.hidden = false; });
 }
 
-$dock.addEventListener('click', () => { const sea = seaScene(); if(sea.nearPort) openPort(sea, sea.nearPort); });
+$dock.addEventListener('click', () => { const sea = seaScene(); if(sea.nearPort){ Calendar.add(2); openPort(sea, sea.nearPort); } }); // 입항하면 이틀이 지남
 
 $('pRepair').addEventListener('click', () => {
   const pl = seaScene().player, c = repairCost(pl);
@@ -71,6 +71,12 @@ $('pTavern').addEventListener('click', () => {
   let pick = list[Math.floor(Math.random()*list.length)];
   if(list.length > 1) while(pick === r.dataset.last) pick = list[Math.floor(Math.random()*list.length)];
   if(Math.random() < 0.5){ const m = marketRumor(p.id); if(m && m !== r.dataset.last) pick = m; }
+  const past = Calendar.pastNews(); // 지난 역사 소식
+  if(past.length && Math.random() < 0.25){ const h = past[Math.floor(Math.random()*past.length)]; if(h !== r.dataset.last) pick = h; }
+  if(Calendar.inZone(p.lon, p.lat) && Math.random() < 0.25){ // 계절풍 이야기
+    const s = Calendar.season();
+    pick = s === 'sw' ? '지금은 남서 계절풍 철이오. 동쪽이나 북쪽으로 가는 배라면 지금 떠나게.' : s === 'ne' ? '북동 계절풍이 부는 철이라 서쪽으로 돌아가기 좋다네. 동쪽으로 가려면 5월까지 기다리게.' : '바람이 바뀌는 달이오. 한 달만 기다리면 계절풍이 제대로 불 거요.';
+  }
   r.dataset.last = pick; r.textContent = `“${pick}”`; r.hidden = false;
 });
 $('pTrade').addEventListener('click', () => { $port.hidden = true; renderTrade(); $trade.hidden = false; });
@@ -216,7 +222,20 @@ function drawMap(){
     ctx.strokeText('목표: ' + goal.nm, gx + 12, gy + 16); ctx.fillStyle = '#f3dfa0'; ctx.fillText('목표: ' + goal.nm, gx + 12, gy + 16);
   }
   const n = PORTS.filter(p => save.found[p.id]).length;
-  $('mapInfo').textContent = `발견한 항구 ${n}/${PORTS.length} · 해도 조각 ${save.story.pieces.length}/6`;
+  $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 해도 조각 ${save.story.pieces.length}/6`;
+  $('mapSeason').textContent = Calendar.seasonText();
+  // 계절풍 화살표
+  const season = Calendar.season();
+  if(season){
+    const a = season === 'sw' ? -PI/4 : PI*0.75;
+    ctx.strokeStyle = 'rgba(143,196,207,.85)'; ctx.fillStyle = 'rgba(143,196,207,.85)'; ctx.lineWidth = 1.6;
+    const spots = [[55, 15], [65, 8], [75, 0], [88, 12], [62, -4], [113, 12], [118, 20], [125, 28], [108, 6]];
+    for(const [lo, la] of spots){
+      const [mx, my] = geo(lo, la), x = ox + mx*s, y = oy + my*s, L2 = 14, c = Math.cos(a), sn = Math.sin(a);
+      ctx.beginPath(); ctx.moveTo(x - c*L2, y - sn*L2); ctx.lineTo(x + c*L2, y + sn*L2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + c*(L2 + 5), y + sn*(L2 + 5)); ctx.lineTo(x + c*L2 - sn*4, y + sn*L2 + c*4); ctx.lineTo(x + c*L2 + sn*4, y + sn*L2 - c*4); ctx.closePath(); ctx.fill();
+    }
+  }
 }
 $('mapBtn').addEventListener('click', () => {
   const sea = seaScene(); if(sea.inPort || sea.boarding) return;

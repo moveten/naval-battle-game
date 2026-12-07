@@ -229,3 +229,9 @@ body.boarding #left, body.boarding #right, body.boarding #goal, body.boarding #t
 .shipRow button:disabled{ background:transparent; color:var(--ink); opacity:.45; cursor:default; }
 .shipRow button.armed{ background:var(--blood); border-color:var(--blood); color:#fff; }
 #shopTabs{ margin:4px 0 2px; }
+
+/* ===== 날짜·계절풍 ===== */
+.stat.date{ font-size:.74rem; color:var(--brass); }
+.stat.monsoon{ font-size:.74rem; color:#bfe3ec; font-weight:700; }
+.stat.monsoon[hidden]{ display:none; }
+.mapSeason{ margin:0 0 4px; width:100%; max-width:1100px; font-size:.78rem; color:#bfe3ec; }
