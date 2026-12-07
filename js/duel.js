@@ -5,6 +5,7 @@ class Duel extends Phaser.Scene {
 
   create(){
     document.body.classList.add('duel');
+    $('dEnName').textContent = this.d.enName || '적 선장';
     const SW = this.scale.width, SH = this.scale.height;
     const cx = SW/2, cy = SH/2 + 24, R = Math.max(110, Math.min(SW*0.44, (SH - 150)/2, 250));
     this.A = { cx, cy, R };
@@ -89,7 +90,7 @@ class Duel extends Phaser.Scene {
     this.time.delayedCall(700, () => {
       this.slow = 1;
       const { cx, cy } = this.A;
-      const t = this.add.text(cx, cy, win ? '적 선장 격파!' : '패배…', { fontFamily:FONT, fontSize:'38px', fontStyle:'bold', color: win ? '#c9a24a' : '#ff9a85', stroke:'#000', strokeThickness:7 }).setOrigin(0.5).setDepth(20).setScale(1.6);
+      const t = this.add.text(cx, cy, win ? `${this.d.enName || '적 선장'} 격파!` : '패배…', { fontFamily:FONT, fontSize:'38px', fontStyle:'bold', color: win ? '#c9a24a' : '#ff9a85', stroke:'#000', strokeThickness:7 }).setOrigin(0.5).setDepth(20).setScale(1.6);
       this.tweens.add({ targets:t, scale:1, duration:300, ease:'Back.easeOut' });
     });
     this.time.delayedCall(2100, () => {

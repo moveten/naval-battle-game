@@ -6,9 +6,11 @@ if(!save.story){
 }
 if(save.story.step === 'c2_wait'){ save.story.step = 'c2_elmina'; persist(); } // 2장 준비 중이던 저장 이어받기
 if(save.story.step === 'c3_wait'){ save.story.step = 'c3_goa'; persist(); }    // 3장 준비 중이던 저장 이어받기
+if(save.story.step === 'c4_wait'){ save.story.step = 'c4_macau'; persist(); }   // 4장 준비 중이던 저장 이어받기
 
 const Story = {
-  step(){ return STEPS[save.story.step] || STEPS.c1_intro; },
+  // 없는 단계면 1장으로 돌아가지 않고 '자유 항해'로 둠
+  step(){ return STEPS[save.story.step] || { chap:'-', goal:'자유 항해', target:null }; },
 
   goalText(){
     if(this.stormLon !== null) return `폭풍을 뚫고 동경 ${this.step().storm.passLon}°까지 (지금 ${this.stormLon.toFixed(1)}°)`;

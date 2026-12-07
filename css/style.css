@@ -54,7 +54,8 @@ button{ font-family:inherit; }
 #dhud .vs{ font-weight:700; color:var(--brass); }
 
 body:not(.boarding) #bhud, body:not(.duel) #dhud, body:not(.duel) #duelBtns{ display:none; }
-body.boarding #left, body.boarding #right, body.boarding #goal, body.boarding #turn, body.boarding #throttle, body.boarding body.duel #bhud{ display:none; }
+body.boarding #left, body.boarding #right, body.boarding #goal, body.boarding #turn, body.boarding #mapBtn, body.boarding #dockBtn{ display:none; }
+body.duel #bhud{ display:none; }
 
 #hint{ position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 112px); transform:translateX(-50%);
   background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 16px; font-size:.92rem;
@@ -235,3 +236,6 @@ body.boarding #left, body.boarding #right, body.boarding #goal, body.boarding #t
 .stat.monsoon{ font-size:.74rem; color:#bfe3ec; font-weight:700; }
 .stat.monsoon[hidden]{ display:none; }
 .mapSeason{ margin:0 0 4px; width:100%; max-width:1100px; font-size:.78rem; color:#bfe3ec; }
+
+/* 백병전·결투 중에는 바다 화면용 안내와 버튼 숨김 */
+body.boarding #hint, body.duel #hint, body.boarding #mapBtn, body.duel #mapBtn, body.boarding #toast:empty{ display:none !important; }

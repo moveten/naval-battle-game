@@ -24,6 +24,8 @@ const CHARS = {
   raju:    { nm:'구자라트 상인 라주', look:'raju',   bg:'#7a4a2a' },
   agent:   { nm:'라주 상회 대리인', look:'merchant', bg:'#5a4a3a' },
   mcap:    { nm:'말라카 요새 사령관', look:'officer', bg:'#4a4a5a' },
+  tiago:   { nm:'티아구 노인',     look:'sailor',   bg:'#5a5a4a', old:true },
+  rodrigues:{ nm:'로드리게스 신부', look:'priest',   bg:'#2e3a4a' },
   title:   { nm:'' },
 };
 
@@ -249,7 +251,71 @@ const SCENES = {
     ['antonio', '마카오에서 일본은 가깝습니다. 그리고 일본에서 조선도… 멀지 않지요.'],
     ['narr', '제3장 · 향신료의 바다 — 끝'],
     ['title', '제4장 · 은과 비단'],
-    ['sys', '4장은 다음 업데이트에서 열려요. 그동안 자유롭게 교역하고 배를 키우세요.'],
+    ['manuel', '마카오로 가시지요. 남서 계절풍이 불 때 가면 한결 수월합니다.'],
+  ],
+
+  // ===== 4장 · 은과 비단 =====
+  c4_tiago: [
+    ['narr', '마카오. 명나라 땅 끝의 작은 반도에 포르투갈 상관과 성당이 빼곡하다.'],
+    ['narr', '부둣가 선술집 구석, 한쪽 눈에 붕대를 감은 노인이 술잔을 비우고 있다.'],
+    ['antonio', '저 노인입니다. 티아구라는 사람이에요. 황금의 섬을 봤다고 떠든다는.'],
+    ['tiago', '…알메이다? 페르낭의 아들이라고? 하, 이 무슨 운명의 장난인가.'],
+    ['tiago', '나는 상 미겔호가 가라앉을 때 페르낭과 함께 살아남은 사람이네. 그 뒤로 함께 동쪽 바다를 떠돌았지.'],
+    ['tiago', '그 섬… 나는 딱 한 번, 안개 너머로 봤네. 산허리가 햇빛에 금빛으로 번쩍였지.'],
+    ['tiago', '페르낭은 다섯 번째 조각을 내게 맡겼네. 그런데…'],
+    ['tiago', '열흘 전, 네덜란드 놈 하나가 찾아와 내 눈을 이렇게 만들고 조각을 빼앗아 갔어. 일본으로 간다더군.'],
+    ['hero', '블롬…!'],
+    ['manuel', '일본에서 그자를 찾으려면 연줄이 필요합니다. 나가사키의 예수회 신부들이라면 모르는 게 없지요.'],
+    ['tiago', '그렇다면 로드리게스 신부를 찾게. 일본말을 일본 사람보다 잘하는 양반이야.'],
+    ['tiago', '빈손으로 가진 말게. 신부들도 비단 장사로 살림을 꾸리니, 비단을 실어 가면 반길 걸세.'],
+    ['sys', '의뢰: 비단 15개를 싣고 나가사키의 로드리게스 신부에게'],
+  ],
+
+  c4_rodrigues: [
+    ['narr', '나가사키. 언덕 위 성당과 부두의 검은 배, 일본 상인들의 외침이 뒤섞여 있다.'],
+    ['rodrigues', '마카오에서 비단을 싣고 왔다고? 마침 잘 왔네. 올해는 흑선이 늦어 모두 애가 탔지.'],
+    ['sys', '비단 15개를 넘기고 대금을 받았다 · +1300 금화'],
+    ['rodrigues', '일본은 지금 어수선하네. 지난가을 세키가하라에서 도쿠가와 이에야스 공이 이기고 천하를 쥐었지.'],
+    ['rodrigues', '그분 곁에는 작년에 분고에 닿은 네덜란드 배의 잉글랜드 항해사가 있다네. 우리 예수회로서는 걱정이 이만저만이 아니야.'],
+    ['antonio', '신부님, 네덜란드 선장 블롬이라는 자를 아십니까?'],
+    ['rodrigues', '…자네, 일본말 솜씨가 보통이 아니군. 조선 사람인가?'],
+    ['antonio', '네. 전쟁 때 이곳에서 팔려 갔습니다.'],
+    ['rodrigues', '…미안하네. 그 일엔 우리 포르투갈 상인들도 손이 깨끗하지 않지.'],
+    ['rodrigues', '블롬이라면 사흘 전 이 항구에 왔다가 쫓겨났네. 지금은 서쪽 고토 열도 앞바다에서 바람을 기다리고 있다더군.'],
+    ['manuel', '조각을 지닌 채 배가 가라앉으면 끝입니다. 대포로 멈춰 세운 다음 올라타야 합니다, 도련님.'],
+    ['sys', '목표: 블롬의 배를 대포로 멈춰 세운 뒤, 바짝 붙어 올라타서 조각을 되찾기'],
+  ],
+
+  c4_blom_appear: [
+    ['blom', '역시 쫓아왔군, 알메이다! 이 조각 하나에 목숨을 걸 셈이오?'],
+    ['blom', '이번엔 말라카처럼 되지 않을 거요. 배를 새로 손봤고, 선원도 늘렸으니!'],
+    { choice:[
+      { t:'아버지의 조각을 돌려받으러 왔소.', reply:[['blom', '돌려받고 싶으면 직접 와서 가져가시오!']] },
+      { t:'티아구 노인의 눈값도 받아 가겠소.', reply:[['blom', '…그 늙은이가 먼저 칼을 뽑았소. 하지만 변명은 않겠소. 덤비시오!']] },
+    ]},
+  ],
+
+  c4_blom_down: [
+    ['narr', '칼이 갑판에 떨어지고, 블롬이 무릎을 꿇는다.'],
+    ['blom', '…졌소. 조각은 당신 것이오.'],
+    ['sys', '해도 조각 5를 되찾았다.'],
+    ['blom', '뒷면을 보시오. 당신 아버지가 남긴 글이 있지. 나는 끝내 그 뜻을 알 수 없었소.'],
+    ['narr', '조각 뒷면에 아버지의 글씨가 적혀 있다. \'마지막 조각은 탐라에.\''],
+    ['antonio', '탐라…! 제주입니다. 조선 남쪽의 큰 섬이에요!'],
+    ['blom', '조선이라… 외국 배를 들이지 않는 나라 아니오? 그럼 이번엔 당신 차례로군. 행운을 비오, 알메이다.'],
+    ['narr', '블롬은 남은 선원들과 보트를 타고 안개 속으로 사라졌다.'],
+    ['manuel', '또 놓쳤군요. 하지만 조각은 되찾았습니다. 나가사키로 돌아갑시다.'],
+  ],
+
+  c4_end: [
+    ['rodrigues', '조선의 제주라… 그 나라는 바다를 굳게 닫았네. 몇 해 전 전쟁 뒤로는 더하지.'],
+    ['rodrigues', '외국 배가 다가가면 붙잡거나 쫓아낼 걸세. 표류한 사람도 쉽게 돌려보내지 않는다고 들었네.'],
+    ['antonio', '…그래도 가야 합니다. 저에게는 고향이고, 선장님께는 아버지의 마지막 조각이 있는 곳이니까요.'],
+    ['hero', '몰래 다가가 보겠소. 밤에, 남쪽 바다로.'],
+    ['manuel', '이 늙은이 뼈마디가 쑤십니다. 큰 폭풍이 올 징조지요… 그래도 가시겠다면, 따르겠습니다.'],
+    ['narr', '제4장 · 은과 비단 — 끝'],
+    ['title', '제5장 · 탐라 표류'],
+    ['sys', '5장은 다음 업데이트에서 열려요. 그동안 자유롭게 교역하고 배를 키우세요.'],
   ],
 };
 
@@ -267,6 +333,8 @@ const PIECES = {
 const BOSSES = {
   moor: { nm:'검은 초승달호', lon:-22.5, lat:18.8, hull:240, crew:24, lvl:3, dmg:11, appear:'c1_boss_appear' },
   blom1: { nm:'블롬의 흐로터 레이우호', lon:97.4, lat:7.3, hull:340, crew:30, lvl:5, dmg:13, key:'dutch', appear:'c3_blom_appear' },
+  // noSink: 가라앉지 않고 멈춤 → 올라타서 이겨야 함 · capHp/capName: 백병전 적 선장
+  blom2: { nm:'블롬의 흐로터 레이우호', lon:127.0, lat:32.0, hull:420, crew:34, lvl:7, dmg:14, key:'dutch', appear:'c4_blom_appear', noSink:true, capHp:130, capName:'블롬' },
 };
 
 // ---------- 진행 단계 ----------
@@ -322,9 +390,22 @@ const STEPS = {
     onBoss:{ blom1:{ scene:'c3_blom_down', next:'c3_malacca' } } },
 
   c3_malacca: { chap:3, goal:'말라카에 입항하기', target:{ port:'malacca' },
-    onPort:{ malacca:{ run:'malaccaReward', scene:'c3_end', next:'c4_wait' } } },
+    onPort:{ malacca:{ run:'malaccaReward', scene:'c3_end', next:'c4_macau' } } },
 
-  c4_wait: { chap:4, goal:'4장 준비 중 · 마카오로 가는 길을 열어 두세요', target:{ port:'macau' } },
+  c4_macau: { chap:4, goal:'마카오에 입항하기', target:{ port:'macau' },
+    onPort:{ macau:{ scene:'c4_tiago', next:'c4_silk' } } },
+
+  c4_silk: { chap:4, goal:() => `비단 15개를 나가사키의 로드리게스 신부에게 (실은 비단 ${cargoQ('silk')}/15)`,
+    target:() => ({ port: cargoQ('silk') >= 15 ? 'nagasaki' : 'macau' }),
+    onPort:{ nagasaki:{ when:() => cargoQ('silk') >= 15, run:'deliverSilk', scene:'c4_rodrigues', next:'c4_blom' } } },
+
+  c4_blom: { chap:4, goal:'고토 열도 앞바다의 블롬 배를 멈춰 세우고 올라타기', target:{ boss:'blom2' }, boss:'blom2',
+    onBoss:{ blom2:{ piece:5, scene:'c4_blom_down', next:'c4_back' } } },
+
+  c4_back: { chap:4, goal:'나가사키로 돌아가기', target:{ port:'nagasaki' },
+    onPort:{ nagasaki:{ scene:'c4_end', next:'c5_wait' } } },
+
+  c5_wait: { chap:5, goal:'5장 준비 중 · 제주 이야기는 다음 업데이트에서', target:{ pt:{ lon:126.55, lat:32.9, nm:'탐라(제주)' } } },
 };
 
 // 이야기 속 동작
@@ -337,4 +418,5 @@ const STORY_RUN = {
   deliverPepper(){ removeCargo('pepper', 20); addGold(400); },
   wreckGold(){ addGold(150); },
   malaccaReward(){ addGold(300); },
+  deliverSilk(){ removeCargo('silk', 15); addGold(1300); },
 };

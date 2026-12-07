@@ -336,6 +336,7 @@ class Sea extends Phaser.Scene {
   thinkEnemy(e, dt, time){
     const p = this.player, s = e.st, h = s.heading, x = e.img.x, y = e.img.y;
     if(!p.alive){ this.stepShip(e, 0.3, 0.3, dt, time); return; }
+    if(e.crippled){ this.stepShip(e, 0, 0, dt, time); return; } // 멈춰 선 배: 움직이지도 쏘지도 못함
     const dx = p.img.x - x, dy = p.img.y - y, dist = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
     let desired, throttle;
     if(dist > RANGE - 30){ desired = ang; throttle = 0.85; }
@@ -371,6 +372,11 @@ class Sea extends Phaser.Scene {
     else t.hull -= dmg;
     if(!t.torn && t.sail < 50){ t.torn = true; t.img.setTexture(t.key + '_torn'); }
     if(t.isPlayer && this.shakeCool <= 0){ this.cameras.main.shake(90, 0.005); this.shakeCool = 0.2; }
+    if(t.noSink){ // 가라앉지 않는 보스: 많이 부서지면 멈춰 섬 → 올라타야 함
+      if(t.hull < 1) t.hull = 1;
+      if(!t.crippled && t.hull <= t.maxHull*0.25){ t.crippled = true; toast('적선이 멈췄다! 바짝 붙어 올라타라!'); }
+      return;
+    }
     if(t.hull <= 0 && t.alive) this.sink(t);
   }
 
@@ -419,6 +425,7 @@ class Sea extends Phaser.Scene {
     for(let i = 0; i < 20 && isLand(x, y); i++){ x = bx + (Math.random() - .5)*400; y = by + (Math.random() - .5)*400; }
     const e = this.makeShip(x, y, b.key || 'enemy', false, b.lvl);
     e.bossId = id; e.maxHull = e.hull = b.hull; e.maxCrew = e.crew = b.crew; e.bossDmg = b.dmg;
+    e.noSink = !!b.noSink; e.capHp = b.capHp; e.capName = b.capName;
     e.st.heading = Math.atan2(this.player.img.y - y, this.player.img.x - x);
     e.img.setScale(1.15);
     e.bossLabel = this.add.text(x, y - 62, b.nm, { fontFamily:FONT, fontSize:'15px', fontStyle:'bold', color:'#ffb4a3', stroke:'#0b1e26', strokeThickness:4 }).setOrigin(0.5).setDepth(7);
@@ -478,7 +485,7 @@ class Sea extends Phaser.Scene {
     this.gasId = null; held.L = held.R = false;
     $('dockBtn').hidden = true; this.dockShown = null;
     this.scene.pause();
-    this.scene.launch('board', { myCrew:this.player.crew, enemyCrew:e.crew, onEnd: res => this.endBoarding(e, res) });
+    this.scene.launch('board', { myCrew:this.player.crew, enemyCrew:e.crew, capHp:e.capHp, capName:e.capName, onEnd: res => this.endBoarding(e, res) });
   }
 
   endBoarding(e, res){

@@ -23,6 +23,7 @@ class Board extends Phaser.Scene {
     this.units = []; this.fx = [];
     this.cap = this.addUnit('me', A.x + A.w*0.12, A.y + A.h/2, true);
     this.enCap = this.addUnit('en', A.x + A.w*0.88, A.y + A.h/2, true);
+    if(this.d.capHp){ this.enCap.hp = this.enCap.maxHp = this.d.capHp; } // 이야기 보스 선장은 더 강함
     for(let i = 0; i < this.d.myCrew; i++) this.addUnit('me', Phaser.Math.Between(A.x + 20, A.x + A.w*0.4), Phaser.Math.Between(A.y + 20, A.y + A.h - 20), false);
     for(let i = 0; i < this.d.enemyCrew; i++) this.addUnit('en', Phaser.Math.Between(A.x + A.w*0.6, A.x + A.w - 20), Phaser.Math.Between(A.y + 20, A.y + A.h - 20), false);
 
@@ -67,7 +68,7 @@ class Board extends Phaser.Scene {
     this.joy.id = null; this.joy.dx = this.joy.dy = 0;
     this.cameras.main.flash(250, 255, 255, 255);
     this.scene.pause();
-    this.scene.launch('duel', { myHp:this.cap.hp, myMax:this.cap.maxHp, enHp:this.enCap.hp, enMax:this.enCap.maxHp, onEnd: res => this.endDuel(res) });
+    this.scene.launch('duel', { myHp:this.cap.hp, myMax:this.cap.maxHp, enHp:this.enCap.hp, enMax:this.enCap.maxHp, enName:this.d.capName, onEnd: res => this.endDuel(res) });
   }
 
   endDuel(res){
