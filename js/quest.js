@@ -5,6 +5,7 @@ if(!save.story){
   persist();
 }
 if(save.story.step === 'c2_wait'){ save.story.step = 'c2_elmina'; persist(); } // 2장 준비 중이던 저장 이어받기
+if(save.story.step === 'c3_wait'){ save.story.step = 'c3_goa'; persist(); }    // 3장 준비 중이던 저장 이어받기
 
 const Story = {
   step(){ return STEPS[save.story.step] || STEPS.c1_intro; },
@@ -29,7 +30,8 @@ const Story = {
 
   // 금색 화살표가 가리킬 곳
   target(sea){
-    const t = this.step().target; if(!t) return null;
+    let t = this.step().target; if(typeof t === 'function') t = t(); // 상황에 따라 바뀌는 목표
+    if(!t) return null;
     if(t.port){
       const p = sea.ports.find(p => p.id === t.port);
       return p ? { x:p.x, y:p.y, nm:p.nm } : null;
@@ -90,6 +92,15 @@ const Story = {
     this.updateBoss(sea);
     if(!Dialog.open()) this.updateSeaEvent(sea);
     if(!Dialog.open()) this.updateStorm(sea);
+    if(!Dialog.open()) this.updateReach(sea);
+  },
+
+  // 바다의 특정 지점에 도착하면 일어나는 사건 (난파선 찾기 등)
+  updateReach(sea){
+    const r = this.step().reach;
+    if(!r || !sea.player.alive || sea.enemies.some(e => e.alive)) return;
+    const [x, y] = geo(r.lon, r.lat), pl = sea.player.img;
+    if(Math.hypot(pl.x - x, pl.y - y) < r.r) this.fire(r);
   },
 
   updateSeaEvent(sea){
@@ -128,7 +139,12 @@ const Story = {
     const e = sea.enemies.find(e => e.bossId === id && e.alive);
     if(!e){
       if(Math.hypot(pl.x - bx, pl.y - by) < 1500 && !sea.enemies.some(x => x.alive)){
-        sea.spawnBoss(id, b, bx, by);
+        // 보스 출몰 지점에 이미 와 있으면, 조금 떨어진 바다에서 나타남
+        let sx = bx, sy = by;
+        if(Math.hypot(pl.x - bx, pl.y - by) < 600){
+          for(let i = 0; i < 16; i++){ const a = sea.player.st.heading + i*PI/8; const x = pl.x + Math.cos(a)*700, y = pl.y + Math.sin(a)*700; if(!isLand(x, y) && !isLand(x + 60, y) && !isLand(x - 60, y)){ sx = x; sy = y; break; } }
+        }
+        sea.spawnBoss(id, b, sx, sy);
         if(b.appear && !save.story.flags['appear_' + id]){
           save.story.flags['appear_' + id] = true; persist();
           Dialog.play(b.appear);

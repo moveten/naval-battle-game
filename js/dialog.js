@@ -17,6 +17,10 @@ function portrait(c){
     dutch: `<path d="M34 34 L38 10 Q50 6 62 10 L66 34 Z" fill="${ink}"/><ellipse cx="50" cy="35" rx="26" ry="5" fill="${ink}"/><rect x="37" y="27" width="26" height="4" fill="#e07b1f"/><ellipse cx="50" cy="73" rx="24" ry="7" fill="#f6f1e4"/>`,
     // 신부: 두건 + 흰 깃
     priest: `<path d="M26 64 Q24 22 50 20 Q76 22 74 64 Q68 38 50 34 Q32 38 26 64 Z" fill="#2a2a36"/><rect x="44" y="68" width="12" height="7" rx="2" fill="#f3ecd9"/>`,
+    // 조선 사람: 망건 + 상투
+    joseon: `<path d="M33 38 Q33 26 50 25 Q67 26 67 38 Q58 33 50 33 Q42 33 33 38 Z" fill="#1a1a1a"/><ellipse cx="50" cy="20" rx="7" ry="6" fill="#1a1a1a"/><rect x="46" y="12" width="8" height="5" rx="2" fill="#c9a24a"/>`,
+    // 구자라트 상인: 둥근 터번 + 흰 수염
+    raju: `<path d="M27 38 Q24 16 50 13 Q76 16 73 38 Q66 30 50 30 Q34 30 27 38 Z" fill="#d9a441"/><path d="M30 30 Q50 18 70 30" stroke="#a8642a" stroke-width="3" fill="none"/><path d="M35 54 Q50 76 65 54 Q61 68 50 70 Q39 68 35 54 Z" fill="#e8e4da"/>`,
     // 터번 + 수염
     corsair: `<path d="M28 36 Q26 14 50 12 Q74 14 72 36 Q62 28 50 28 Q38 28 28 36 Z" fill="#e8e0cc"/><path d="M34 26 Q50 20 66 26" stroke="#c9533b" stroke-width="3" fill="none"/><path d="M36 54 Q50 74 64 54 Q60 66 50 68 Q40 66 36 54 Z" fill="#1a1410"/>`,
   };

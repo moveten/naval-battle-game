@@ -144,6 +144,7 @@ const $trade = $('trade');
 function renderTrade(){
   const p = seaScene().inPort; if(!p) return;
   $('cargoN').textContent = `${cargoUsed()}/${stat.hold()}`;
+  Story.refreshGoal(); // 짐이 바뀌면 목표 숫자도 바로 바뀌게
   $('tInfo').innerHTML = `짐칸 <b>${cargoUsed()}/${stat.hold()}</b> · 금화 <b>${save.gold}</b>`;
   document.querySelectorAll('#tQty button').forEach(b => b.classList.toggle('on', String(tradeQty) === b.dataset.q));
   const local = GOODS.filter(g => isLocal(g, p.id));

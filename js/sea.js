@@ -70,6 +70,7 @@ class Sea extends Phaser.Scene {
     this.drawShip('enemy', 0x2b1e18, 0x5a4030, 0x3b3633, 0xc9533b, false);
     this.drawShip('enemy_torn', 0x2b1e18, 0x5a4030, 0x3b3633, 0xc9533b, true);
     this.drawShip('dutch', 0x3a2a1a, 0x7a5a3a, 0xf6f1e4, 0xe07b1f, false);
+    this.drawShip('dutch_torn', 0x3a2a1a, 0x7a5a3a, 0xf6f1e4, 0xe07b1f, true);
     for(const [id, sh] of Object.entries(SHIPS)){ this.drawShipType('ship_' + id, sh.look, false); this.drawShipType('ship_' + id + '_torn', sh.look, true); }
   }
 
@@ -416,7 +417,7 @@ class Sea extends Phaser.Scene {
   spawnBoss(id, b, bx, by){
     let x = bx, y = by;
     for(let i = 0; i < 20 && isLand(x, y); i++){ x = bx + (Math.random() - .5)*400; y = by + (Math.random() - .5)*400; }
-    const e = this.makeShip(x, y, 'enemy', false, b.lvl);
+    const e = this.makeShip(x, y, b.key || 'enemy', false, b.lvl);
     e.bossId = id; e.maxHull = e.hull = b.hull; e.maxCrew = e.crew = b.crew; e.bossDmg = b.dmg;
     e.st.heading = Math.atan2(this.player.img.y - y, this.player.img.x - x);
     e.img.setScale(1.15);

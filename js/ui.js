@@ -41,6 +41,10 @@ function openPort(sea, p){
   pl.st.heading = p.out; pl.img.rotation = p.out;
   sea.cameras.main.centerOn(p.x, p.y);
   save.lastPort = p.id; persist();
+  // 왼쪽 계기판도 항구 기준으로 바로 맞춤
+  $pos.textContent = `${p.lat >= 0 ? '북위' : '남위'} ${Math.abs(p.lat).toFixed(1)}° · ${p.lon >= 0 ? '동경' : '서경'} ${Math.abs(p.lon).toFixed(1)}°`;
+  $('date').textContent = Calendar.fmt();
+  Story.refreshGoal();
   $('pRegion').textContent = p.region;
   $('pName').textContent = p.nm;
   $('pOrg').textContent = p.org;
