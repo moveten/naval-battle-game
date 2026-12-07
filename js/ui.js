@@ -125,12 +125,27 @@ function drawMap(){
   ctx.restore();
   ctx.font = 'bold 11px "Gowun Batang", serif';
   ctx.lineJoin = 'round';
-  for(const p of sea.ports){
-    if(!save.found[p.id]) continue;
+  // 항구 점은 모두 찍고, 이름은 겹치지 않는 자리에만 (자리가 없으면 생략)
+  const found = sea.ports.filter(p => save.found[p.id]);
+  const boxes = [], goalPort = (Story.step().target || {}).port, lastPort = save.lastPort;
+  for(const p of found){
     const x = ox + p.x*s, y = oy + p.y*s;
     ctx.fillStyle = '#c9533b'; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, PI*2); ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 3; ctx.strokeText(p.nm, x + 5, y - 5);
-    ctx.fillStyle = '#f3ecd9'; ctx.fillText(p.nm, x + 5, y - 5);
+    boxes.push({ x0:x - 4, y0:y - 4, x1:x + 4, y1:y + 4 });
+  }
+  const order = [...found].sort((a, b) => (b.id === goalPort) - (a.id === goalPort) || (b.id === lastPort) - (a.id === lastPort));
+  const hit = r => boxes.some(q => r.x0 < q.x1 && r.x1 > q.x0 && r.y0 < q.y1 && r.y1 > q.y0);
+  for(const p of order){
+    const x = ox + p.x*s, y = oy + p.y*s, tw = ctx.measureText(p.nm).width, th = 11;
+    const spots = [[x + 5, y - 5], [x + 5, y + 13], [x - 5 - tw, y - 5], [x - 5 - tw, y + 13], [x - tw/2, y - 9], [x - tw/2, y + 18]];
+    for(const [lx, ly] of spots){
+      const r = { x0:lx - 1, y0:ly - th, x1:lx + tw + 1, y1:ly + 2 };
+      if(r.x0 < 0 || r.x1 > Wd || r.y0 < 0 || r.y1 > Ht || hit(r)) continue;
+      boxes.push(r);
+      ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 3; ctx.strokeText(p.nm, lx, ly);
+      ctx.fillStyle = '#f3ecd9'; ctx.fillText(p.nm, lx, ly);
+      break;
+    }
   }
   const pl = sea.player, px = ox + pl.img.x*s, py = oy + pl.img.y*s;
   ctx.save(); ctx.translate(px, py); ctx.rotate(pl.st.heading);
