@@ -15,7 +15,7 @@ const CREW_COST = 4;       // 선원 1명 모집 비용
 
 // ================= 저장 =================
 const SAVE_KEY = 'naval-save-v2';
-let save = { gold:0, best:0, up:{ cannon:0, reload:0, range:0, sail:0, hull:0, crew:0, hold:0 }, found:{ lisbon:true }, lastPort:'lisbon', introSeen:false, cargo:{}, market:{} };
+let save = { gold:0, best:0, up:{ cannon:0, reload:0, range:0, sail:0, hull:0, crew:0, hold:0 }, found:{ lisbon:true }, lastPort:'lisbon', introSeen:false, cargo:{}, market:{}, ship:'caravel' };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
   if(s && s.up) save = { ...save, ...s, up:{ ...save.up, ...s.up }, found:{ ...save.found, ...(s.found || {}) } };
@@ -26,25 +26,56 @@ try {
 } catch(e) {}
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {} }
 
+// ================= 배 종류 =================
+// speed·turn: 카라벨을 1로 본 비율 · guns: 한쪽 대포 수 · sold: 파는 항구 · price: 금화
+const SHIPS = {
+  caravel: { nm:'카라벨', org:'Caravela', speed:1.00, turn:1.00, hull:100, hold:40,  crew:20, guns:3, price:800,
+    sold:['lisbon','seville','madeira','goa'], look:{ len:80, beam:30, masts:[0.36, 0.64], sail:'lateen' },
+    desc:'대항해시대를 연 작고 날렵한 배. 삼각돛이라 바람을 잘 탄다.' },
+  dhow:    { nm:'다우', org:'Dhow', speed:1.08, turn:1.10, hull:85, hold:55, crew:16, guns:2, price:1400,
+    sold:['aden','muscat','hormuz','mogadishu','mombasa'], look:{ len:76, beam:26, masts:[0.5], sail:'lateen' },
+    desc:'인도양 아랍 상인의 배. 커다란 삼각돛 하나로 가장 빠르다. 대신 약하다.' },
+  carrack: { nm:'나우', org:'Nau (Carrack)', speed:0.85, turn:0.85, hull:170, hold:95, crew:32, guns:3, price:3000,
+    sold:['lisbon','seville','goa','malacca'], look:{ len:96, beam:40, masts:[0.26, 0.5, 0.74], sail:'square', castle:true },
+    desc:'포르투갈 인도 항로의 큰 상선. 높은 선루와 넓은 짐칸. 느리고 둔하다.' },
+  junk:    { nm:'정크선', org:'Junk', speed:0.92, turn:0.90, hull:150, hold:115, crew:26, guns:2, price:3200,
+    sold:['macau','yuegang','ryukyu','ayutthaya'], look:{ len:92, beam:40, masts:[0.3, 0.55, 0.78], sail:'junk', flat:true },
+    desc:'명나라 바다의 튼튼한 배. 대나무 살을 댄 돛과 칸막이 선창으로 짐을 많이 싣는다.' },
+  fluyt:   { nm:'플류트', org:'Fluyt', speed:0.95, turn:0.92, hull:120, hold:135, crew:18, guns:2, price:3800,
+    sold:['amsterdam'], look:{ len:100, beam:34, masts:[0.3, 0.56, 0.8], sail:'square', narrow:true },
+    desc:'몇 해 전 네덜란드에서 새로 나온 화물선. 적은 선원으로 가장 많이 싣는다. 싸움엔 약하다.' },
+  galleon: { nm:'갤리온', org:'Galeón', speed:0.90, turn:0.85, hull:230, hold:75, crew:42, guns:5, price:5200,
+    sold:['seville','lisbon','manila'], look:{ len:110, beam:38, masts:[0.22, 0.42, 0.62, 0.82], sail:'square', castle:true },
+    desc:'스페인 은 함대의 군함 겸 상선. 대포가 가장 많고 가장 튼튼하다.' },
+};
+if(!SHIPS[save.ship]) save.ship = 'caravel';
+const SHIP = () => SHIPS[save.ship];
+
 // ================= 강화 =================
+// 강화 단계는 배를 바꿔도 그대로 옮겨 가요.
 const MAX_LV = 5, COSTS = [120, 300, 650, 1200, 2000], cost = lv => COSTS[lv] || COSTS[COSTS.length - 1];
+const shipHull = (sh, lv) => Math.round(sh.hull * (1 + 0.2*lv));
+const shipCrew = (sh, lv) => sh.crew + Math.round(sh.crew * 0.15 * lv);
+const shipHold = (sh, lv) => Math.round(sh.hold * (1 + 0.3*lv));
 const stat = {
   dmg:     () => 8 + 2*save.up.cannon,
   reload:  () => RELOAD_P * (1 - 0.1*save.up.reload),
   range:   () => RANGE + 30*save.up.range,
-  speedMul:() => 1 + 0.08*save.up.sail,
-  hull:    () => 100 + 20*save.up.hull,
-  crew:    () => 20 + 3*save.up.crew,
-  hold:    () => 40 + 12*save.up.hold,
+  speedMul:() => SHIP().speed * (1 + 0.08*save.up.sail),
+  turn:    () => SHIP().turn,
+  guns:    () => SHIP().guns,
+  hull:    () => shipHull(SHIP(), save.up.hull),
+  crew:    () => shipCrew(SHIP(), save.up.crew),
+  hold:    () => shipHold(SHIP(), save.up.hold),
 };
 const UPG = [
   { k:'cannon', nm:'대포',   ds:lv => `포탄 피해 ${8 + 2*lv}` },
   { k:'reload', nm:'장전',   ds:lv => `장전 ${(RELOAD_P*(1 - 0.1*lv)).toFixed(2)}초` },
   { k:'range',  nm:'사거리', ds:lv => `사거리 ${RANGE + 30*lv}` },
   { k:'sail',   nm:'돛',     ds:lv => `최고 속도 +${lv*8}%` },
-  { k:'hull',   nm:'선체',   ds:lv => `내구도 ${100 + 20*lv}` },
-  { k:'crew',   nm:'선원',   ds:lv => `최대 선원 ${20 + 3*lv}명` },
-  { k:'hold',   nm:'짐칸',   ds:lv => `짐칸 ${40 + 12*lv}개` },
+  { k:'hull',   nm:'선체',   ds:lv => `내구도 ${shipHull(SHIP(), lv)}` },
+  { k:'crew',   nm:'선원',   ds:lv => `최대 선원 ${shipCrew(SHIP(), lv)}명` },
+  { k:'hold',   nm:'짐칸',   ds:lv => `짐칸 ${shipHold(SHIP(), lv)}개` },
 ];
 
 // ================= 화면 도우미 =================

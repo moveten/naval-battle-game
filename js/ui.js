@@ -75,16 +75,71 @@ $('pTavern').addEventListener('click', () => {
 });
 $('pTrade').addEventListener('click', () => { $port.hidden = true; renderTrade(); $trade.hidden = false; });
 $('tClose').addEventListener('click', () => { $trade.hidden = true; portStatus(); $port.hidden = false; });
-$('pShip').addEventListener('click', () => { $port.hidden = true; renderShop(); $shop.hidden = false; });
+$('pShip').addEventListener('click', () => { $port.hidden = true; shopOpen(); $shop.hidden = false; });
 $('pLeave').addEventListener('click', () => {
   const sea = seaScene(), p = sea.inPort;
   $port.hidden = true; sea.inPort = null; sea.leftPort = p ? p.id : null;
   hintShown = true; $hint.style.opacity = 1;
 });
 
-// ---------- 조선소 (강화) ----------
+// ---------- 조선소 (배 사고팔기 + 강화) ----------
+let shopTab = 'ships', buyArmed = null;
+const resale = () => Math.floor(SHIP().price / 2);
+function shopOpen(){
+  const p = seaScene().inPort;
+  shopTab = Object.entries(SHIPS).some(([id, sh]) => id !== save.ship && p && sh.sold.includes(p.id)) ? 'ships' : 'up';
+  buyArmed = null; renderShop();
+}
 function renderShop(){
   showGold();
+  document.querySelectorAll('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === shopTab));
+  $('shipPane').hidden = shopTab !== 'ships'; $('upPane').hidden = shopTab !== 'up';
+  if(shopTab === 'ships') renderShips(); else renderUps();
+}
+$('shopTabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if(!b) return; shopTab = b.dataset.t; buyArmed = null; renderShop(); });
+
+function renderShips(){
+  const p = seaScene().inPort, cur = SHIP(), up = save.up;
+  $('shipNow').innerHTML = `지금 배: <b>${cur.nm}</b> · 새 배를 사면 지금 배는 <b>${resale()}</b> 금화에 넘겨요`;
+  const portName = id => (PORTS.find(q => q.id === id) || {}).nm || id;
+  const cmp = (v, c, txt) => `<span class="${v > c ? 'better' : v < c ? 'worse' : ''}">${txt}</span>`;
+  $('shipList').innerHTML = Object.entries(SHIPS).map(([id, sh]) => {
+    const mine = id === save.ship, here = p && sh.sold.includes(p.id);
+    const hull = shipHull(sh, up.hull), hold = shipHold(sh, up.hold), crew = shipCrew(sh, up.crew);
+    const stats = [
+      cmp(sh.speed, cur.speed, `속도 ${Math.round(sh.speed*100)}%`),
+      cmp(sh.turn, cur.turn, `회전 ${Math.round(sh.turn*100)}%`),
+      cmp(hull, stat.hull(), `선체 ${hull}`),
+      cmp(hold, stat.hold(), `짐칸 ${hold}`),
+      cmp(crew, stat.crew(), `선원 ${crew}`),
+      cmp(sh.guns, cur.guns, `대포 ${sh.guns}문`),
+    ].join(' · ');
+    const net = sh.price - resale(), over = cargoUsed() - hold;
+    let btn;
+    if(mine) btn = '<button disabled>타는 배</button>';
+    else if(!here) btn = '<button disabled>여기선 못 사요</button>';
+    else if(over > 0) btn = `<button disabled>짐 ${over}칸 초과</button>`;
+    else if(save.gold < net) btn = `<button disabled>${net} 금화</button>`;
+    else btn = `<button data-ship="${id}" class="${buyArmed === id ? 'armed' : ''}">${buyArmed === id ? '한 번 더 누르면 구입' : net + ' 금화'}</button>`;
+    const tag = mine ? '<span class="tag">타는 배</span>' : here ? '<span class="tag">이 항구에서 판매</span>' : `<span class="tag off">판매: ${sh.sold.map(portName).join(', ')}</span>`;
+    return `<div class="shipRow${mine ? ' mine' : ''}">
+      <div class="sInfo"><div class="nm">${sh.nm} <small>${sh.org}</small> ${tag}</div>
+      <div class="ds">${sh.desc}</div><div class="st">${stats}</div></div>${btn}</div>`;
+  }).join('');
+}
+$('shipList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ship]'); if(!b || b.disabled) return;
+  const id = b.dataset.ship;
+  if(buyArmed !== id){ buyArmed = id; renderShips(); return; } // 비싼 물건이라 두 번 눌러야 삼
+  const sh = SHIPS[id], net = sh.price - resale();
+  if(save.gold < net || cargoUsed() > shipHold(sh, save.up.hold)) return;
+  addGold(-net); save.ship = id; persist(); buyArmed = null;
+  seaScene().applyShip();
+  toast(`새 배 ${sh.nm}! 선체를 새로 손봤어요`);
+  renderShop();
+});
+
+function renderUps(){
   $('upList').innerHTML = UPG.map(u => {
     const lv = save.up[u.k], max = lv >= MAX_LV, c = cost(lv);
     const dots = '●'.repeat(lv) + '○'.repeat(MAX_LV - lv);

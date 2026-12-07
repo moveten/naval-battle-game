@@ -15,6 +15,46 @@ class Sea extends Phaser.Scene {
     s.generateTexture(key, 88, 44); s.destroy();
   }
 
+  // 배 종류별 모습 (위에서 내려다본 모습, 뱃머리가 오른쪽)
+  drawShipType(key, look, torn){
+    const L = look.len, B = look.beam, Wd = L + 10, H = B + 14, cy = H/2, x0 = 5;
+    const hullC = look.sail === 'junk' ? 0x5a2e1a : 0x4a2a14, deckC = look.sail === 'junk' ? 0x9a6a3a : 0x8a5a32;
+    const g = this.make.graphics({ add:false });
+    const hull = look.flat
+      ? [{x:x0,y:cy-B*0.42},{x:x0+L*0.78,y:cy-B/2},{x:x0+L,y:cy},{x:x0+L*0.78,y:cy+B/2},{x:x0,y:cy+B*0.42}]
+      : [{x:x0,y:cy},{x:x0+L*(look.narrow?0.2:0.12),y:cy-B/2},{x:x0+L*0.7,y:cy-B/2+1},{x:x0+L,y:cy},{x:x0+L*0.7,y:cy+B/2-1},{x:x0+L*(look.narrow?0.2:0.12),y:cy+B/2}];
+    g.fillStyle(hullC, 1).fillPoints(hull, true);
+    const cx = x0 + L*0.52, inset = hull.map(p => ({ x:cx + (p.x - cx)*0.86, y:cy + (p.y - cy)*0.7 })); // 갑판은 선체를 조금 줄인 모양
+    g.fillStyle(deckC, 1).fillPoints(inset, true);
+    g.lineStyle(1, hullC, .55); for(let x = x0 + L*0.2; x < x0 + L*0.75; x += 8) g.lineBetween(x, cy - B*0.33, x, cy + B*0.33);
+    if(look.castle){ g.fillStyle(0x6b4423, 1).fillRect(x0 + L*0.05, cy - B*0.3, L*0.17, B*0.6); g.fillStyle(0x6b4423, 1).fillRect(x0 + L*0.8, cy - B*0.22, L*0.1, B*0.44); }
+    // 대포 (한쪽 대포 수만큼)
+    const guns = Object.values(SHIPS).find(sh => sh.look === look).guns;
+    g.fillStyle(0x222222, 1);
+    for(let i = 0; i < guns; i++){ const x = x0 + L*(0.28 + 0.44*(guns === 1 ? 0.5 : i/(guns - 1))); g.fillRect(x - 3, cy - B/2 - 2, 6, 5); g.fillRect(x - 3, cy + B/2 - 3, 6, 5); }
+    // 돛
+    look.masts.forEach((m, i) => {
+      const mx = x0 + L*m;
+      if(torn && i % 2 === 1) return; // 찢어진 돛
+      if(look.sail === 'square'){
+        const span = B*(look.narrow ? 0.85 : 1.0) * (i === 0 || i === look.masts.length - 1 ? 0.85 : 1);
+        g.fillStyle(0xf3ecd9, 1).fillRoundedRect(mx - 3, cy - span/2, 6, torn ? span*0.45 : span, 3);
+      } else if(look.sail === 'junk'){
+        const span = B*0.95;
+        g.fillStyle(0xa0522d, 1).fillRoundedRect(mx - 4, cy - span/2, 8, torn ? span*0.5 : span, 2);
+        g.lineStyle(1, 0x5a2e1a, 1); for(let k = 1; k < 5; k++) g.lineBetween(mx - 4, cy - span/2 + span*k/5, mx + 4, cy - span/2 + span*k/5);
+      } else { // 삼각돛: 비스듬한 긴 돛
+        const len = (look.masts.length === 1 ? L*0.62 : L*0.4) * (torn ? 0.5 : 1);
+        const yard = [mx + len*0.55, cy - B*0.28, mx - len*0.45, cy + B*0.12]; // 비스듬한 활대
+        g.fillStyle(0xf3ecd9, 1).fillTriangle(yard[0], yard[1], yard[2], yard[3], mx - len*0.02, cy + B*(torn ? 0.3 : 0.5));
+        g.lineStyle(1, 0xc9bfa5, 1).lineBetween(mx + len*0.25, cy - B*0.12, mx - len*0.02, cy + B*(torn ? 0.3 : 0.5));
+        g.lineStyle(2.5, 0x6b4423, 1).lineBetween(yard[0], yard[1], yard[2], yard[3]);
+      }
+      g.fillStyle(0xc9a24a, 1).fillCircle(mx, cy, 2.4);
+    });
+    g.generateTexture(key, Wd, H); g.destroy();
+  }
+
   makeTextures(){
     if(this.textures.exists('waves')) return;
     const w = this.make.graphics({ add:false });
@@ -30,6 +70,7 @@ class Sea extends Phaser.Scene {
     this.drawShip('enemy', 0x2b1e18, 0x5a4030, 0x3b3633, 0xc9533b, false);
     this.drawShip('enemy_torn', 0x2b1e18, 0x5a4030, 0x3b3633, 0xc9533b, true);
     this.drawShip('dutch', 0x3a2a1a, 0x7a5a3a, 0xf6f1e4, 0xe07b1f, false);
+    for(const [id, sh] of Object.entries(SHIPS)){ this.drawShipType('ship_' + id, sh.look, false); this.drawShipType('ship_' + id + '_torn', sh.look, true); }
   }
 
   create(){
@@ -63,7 +104,7 @@ class Sea extends Phaser.Scene {
     this.aimG = this.add.graphics();
     this.fx = [];
     const start = this.ports.find(p => p.id === save.lastPort) || this.ports[0];
-    this.player = this.makeShip(start.x, start.y, 'ship', true, 0);
+    this.player = this.makeShip(start.x, start.y, 'ship_' + save.ship, true, 0);
     this.player.st.heading = start.out; this.player.img.rotation = start.out;
     this.enemies = []; this.enemyT = 45;
     this.neutrals = []; this.forceStorm = false; Story.stormLon = null;
@@ -169,7 +210,17 @@ class Sea extends Phaser.Scene {
     const maxCrew = isPlayer ? stat.crew() : 14 + lvl;
     return { img: this.add.image(x, y, key).setDepth(4), key, isPlayer, alive:true, lvl,
       hull:maxHull, maxHull, sail:100, crew:maxCrew, maxCrew, torn:false, dmgT:0,
-      reload:{ '-1':0, '1':0 }, st:{ vx:0, vy:0, speed:0, heading:-PI/2, wakeT:0, bumpCool:0 } };
+      reload:{ '-1':0, '1':0 }, st:{ vx:0, vy:0, speed:0, heading:-PI/2, wakeT:0, bumpCool:0 },
+      len: isPlayer ? SHIP().look.len : 88, beam: isPlayer ? SHIP().look.beam : 34 };
+  }
+
+  // 배를 바꿈 (조선소에서 새 배를 샀을 때)
+  applyShip(){
+    const pl = this.player, sh = SHIP();
+    pl.key = 'ship_' + save.ship; pl.torn = false; pl.img.setTexture(pl.key);
+    pl.len = sh.look.len; pl.beam = sh.look.beam;
+    pl.maxHull = stat.hull(); pl.hull = pl.maxHull; pl.sail = 100;
+    pl.maxCrew = stat.crew(); pl.crew = Math.min(pl.crew, pl.maxCrew);
   }
 
   applyUpgrades(){
@@ -211,7 +262,8 @@ class Sea extends Phaser.Scene {
     s.speed = s.speed < target ? Math.min(target, s.speed + accel*dt) : Math.max(target, s.speed - accel*dt);
 
     const turnFactor = Phaser.Math.Clamp(Math.abs(s.speed)/60, 0.6, 1);
-    s.heading = W(s.heading + steer * 2.0 * turnFactor * dt + spin * 1.8 * dt);
+    const tm = sh.isPlayer ? stat.turn() : 1; // 배 종류마다 도는 빠르기가 다름
+    s.heading = W(s.heading + (steer * 2.0 * turnFactor + spin * 1.8) * tm * dt);
 
     const f = 1 - Math.exp(-3*dt);
     s.vx += (Math.cos(s.heading)*s.speed - s.vx) * f;
@@ -270,7 +322,9 @@ class Sea extends Phaser.Scene {
     const dmg = sh.isPlayer ? stat.dmg() : (sh.bossDmg || DMG + Math.min(sh.lvl, 6));
     const h = sh.st.heading, dir = h + side*PI/2, lead = dist / BALL_SPEED;
     const ax = t.img.x + t.st.vx*lead, ay = t.img.y + t.st.vy*lead;
-    for(const k of [-22, 0, 22]){
+    const n = sh.isPlayer ? stat.guns() : 3, half = sh.len * 0.25; // 한쪽 대포 수만큼 동시에 발사
+    for(let gi = 0; gi < n; gi++){
+      const k = n === 1 ? 0 : -half + 2*half*gi/(n - 1);
       const ox = sx + Math.cos(h)*k + Math.cos(dir)*18, oy = sy + Math.sin(h)*k + Math.sin(dir)*18;
       const a = Math.atan2(ay - oy, ax - ox) + (Math.random() - 0.5) * (this.weather.storm ? 0.4 : 0.14);
       this.balls.push({ x:ox, y:oy, vx:Math.cos(a)*BALL_SPEED, vy:Math.sin(a)*BALL_SPEED, life:(dist + 50)/BALL_SPEED, owner:sh, dmg });
@@ -298,8 +352,8 @@ class Sea extends Phaser.Scene {
 
   hitShip(t, b){
     const h = t.st.heading, c = Math.cos(h), s = Math.sin(h);
-    const rx = b.x - t.img.x, ry = b.y - t.img.y, along = Phaser.Math.Clamp(rx*c + ry*s, -36, 36);
-    return Math.hypot(rx - c*along, ry - s*along) < 16;
+    const rx = b.x - t.img.x, ry = b.y - t.img.y, half = (t.len || 88)/2 - 8, along = Phaser.Math.Clamp(rx*c + ry*s, -half, half);
+    return Math.hypot(rx - c*along, ry - s*along) < (t.beam || 34) * 0.48;
   }
 
   floatText(x, y, text, color){

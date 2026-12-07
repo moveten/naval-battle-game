@@ -211,3 +211,21 @@ body.boarding #left, body.boarding #right, body.boarding #goal, body.boarding #t
 }
 
 .gName .tag.news{ background:rgba(143,196,207,.25); color:#bfe3ec; }
+
+/* ===== 조선소: 배 사고팔기 ===== */
+#shop .sheet{ width:min(620px,100%); }
+#shipPane[hidden], #upPane[hidden]{ display:none; }
+#shipNow b{ color:var(--brass); }
+.shipRow{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+.shipRow.mine{ background:rgba(201,162,74,.08); border-radius:8px; padding:10px 8px; }
+.shipRow .nm{ font-weight:700; }
+.shipRow .nm small{ font-weight:400; opacity:.6; font-size:.75rem; }
+.shipRow .tag{ margin-left:4px; font-size:.7rem; padding:1px 7px; border-radius:8px; background:rgba(201,162,74,.25); color:var(--brass); font-weight:700; vertical-align:middle; }
+.shipRow .tag.off{ background:rgba(243,236,217,.1); color:var(--ink); opacity:.75; font-weight:400; }
+.shipRow .ds{ font-size:.8rem; opacity:.8; line-height:1.45; margin:2px 0; }
+.shipRow .st{ font-size:.78rem; line-height:1.5; }
+.shipRow .st .better{ color:#8fd18f; } .shipRow .st .worse{ color:#ff9a85; }
+.shipRow button{ min-width:96px; padding:10px 10px; border-radius:10px; border:1px solid var(--brass); background:var(--brass); color:#2a1a0c; font-weight:700; cursor:pointer; }
+.shipRow button:disabled{ background:transparent; color:var(--ink); opacity:.45; cursor:default; }
+.shipRow button.armed{ background:var(--blood); border-color:var(--blood); color:#fff; }
+#shopTabs{ margin:4px 0 2px; }
