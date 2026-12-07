@@ -203,7 +203,7 @@ class Sea extends Phaser.Scene {
     const s = sh.st, img = sh.img;
     const storm = this.weather.storm;
     const windFx = 1 + (storm ? 0.35 : 0.25) * Math.cos(s.heading - this.wind.a);
-    const sailPower = (0.45 + 0.55 * sh.sail/100) * (sh.isPlayer ? stat.speedMul() : 1) * windFx;
+    const sailPower = (0.45 + 0.55 * sh.sail/100) * (sh.isPlayer ? stat.speedMul() : 1) * windFx * Events.speedMul(this, sh.isPlayer);
     const target = throttle * MAX_SPEED * sailPower;
     let accel;
     if(target > s.speed) accel = s.speed < 100 ? 220 : 70;
@@ -403,6 +403,15 @@ class Sea extends Phaser.Scene {
     }
   }
 
+  // 정해진 자리에 해적 등장 (이벤트용)
+  spawnEnemyAt(x, y){
+    for(let i = 0; i < 12 && isLand(x, y); i++){ x += (Math.random() - .5)*300; y += (Math.random() - .5)*300; }
+    const e = this.makeShip(x, y, 'enemy', false, this.enemyLevel(x, y));
+    e.st.heading = Math.atan2(this.player.img.y - y, this.player.img.x - x);
+    this.enemies.push(e);
+    return e;
+  }
+
   removeEnemy(e){
     e.alive = false; e.img.destroy();
     if(e.bossLabel){ e.bossLabel.destroy(); e.bossLabel = null; }
@@ -553,6 +562,8 @@ class Sea extends Phaser.Scene {
     }
     Story.updateSea(this);
     if(Dialog.open()) return;
+    Events.update(this, dt);
+    if(Dialog.open()) return;
     this.updateNeutrals(dt);
     let nearest = null, nd = Infinity;
     for(const e of [...this.enemies]){
@@ -630,6 +641,13 @@ class Sea extends Phaser.Scene {
         case 'smoke':  f.x += f.vx*dt; f.y += f.vy*dt; hi.fillStyle(f.dark ? 0x4a4542 : 0xd8d2c4, (1-t)*0.55).fillCircle(f.x, f.y, 5 + t*14); break;
         case 'fire':   hi.fillStyle(0xff7a2f, (1-t)*0.9).fillCircle(f.x, f.y, 6*(1-t) + 3); hi.fillStyle(0xffd36b, (1-t)).fillCircle(f.x, f.y, 3*(1-t) + 1); break;
         case 'flash':  hi.fillStyle(0xffb347, 1-t).fillCircle(f.x, f.y, 10 + t*12); break;
+        case 'whale': { // 고래 등이 떠올랐다 가라앉음
+          const a = Math.sin(t*PI), c2 = Math.cos(f.rot), s2 = Math.sin(f.rot);
+          lo.fillStyle(0x24343c, 0.85*a).fillEllipse(f.x, f.y, 70*(0.6 + 0.4*a), 22*a + 2);
+          lo.lineStyle(2, 0xe8f1ef, 0.4*a).strokeEllipse(f.x, f.y, 80, 28);
+          lo.fillStyle(0x24343c, 0.85*a).fillTriangle(f.x - c2*38, f.y - s2*38, f.x - c2*52 - s2*12, f.y - s2*52 + c2*12, f.x - c2*52 + s2*12, f.y - s2*52 - c2*12);
+          break; }
+        case 'spout':  hi.fillStyle(0xffffff, (1-t)*0.7).fillCircle(f.x, f.y - t*40, 4 + t*10); hi.fillStyle(0xffffff, (1-t)*0.5).fillCircle(f.x - 8, f.y - t*30, 3 + t*7); hi.fillStyle(0xffffff, (1-t)*0.5).fillCircle(f.x + 8, f.y - t*30, 3 + t*7); break;
       }
     }
 

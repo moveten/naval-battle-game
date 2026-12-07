@@ -36,7 +36,11 @@ const Dialog = (() => {
   const open = () => !$box.hidden;
 
   function show(line){
-    if(line.run){ STORY_RUN[line.run] && STORY_RUN[line.run](); step(); return; }
+    if(line.run){ // 동작 실행 (결과 대사를 돌려주면 바로 이어서 보여 줌)
+      const out = typeof line.run === 'function' ? line.run() : (STORY_RUN[line.run] && STORY_RUN[line.run]());
+      if(Array.isArray(out)) queue = [...out, ...queue];
+      step(); return;
+    }
     if(line.choice){
       waitingChoice = true; $next.hidden = true;
       $choices.innerHTML = line.choice.map((c, i) => `<button data-i="${i}">${c.t}</button>`).join('');
@@ -95,11 +99,16 @@ const Dialog = (() => {
   function play(id, done){
     const lines = SCENES[id];
     if(!lines){ if(done) done(); return; }
+    playLines(lines, done);
+  }
+
+  // 대사 목록을 바로 재생 (바다 이벤트처럼 그때그때 만드는 장면)
+  function playLines(lines, done){
     const sea = seaScene(); if(sea){ sea.gasId = null; } held.L = held.R = false;
     queue = lines.slice(); onDone = done || null;
     $box.hidden = false; $choices.hidden = true;
     step();
   }
 
-  return { play, open };
+  return { play, playLines, open };
 })();

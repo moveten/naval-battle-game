@@ -35,7 +35,7 @@ $('pStory').addEventListener('click', () => {
 });
 
 function openPort(sea, p){
-  sea.inPort = p; sea.gasId = null; held.L = held.R = false;
+  sea.inPort = p; sea.gasId = null; held.L = held.R = false; sea.voyageT = 0; // 입항하면 신선한 식량 보급
   const pl = sea.player;
   pl.img.x = p.x; pl.img.y = p.y; pl.st.vx = pl.st.vy = pl.st.speed = 0;
   pl.st.heading = p.out; pl.img.rotation = p.out;

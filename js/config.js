@@ -27,7 +27,7 @@ try {
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {} }
 
 // ================= 강화 =================
-const MAX_LV = 5, cost = lv => 60 * (lv + 1);
+const MAX_LV = 5, COSTS = [120, 300, 650, 1200, 2000], cost = lv => COSTS[lv] || COSTS[COSTS.length - 1];
 const stat = {
   dmg:     () => 8 + 2*save.up.cannon,
   reload:  () => RELOAD_P * (1 - 0.1*save.up.reload),

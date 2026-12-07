@@ -209,3 +209,5 @@ body.boarding #left, body.boarding #right, body.boarding #goal, body.boarding #t
   .piece{ min-height:78px; padding:7px 10px 9px; gap:2px; }
   .pieceSheet .primary{ margin-top:8px; padding:9px 20px; }
 }
+
+.gName .tag.news{ background:rgba(143,196,207,.25); color:#bfe3ec; }

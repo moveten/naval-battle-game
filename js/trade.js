@@ -108,14 +108,14 @@ function mkt(portId, gid){
 const isLocal = (g, portId) => g.from.includes(portId);
 function buyPrice(g, portId){
   if(!isLocal(g, portId)) return null;
-  return Math.max(1, Math.round(g.base * (1 + mkt(portId, g.id).scar)));
+  return Math.max(1, Math.round(g.base * (1 + mkt(portId, g.id).scar) * newsMul(portId, g.id)));
 }
 function sellPrice(g, portId){
   const e = mkt(portId, g.id);
   const far = farFrom(g, portId);
   let p = isLocal(g, portId) ? g.base * 0.8 : g.base * (1.15 + 2.6 * far);
   p *= (DEMAND[portId] && DEMAND[portId][g.id]) || 1;
-  return Math.max(1, Math.round(p * (1 - e.glut)));
+  return Math.max(1, Math.round(p * (1 - e.glut) * newsMul(portId, g.id)));
 }
 
 const cargoUsed = () => Object.values(save.cargo).reduce((a, c) => a + c.q, 0);
@@ -147,7 +147,7 @@ function renderTrade(){
   $('tInfo').innerHTML = `짐칸 <b>${cargoUsed()}/${stat.hold()}</b> · 금화 <b>${save.gold}</b>`;
   document.querySelectorAll('#tQty button').forEach(b => b.classList.toggle('on', String(tradeQty) === b.dataset.q));
   const local = GOODS.filter(g => isLocal(g, p.id));
-  const held = GOODS.filter(g => !isLocal(g, p.id) && save.cargo[g.id] && save.cargo[g.id].q > 0);
+  const held = GOODS.filter(g => !isLocal(g, p.id) && ((save.cargo[g.id] && save.cargo[g.id].q > 0) || newsMul(p.id, g.id) !== 1));
   const row = g => {
     const bp = buyPrice(g, p.id), sp = sellPrice(g, p.id), c = save.cargo[g.id], q = c ? c.q : 0;
     const avg = q ? Math.round(c.c / q) : 0;
@@ -155,7 +155,7 @@ function renderTrade(){
     const canBuy = bp !== null && cargoSpace() > 0 && save.gold >= bp;
     return `<div class="good">
       <div class="gInfo">
-        <div class="gName">${g.nm}${bp !== null ? '<span class="tag">특산</span>' : ''}</div>
+        <div class="gName">${g.nm}${bp !== null ? '<span class="tag">특산</span>' : ''}${newsMul(p.id, g.id) !== 1 ? `<span class="tag news">📰 ${newsMul(p.id, g.id) > 1 ? '값 2배' : '값 절반'}</span>` : ''}</div>
         <div class="gPrice">${bp !== null ? `살 때 <b>${bp}</b> · ` : ''}팔 때 <b class="${cls}">${sp}</b></div>
         <div class="gHold">${q ? `보유 ${q} · 평균 ${avg}` : '보유 없음'}</div>
       </div>
@@ -165,7 +165,7 @@ function renderTrade(){
   };
   $('tList').innerHTML =
     `<p class="tSec">이 항구의 특산품</p>` + (local.map(row).join('') || '<p class="tNone">없음</p>') +
-    (held.length ? `<p class="tSec">내 짐 팔기</p>` + held.map(row).join('') : '');
+    (held.length ? `<p class="tSec">내 짐 팔기 · 소식</p>` + held.map(row).join('') : '');
 }
 
 function doBuy(gid){
