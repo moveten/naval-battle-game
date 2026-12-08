@@ -197,14 +197,22 @@
   <div class="sheet pickSheet">
     <p class="region">대항해 1600</p>
     <h2>황금의 섬</h2>
-    <p class="desc">누구의 이야기로 시작할까요?</p>
+    <p class="desc">누구의 이야기로 바다에 나갈까요?</p>
     <div class="pickCards">
-      <button class="pickCard" id="pickJoao" data-h="joao"><span class="pf"></span><b>주앙 드 알메이다</b><small>포르투갈 · 리스본에서 시작</small>
-        <span class="pd">사라진 아버지가 남긴 찢어진 해도를 따라, 동방 끝 황금의 섬으로.</span><em>작은 배 바르카 · 갑판장 마누엘</em></button>
-      <button class="pickCard" id="pickBlom" data-h="blom"><span class="pf"></span><b>아드리안 블롬</b><small>네덜란드 · 암스테르담에서 시작</small>
-        <span class="pd">북쪽 얼음 바다에서 아버지를 잃은 젊은 상인. 남쪽 길로 동인도와 금의 섬을 향해.</span><em>작은 배 야흐트 · 갑판장 코르넬리스</em></button>
+      <div class="pickCard">
+        <div class="pTop"><span class="pf" id="pfJoao"></span><div><b>주앙 드 알메이다</b><small>포르투갈 · 리스본에서 시작</small></div></div>
+        <span class="pd">사라진 아버지가 남긴 찢어진 해도를 따라, 동방 끝 황금의 섬으로.</span>
+        <span class="pp" id="progJoao"></span>
+        <div class="pBtns"><button class="primary" id="pickJoao" data-h="joao" data-a="go">⛵ 시작하기</button><button id="newJoao" data-h="joao" data-a="new" hidden>새로 시작</button></div>
+      </div>
+      <div class="pickCard">
+        <div class="pTop"><span class="pf" id="pfBlom"></span><div><b>아드리안 블롬</b><small>네덜란드 · 암스테르담에서 시작</small></div></div>
+        <span class="pd">북쪽 얼음 바다에서 아버지를 잃은 젊은 상인. 남쪽 길로 동인도와 금의 섬을 향해.</span>
+        <span class="pp" id="progBlom"></span>
+        <div class="pBtns"><button class="primary" id="pickBlom" data-h="blom" data-a="go">⛵ 시작하기</button><button id="newBlom" data-h="blom" data-a="new" hidden>새로 시작</button></div>
+      </div>
     </div>
-    <p class="rTip">주인공마다 이야기, 시작 항구, 동료, 엔딩이 달라요. 두 사람은 바다에서 몇 번 마주쳐요.</p>
+    <p class="rTip">주인공마다 저장이 따로 있어요. 한 명을 하다가 다른 주인공으로 바꿔도 진행이 지워지지 않아요.</p>
   </div>
 </div>
 

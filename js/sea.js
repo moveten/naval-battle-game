@@ -144,7 +144,12 @@ class Sea extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', this.onResize));
 
     // 항구에 정박한 채로 시작 (제주 마을 이야기 중이면 마을 화면으로)
-    this.time.delayedCall(10, () => { if(!save.hero){ showHeroPick(this); return; } const st = Story.step(); st.village ? Village.open() : st.ending ? Ending.show() : openPort(this, start); });
+    // 켤 때마다 제목 화면(주인공 고르기)부터 · 주인공을 바꿔 다시 불러온 직후와 자동 시험 때는 건너뜀
+    this.time.delayedCall(10, () => {
+      const go = () => { const st = Story.step(); st.village ? Village.open() : st.ending ? Ending.show() : openPort(this, start); };
+      const skip = PICK && PICK.a !== 'reset';
+      if(!save.hero || (!skip && !navigator.webdriver)) showTitle(this, go); else go();
+    });
   }
 
   // 항구에서 가장 탁 트인 바다 방향

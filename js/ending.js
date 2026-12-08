@@ -188,6 +188,5 @@ $('eGo').addEventListener('click', () => {
 });
 $('eRestart').addEventListener('click', () => {
   if(!endArmed){ resetEnd(true); return; }
-  try { localStorage.removeItem(SAVE_KEY); } catch(e) {}
-  location.reload();
+  location.hash = 'reset=' + HERO_ID(); location.reload(); // 이 주인공 저장만 지우고 제목 화면으로
 });

@@ -318,7 +318,6 @@ let resetArmed = false;
 function resetArm(on){ resetArmed = on; $('resetBtn').textContent = on ? '정말 지울까요? 한 번 더 누르면 처음부터' : '처음부터 다시'; $('resetBtn').classList.toggle('danger', on); }
 $('resetBtn').addEventListener('click', () => {
   if(!resetArmed){ resetArm(true); return; }
-  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('naval-save-v1'); } catch(e) {}
-  location.reload();
+  location.hash = 'reset=' + HERO_ID(); location.reload(); // 이 주인공 저장만 지우고 제목 화면으로
 });
 window.addEventListener('resize', () => { if(!$map.hidden) drawMap(); });

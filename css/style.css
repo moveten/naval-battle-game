@@ -429,3 +429,23 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
 
 /* ===== 곁가지 이야기 ===== */
 #port .menu button.side{ border-color:#7ec8e3; background:rgba(126,200,227,.14); }
+
+/* ===== 제목 화면 (주인공마다 이어하기 · 새로 시작) ===== */
+.pickCard{ align-items:stretch; text-align:left; cursor:default; gap:6px; }
+.pickCard .pTop{ display:flex; align-items:center; gap:8px; }
+.pickCard .pTop > div{ display:flex; flex-direction:column; }
+.pickCard .pf{ flex:none; }
+.pickCard .pp{ font-size:.76rem; color:#f3dfa0; }
+.pickCard .pBtns{ display:flex; gap:6px; margin-top:auto; }
+.pickCard .pBtns button{ flex:1; margin:0; padding:9px 8px; border-radius:10px; font:700 .86rem "Gowun Batang",serif; cursor:pointer; }
+.pickCard .pBtns button:not(.primary){ border:1px solid var(--line); background:rgba(243,236,217,.08); color:var(--ink); }
+.pickCard .pBtns button.danger{ border-color:var(--blood); background:var(--blood); color:#fff; }
+.pickCard .pBtns button[hidden]{ display:none; }
+@media (max-height:520px){
+  .pickCard .pd{ display:none; }
+  #heroPick .pickSheet{ padding:10px 14px; }
+}
+@media (max-width:560px){ /* 폰을 세워 들면 주인공 카드를 위아래로 */
+  .pickCards{ grid-template-columns:1fr; }
+  .pickCard .pBtns button{ white-space:nowrap; }
+}

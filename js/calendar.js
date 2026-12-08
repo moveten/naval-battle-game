@@ -7,7 +7,7 @@ const dayOf = (y, m, d) => Math.round((Date.UTC(y, m - 1, d) - DAY0) / 864e5);
 // 이전 저장에는 날짜가 없으니, 이야기 진행에 맞춰 정해 줌
 if(save.day === undefined){
   const st = (save.story && save.story.step) || 'c1_intro';
-  save.day = st.startsWith('c1') ? dayOf(1600, 3, 1) : st.startsWith('c2') ? dayOf(1600, 5, 1) : dayOf(1600, 9, 1);
+  save.day = /^[cb]1/.test(st) ? dayOf(1600, 3, 1) : st.startsWith('c2') ? dayOf(1600, 5, 1) : dayOf(1600, 9, 1);
   persist();
 }
 if(!save.hist) save.hist = {};

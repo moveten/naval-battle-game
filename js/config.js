@@ -14,7 +14,33 @@ const PORT_FIND_R = 400;   // 이 거리 안이면 항구 발견
 const CREW_COST = 4;       // 선원 1명 모집 비용
 
 // ================= 저장 =================
-const SAVE_KEY = 'naval-save-v2';
+// 주인공마다 저장 칸이 따로 있어요 (주앙: naval-save-v2, 블롬: naval-save-blom)
+// naval-active: 지금 하는 주인공
+// 제목 화면(heropick.js)에서 고른 것은 주소 끝으로 넘어와요: #go=blom 이어하기 · #new=joao 새로 시작 · #reset=joao 지우고 제목 화면
+// (저장소에 적고 바로 다시 불러오면 가끔 적은 것이 사라져서, 주소로 넘김)
+const SLOT = { joao:'naval-save-v2', blom:'naval-save-blom' };
+const store = {
+  get:k => { try { return localStorage.getItem(k); } catch(e) { return null; } },
+  set:(k, v) => { try { localStorage.setItem(k, v); } catch(e) {} },
+  del:k => { try { localStorage.removeItem(k); } catch(e) {} },
+};
+try { // 예전 저장: 주앙 칸에 블롬 저장이 들어 있으면 블롬 칸으로 옮김
+  const o = JSON.parse(store.get(SLOT.joao));
+  if(o && o.hero === 'blom' && !store.get(SLOT.blom)){ store.set(SLOT.blom, JSON.stringify(o)); store.del(SLOT.joao); if(!store.get('naval-active')) store.set('naval-active', 'blom'); }
+} catch(e) {}
+const PICK = (() => {
+  const m = /^#(go|new|reset)=(joao|blom)$/.exec(location.hash || '');
+  if(!m) return null;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {} // 주소 끝은 지움
+  return { a:m[1], h:m[2] };
+})();
+let ACTIVE = PICK ? PICK.h : store.get('naval-active');
+if(!SLOT[ACTIVE]) ACTIVE = store.get(SLOT.joao) ? 'joao' : store.get(SLOT.blom) ? 'blom' : 'joao';
+const SAVE_KEY = SLOT[ACTIVE];
+if(PICK){
+  store.set('naval-active', ACTIVE);
+  if(PICK.a !== 'go'){ store.del(SAVE_KEY); if(ACTIVE === 'joao') store.del('naval-save-v1'); } // 새로 시작 · 지우기
+}
 let save = { gold:0, best:0, up:{ cannon:0, reload:0, range:0, sail:0, hull:0, crew:0, hold:0 }, found:{ lisbon:true }, lastPort:'lisbon', introSeen:false, cargo:{}, market:{}, ship:'barca' }; // 새 게임은 작은 바르카로 시작
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -22,7 +48,7 @@ try {
     save = { ...save, ...s, up:{ ...save.up, ...s.up }, found: s.found ? { ...s.found } : save.found };
     if(!s.ship) save.ship = 'caravel'; // 배 종류가 생기기 전 저장은 카라벨이었음
   }
-  else { // 이전 버전의 금화·강화 이어받기
+  else if(ACTIVE === 'joao'){ // 이전 버전의 금화·강화 이어받기
     const o = JSON.parse(localStorage.getItem('naval-save-v1'));
     if(o && o.up){ save.gold = o.gold || 0; save.best = o.best || 0; save.up = { ...save.up, ...o.up }; }
   }
@@ -35,6 +61,12 @@ const HEROES = {
   joao: { nm:'주앙', start:'lisbon',    step:'c1_intro', ship:'barca', mates:['manuel'],   seats:{ nav:'manuel' },   eq:{ wpn:'fdagger', arm:null, tool:null, chm:null } },
   blom: { nm:'블롬', start:'amsterdam', step:'b1_intro', ship:'jacht', mates:['cornelis'], seats:{ nav:'cornelis' }, eq:{ wpn:'cutlass', arm:null, tool:'bcompass', chm:null } },
 };
+// 제목 화면에서 '새로 시작'을 골랐으면 그 주인공의 처음 상태로
+if(PICK && PICK.a === 'new'){
+  const H = HEROES[ACTIVE];
+  save.hero = ACTIVE; save.lastPort = H.start; save.found = { [H.start]:true }; save.ship = H.ship; save.introSeen = false;
+  persist();
+}
 if(!save.hero && save.introSeen) save.hero = 'joao'; // 주인공 고르기가 생기기 전 저장은 주앙
 const HERO_ID = () => save.hero || 'joao';
 
