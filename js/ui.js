@@ -24,6 +24,7 @@ function portStatus(){
   $('pCrew').textContent = need === 0 ? '선원 모집 · 가득 참' : `선원 모집 · ${n}명 ${n*CREW_COST} 금화`;
   $('pCrew').disabled = n === 0;
   renderStoryBtn();
+  renderMeetBtn();
 }
 
 // 이야기 단계에 따라 항구에 생기는 특별 버튼
@@ -141,6 +142,7 @@ function renderShips(){
       cmp(crew, stat.crew(), `선원 ${crew}`),
       cmp(sh.guns, cur.guns, `대포 ${sh.guns}문`),
       cmp(sh.sup, cur.sup, `보급 ${sh.sup}일`),
+      cmp(sh.seats, cur.seats, `자리 ${sh.seats}`),
     ].join(' · ');
     const net = sh.price - resale(), over = cargoUsed() - hold;
     let btn;
@@ -163,6 +165,8 @@ $('shipList').addEventListener('click', e => {
   if(save.gold < net || cargoUsed() > shipHold(sh, save.up.hold)) return;
   addGold(-net); save.ship = id; persist(); buyArmed = null;
   seaScene().applyShip(); Supply.clamp();
+  const off = Crew.fit(); persist();
+  if(off.length) setTimeout(() => toast(`자리가 줄어 ${off.map(m => CHARS[m.ch].nm).join(', ')} 쉬는 중`), 1600);
   toast(`새 배 ${sh.nm}! 선체를 새로 손봤어요`);
   renderShop();
 });

@@ -31,27 +31,27 @@ function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); 
 
 // ================= 배 종류 =================
 // speed·turn: 카라벨을 1로 본 비율 · guns: 한쪽 대포 수 · sold: 파는 항구 · price: 금화
-// sup: 선원이 가득일 때 식량·물로 버티는 날 수 (supply.js)
+// sup: 선원이 가득일 때 식량·물로 버티는 날 수 (supply.js) · seats: 동료를 앉힐 자리 수 (crew.js)
 const SHIPS = {
-  barca:   { nm:'바르카', org:'Barca', speed:0.92, turn:1.10, hull:80, hold:24, crew:12, guns:2, price:300, sup:18,
+  barca:   { nm:'바르카', org:'Barca', speed:0.92, turn:1.10, hull:80, hold:24, crew:12, guns:2, price:300, sup:18, seats:2,
     sold:['lisbon','seville','madeira'], look:{ len:62, beam:24, masts:[0.45], sail:'lateen' },
     desc:'돛대 하나짜리 작은 연안선. 싸고 다루기 쉽지만, 짐칸과 식량 창고가 작아 먼바다는 버겁다.' },
-  caravel: { nm:'카라벨', org:'Caravela', speed:1.00, turn:1.00, hull:100, hold:40,  crew:20, guns:3, price:800, sup:30,
+  caravel: { nm:'카라벨', org:'Caravela', speed:1.00, turn:1.00, hull:100, hold:40,  crew:20, guns:3, price:800, sup:30, seats:3,
     sold:['lisbon','seville','madeira','elmina','luanda','goa'], look:{ len:80, beam:30, masts:[0.36, 0.64], sail:'lateen' },
     desc:'대항해시대를 연 작고 날렵한 배. 삼각돛이라 바람을 잘 탄다.' },
-  dhow:    { nm:'다우', org:'Dhow', speed:1.08, turn:1.10, hull:85, hold:55, crew:16, guns:2, price:1400, sup:24,
+  dhow:    { nm:'다우', org:'Dhow', speed:1.08, turn:1.10, hull:85, hold:55, crew:16, guns:2, price:1400, sup:24, seats:3,
     sold:['aden','muscat','hormuz','mogadishu','mombasa'], look:{ len:76, beam:26, masts:[0.5], sail:'lateen' },
     desc:'인도양 아랍 상인의 배. 커다란 삼각돛 하나로 가장 빠르다. 대신 약하다.' },
-  carrack: { nm:'나우', org:'Nau (Carrack)', speed:0.85, turn:0.85, hull:170, hold:95, crew:32, guns:3, price:3000, sup:45,
+  carrack: { nm:'나우', org:'Nau (Carrack)', speed:0.85, turn:0.85, hull:170, hold:95, crew:32, guns:3, price:3000, sup:45, seats:4,
     sold:['lisbon','seville','goa','malacca'], look:{ len:96, beam:40, masts:[0.26, 0.5, 0.74], sail:'square', castle:true },
     desc:'포르투갈 인도 항로의 큰 상선. 높은 선루와 넓은 짐칸. 느리고 둔하다.' },
-  junk:    { nm:'정크선', org:'Junk', speed:0.92, turn:0.90, hull:150, hold:115, crew:26, guns:2, price:3200, sup:40,
+  junk:    { nm:'정크선', org:'Junk', speed:0.92, turn:0.90, hull:150, hold:115, crew:26, guns:2, price:3200, sup:40, seats:4,
     sold:['macau','yuegang','ryukyu','ayutthaya'], look:{ len:92, beam:40, masts:[0.3, 0.55, 0.78], sail:'junk', flat:true },
     desc:'명나라 바다의 튼튼한 배. 대나무 살을 댄 돛과 칸막이 선창으로 짐을 많이 싣는다.' },
-  fluyt:   { nm:'플류트', org:'Fluyt', speed:0.95, turn:0.92, hull:120, hold:135, crew:18, guns:2, price:3800, sup:50,
+  fluyt:   { nm:'플류트', org:'Fluyt', speed:0.95, turn:0.92, hull:120, hold:135, crew:18, guns:2, price:3800, sup:50, seats:3,
     sold:['amsterdam'], look:{ len:100, beam:34, masts:[0.3, 0.56, 0.8], sail:'square', narrow:true },
     desc:'몇 해 전 네덜란드에서 새로 나온 화물선. 적은 선원으로 가장 많이 싣는다. 싸움엔 약하다.' },
-  galleon: { nm:'갤리온', org:'Galeón', speed:0.90, turn:0.85, hull:230, hold:75, crew:42, guns:5, price:5200, sup:40,
+  galleon: { nm:'갤리온', org:'Galeón', speed:0.90, turn:0.85, hull:230, hold:75, crew:42, guns:5, price:5200, sup:40, seats:5,
     sold:['seville','lisbon','manila'], look:{ len:110, beam:38, masts:[0.22, 0.42, 0.62, 0.82], sail:'square', castle:true },
     desc:'스페인 은 함대의 군함 겸 상선. 대포가 가장 많고 가장 튼튼하다.' },
 };
@@ -64,12 +64,14 @@ const MAX_LV = 5, COSTS = [120, 300, 650, 1200, 2000], cost = lv => COSTS[lv] ||
 const shipHull = (sh, lv) => Math.round(sh.hull * (1 + 0.2*lv));
 const shipCrew = (sh, lv) => sh.crew + Math.round(sh.crew * 0.15 * lv);
 const shipHold = (sh, lv) => Math.round(sh.hold * (1 + 0.3*lv));
+// 자리에 앉은 동료의 능력치 (crew.js)
+const seatVal = id => (typeof Crew !== 'undefined' ? Crew.val(id) : 0);
 const stat = {
-  dmg:     () => 8 + 2*save.up.cannon,
-  reload:  () => RELOAD_P * (1 - 0.1*save.up.reload),
+  dmg:     () => Math.round((8 + 2*save.up.cannon) * (1 + 0.05*seatVal('gun'))),
+  reload:  () => RELOAD_P * (1 - 0.1*save.up.reload) * (1 - 0.04*seatVal('gun')),
   range:   () => RANGE + 30*save.up.range,
-  speedMul:() => SHIP().speed * (1 + 0.08*save.up.sail),
-  turn:    () => SHIP().turn,
+  speedMul:() => SHIP().speed * (1 + 0.08*save.up.sail) * (1 + 0.03*seatVal('nav')),
+  turn:    () => SHIP().turn * (1 + 0.03*seatVal('nav')),
   guns:    () => SHIP().guns,
   hull:    () => shipHull(SHIP(), save.up.hull),
   crew:    () => shipCrew(SHIP(), save.up.crew),

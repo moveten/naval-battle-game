@@ -26,7 +26,10 @@ const Story = {
     $('goal').innerHTML = `<span class="chapTag">${tag}</span>${this.goalText()}`;
   },
 
-  setStep(id){ save.story.step = id; persist(); this.refreshGoal(); },
+  setStep(id){
+    save.story.step = id; persist(); this.refreshGoal();
+    if(typeof Crew !== 'undefined') setTimeout(() => Crew.sync(), 0); // 이야기에 따라 동료 합류·이별
+  },
 
   addPiece(n){
     if(save.story.pieces.includes(n)) return;

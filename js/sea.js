@@ -206,8 +206,9 @@ class Sea extends Phaser.Scene {
     if(save.found[p.id]) return;
     save.found[p.id] = true; persist();
     this.drawPorts();
-    addGold(GOLD_DISCOVER);
-    toast(`새 항구 발견: ${p.nm} +${GOLD_DISCOVER} 금화`);
+    const g = Math.round(GOLD_DISCOVER * (1 + 0.25*seatVal('sur'))); // 측량사가 있으면 보상이 커짐
+    addGold(g);
+    toast(`새 항구 발견: ${p.nm} +${g} 금화`);
   }
 
   makeShip(x, y, key, isPlayer, lvl){
@@ -497,7 +498,7 @@ class Sea extends Phaser.Scene {
     this.gasId = null; held.L = held.R = false;
     $('dockBtn').hidden = true; this.dockShown = null;
     this.scene.pause();
-    this.scene.launch('board', { myCrew:this.player.crew, enemyCrew:e.crew, capHp:e.capHp, capName:e.capName, onEnd: res => this.endBoarding(e, res) });
+    this.scene.launch('board', { myCrew:this.player.crew + seatVal('bos'), enemyCrew:e.crew, capHp:e.capHp, capName:e.capName, onEnd: res => this.endBoarding(e, res) });
   }
 
   endBoarding(e, res){
@@ -530,7 +531,7 @@ class Sea extends Phaser.Scene {
   }
 
   update(time, delta){
-    if(this.inPort || this.mapOpen || this.inVillage || Dialog.open()) return; // 항구·지도·마을·대화 화면에선 멈춤
+    if(this.inPort || this.mapOpen || this.roomOpen || this.inVillage || Dialog.open()) return; // 항구·지도·마을·대화 화면에선 멈춤
     const dt = Math.min(delta/1000, 0.05);
     const pl = this.player, s = pl.st, k = this.keys, w = this.wasd, cam = this.cameras.main;
     this.shakeCool -= dt;
@@ -625,7 +626,7 @@ class Sea extends Phaser.Scene {
     let near = null, nearD = Infinity, portClose = false;
     for(const p of this.ports){
       const d = Math.hypot(p.x - pl.img.x, p.y - pl.img.y);
-      if(d < PORT_FIND_R) this.discover(p);
+      if(d < PORT_FIND_R * (1 + 0.1*seatVal('sur'))) this.discover(p);
       if(d < 1000) portClose = true;
       if(d < PORT_DOCK_R && d < nearD){ near = p; nearD = d; }
       if(p.id === this.leftPort && d > 320) this.leftPort = null;

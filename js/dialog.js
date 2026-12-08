@@ -21,6 +21,22 @@ function portrait(c){
     joseon: `<path d="M33 38 Q33 26 50 25 Q67 26 67 38 Q58 33 50 33 Q42 33 33 38 Z" fill="#1a1a1a"/><ellipse cx="50" cy="20" rx="7" ry="6" fill="#1a1a1a"/><rect x="46" y="12" width="8" height="5" rx="2" fill="#c9a24a"/>`,
     // 구자라트 상인: 둥근 터번 + 흰 수염
     raju: `<path d="M27 38 Q24 16 50 13 Q76 16 73 38 Q66 30 50 30 Q34 30 27 38 Z" fill="#d9a441"/><path d="M30 30 Q50 18 70 30" stroke="#a8642a" stroke-width="3" fill="none"/><path d="M35 54 Q50 76 65 54 Q61 68 50 70 Q39 68 35 54 Z" fill="#e8e4da"/>`,
+    // 요리사: 붉은 머릿수건 + 앞치마
+    kerchief: `<path d="M31 44 Q30 24 50 23 Q70 24 69 44 Q62 34 50 34 Q38 34 31 44 Z" fill="#b8434a"/><path d="M66 38 Q77 46 70 55 Q68 46 64 42 Z" fill="#b8434a"/><path d="M36 78 L64 78 L61 100 L39 100 Z" fill="#efe8d6"/>`,
+    // 포수: 푸른 두건 + 회색 콧수염
+    gunner: `<path d="M31 40 Q30 22 50 21 Q70 22 69 40 Q60 32 50 32 Q40 32 31 40 Z" fill="#3a5a8a"/><path d="M38 55 Q44 50 50 54 Q56 50 62 55 Q56 59 50 57 Q44 59 38 55 Z" fill="#9a9a9a"/>`,
+    // 지도 제작자: 베레모
+    beret: `<ellipse cx="46" cy="31" rx="22" ry="8" fill="#6b2a4a"/><circle cx="46" cy="23" r="3" fill="#6b2a4a"/><path d="M30 80 L70 80" stroke="#c9a24a" stroke-width="2"/>`,
+    // 스와힐리 모자 + 수염
+    kofia: `<path d="M35 34 Q35 22 50 21 Q65 22 65 34 Z" fill="#f3ecd9"/><path d="M36 30 L64 30" stroke="#5a8a4a" stroke-width="2.5"/><path d="M37 54 Q50 74 63 54 Q59 66 50 68 Q41 66 37 54 Z" fill="#3a3a3a"/>`,
+    // 페르시아 펠트 모자 + 검은 수염
+    persian: `<path d="M36 35 L40 10 Q50 5 60 10 L64 35 Z" fill="#7a5a2a"/><path d="M36 35 L64 35" stroke="#c9a24a" stroke-width="3"/><path d="M36 54 Q50 78 64 54 Q60 70 50 72 Q40 70 36 54 Z" fill="#000"/>`,
+    // 말레이 머리 천
+    tengkolok: `<path d="M30 37 L34 22 Q50 14 66 22 L70 37 Q50 29 30 37 Z" fill="#8a6a1a"/><path d="M60 21 L73 12 L69 25 Z" fill="#8a6a1a"/><path d="M34 31 L66 31" stroke="#5a2a1a" stroke-width="2"/>`,
+    // 무사: 상투 + 옷깃
+    samurai: `<rect x="45" y="17" width="10" height="13" rx="3" fill="${ink}"/><path d="M45 21 L58 18" stroke="${ink}" stroke-width="4"/><path d="M36 76 L50 94 L64 76" stroke="#8a8f9a" stroke-width="4" fill="none"/><path d="M70 74 L86 52" stroke="#c9a24a" stroke-width="3"/>`,
+    // 쪽 찐 머리 + 비녀
+    bun: `<circle cx="50" cy="26" r="9" fill="${ink}"/><path d="M40 22 L62 18" stroke="#c9a24a" stroke-width="2.5"/><path d="M38 78 Q50 70 62 78" stroke="#c9533b" stroke-width="4" fill="none"/>`,
     // 해녀: 흰 물수건
     haenyeo: `<path d="M30 46 Q28 22 50 20 Q72 22 70 46 Q66 34 50 33 Q34 34 30 46 Z" fill="#f3ecd9"/><path d="M66 36 L76 44 L68 44 Z" fill="#f3ecd9"/>`,
     // 갓: 넓은 챙 + 높은 대우

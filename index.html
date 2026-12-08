@@ -35,6 +35,7 @@
   </svg>
 </div>
 <button id="mapBtn">🗺 지도</button>
+<button id="roomBtn">⚓ 배</button>
 <button id="dockBtn" hidden>⚓ 입항</button>
 
 <div id="turn">
@@ -79,9 +80,11 @@
     <p class="status" id="pStatus"></p>
     <div class="menu">
       <button class="wide story" id="pStory" hidden></button>
+      <button class="wide meet" id="pMeet" hidden></button>
       <button class="wide" id="pSupply">보급</button>
       <button id="pRepair">수리</button>
       <button id="pCrew">선원 모집</button>
+      <button id="pMates">⚓ 배 상태 · 동료 배치</button>
       <button id="pShip">조선소 · 배와 강화</button>
       <button id="pTavern">주점 · 소문</button>
       <button id="pTrade">교역소 · 사고팔기</button>
@@ -154,6 +157,18 @@
   </div>
 </div>
 
+<!-- 배 상태 · 동료 배치 -->
+<div class="overlay" id="shipRoom" hidden>
+  <div class="sheet roomSheet">
+    <div class="rHead"><div><p class="region">배 상태</p><h2 id="rShip"></h2></div><button class="primary" id="rClose">닫기</button></div>
+    <p class="rStats" id="rStats"></p>
+    <p class="rSec">자리 <b id="rUsed"></b> · <span id="rHint"></span></p>
+    <div class="rSeats" id="rSeats"></div>
+    <p class="rSec">동료 <b id="rMateN"></b></p>
+    <div class="rMates" id="rMates"></div>
+  </div>
+</div>
+
 <!-- 엔딩 -->
 <div class="overlay" id="ending" hidden>
   <div class="sheet endSheet">
@@ -187,6 +202,7 @@
 <script src="js/village.js"></script>
 <script src="js/ending.js"></script>
 <script src="js/quest.js"></script>
+<script src="js/crew.js"></script>
 <script src="js/events.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/sea.js"></script>

@@ -1,0 +1,242 @@
+// ================= 동료와 자리 =================
+// · 배마다 앉힐 수 있는 자리 수가 다름 (SHIPS의 seats)
+// · 자리 6종, 앉은 동료의 능력치만큼 효과가 남
+// · 동료는 항구 주점에서 만나 고용 (조건이 있는 동료도 있음)
+
+const SKILLS = { nav:'항해', bat:'전투', gun:'포술', sur:'측량', trd:'교역', ck:'요리' };
+const SEATS = [
+  { id:'nav',  nm:'항해사', sk:'nav', ds:n => `속도·회전 +${3*n}%` },
+  { id:'bos',  nm:'갑판장', sk:'bat', ds:n => `백병전 아군 +${n}명` },
+  { id:'gun',  nm:'포술장', sk:'gun', ds:n => `포탄 피해 +${5*n}% · 장전 ${4*n}% 빠르게` },
+  { id:'sur',  nm:'측량사', sk:'sur', ds:n => `항구 찾는 거리 +${10*n}% · 발견 보상 +${25*n}%` },
+  { id:'pur',  nm:'주계장', sk:'trd', ds:n => `살 때 ${2*n}% 싸게 · 팔 때 ${2*n}% 비싸게` },
+  { id:'cook', nm:'요리사', sk:'ck',  ds:n => `식량·물 ${6*n}% 덜 먹음` },
+];
+const SEAT = Object.fromEntries(SEATS.map(s => [s.id, s]));
+
+// 동료 · port: 만나는 항구 · fee: 고용비 · cond: 고용 조건 · best: 처음 앉을 자리
+const MATES = {
+  manuel:  { ch:'manuel', from:'리스본', best:'nav', sk:{ nav:4, bat:2, gun:2, sur:2, trd:1, ck:1 },
+    ds:'아버지의 옛 갑판장. 바다를 손바닥처럼 안다.' },
+  antonio: { ch:'antonio', from:'고아', best:'pur', sk:{ nav:1, bat:2, gun:1, sur:2, trd:4, ck:2 },
+    ds:'조선말·일본말·포르투갈 말을 하는 통역. 흥정을 잘한다.' },
+  ines:    { ch:'ines', from:'마데이라', port:'madeira', fee:100, best:'cook', sk:{ nav:1, bat:1, gun:1, sur:1, trd:2, ck:4 },
+    ds:'마데이라 주점의 요리사. 절인 고기와 마른 비스킷도 맛있게 만든다.',
+    meet:[
+      ['narr', '주점 구석에서 큰 솥을 젓던 여인이 국자를 내려놓는다.'],
+      ['ines', '배 타는 양반이죠? 바다에서 매일 마른 비스킷만 먹다간 선원들이 다 떠나요.'],
+      ['ines', '저를 태워 주면 같은 식량으로도 훨씬 오래 버티게 해 드릴게요.'],
+    ] },
+  horhe:   { ch:'horhe', from:'세비야', port:'seville', fee:300, best:'gun', sk:{ nav:1, bat:3, gun:4, sur:1, trd:1, ck:1 },
+    ds:'1588년 무적함대에서 살아 돌아온 스페인 포수.',
+    meet:[
+      ['narr', '과달키비르 강가의 선술집. 화약 냄새가 밴 사내가 술잔을 내려놓는다.'],
+      ['horhe', '1588년, 무적함대에서 영국 대포를 피해 살아 돌아왔지.'],
+      ['horhe', '포르투갈 배라도 상관없어. 대포를 제대로 쏠 줄 아는 선장 밑이라면.'],
+    ] },
+  marco:   { ch:'marco', from:'베네치아', port:'venice', fee:500, best:'sur', sk:{ nav:2, bat:1, gun:1, sur:5, trd:2, ck:1 },
+    ds:'베네치아의 지도 제작자. 세상의 빈칸을 모두 채우고 싶어 한다.',
+    cond:{ t:'항구 8곳 이상 발견', ok:() => Object.keys(save.found).length >= 8 },
+    meet:[
+      ['narr', '운하가 보이는 창가. 지도를 펼친 젊은이가 컴퍼스를 굴리고 있다.'],
+      ['marco', '먼바다에서 왔다고요? 내 지도엔 아직 빈칸이 너무 많아요.'],
+    ],
+    no:[['marco', '하지만 바다를 많이 본 선장이어야 해요. 항구를 여덟 곳은 다녀오세요.']],
+    yes:[['marco', '이 정도면 됐어요. 당신 배에서 세상 끝까지 지도를 그리고 싶어요.']] },
+  ibrahim: { ch:'ibrahim', from:'몸바사', port:'mombasa', fee:400, best:'nav', sk:{ nav:4, bat:2, gun:1, sur:3, trd:1, ck:1 },
+    ds:'스와힐리 해안의 항해사 집안. 인도양 계절풍을 잘 안다.',
+    cond:{ t:'보급 30일 이상 가는 배', ok:() => SHIP().sup >= 30 },
+    meet:[
+      ['narr', '몸바사 부두. 흰 모자를 쓴 노련한 뱃사람이 바다를 가리킨다.'],
+      ['ibrahim', '우리 할아버지는 백 년 전, 포르투갈 배를 인도까지 이끈 항해사였소.'],
+    ],
+    no:[['ibrahim', '하지만 그런 조각배로는 인도양을 못 건너오. 더 큰 배를 타고 오시오.']],
+    yes:[['ibrahim', '계절풍을 아는 사람이 필요하다면, 내가 키를 잡겠소.']] },
+  farhad:  { ch:'farhad', from:'호르무즈', port:'hormuz', fee:400, best:'pur', sk:{ nav:1, bat:1, gun:1, sur:2, trd:5, ck:2 },
+    ds:'페르시아 상인. 같은 물건도 더 싸게 사고 더 비싸게 판다.',
+    cond:{ t:'금화 1500닢 이상 가진 선장', ok:() => save.gold >= 1500 },
+    meet:[
+      ['narr', '호르무즈의 시장. 비단옷을 입은 상인이 주판알을 튕긴다.'],
+      ['farhad', '나는 파르하드. 같은 물건도 나는 더 싸게 사고 더 비싸게 팔지.'],
+    ],
+    no:[['farhad', '하지만 가난한 선장 밑에선 일하지 않소. 금화 1500닢은 있어야지.']],
+    yes:[['farhad', '그 정도 재산이면 장부를 맡아 볼 만하군.']] },
+  aman:    { ch:'aman', from:'말라카', port:'malacca', fee:400, best:'bos', sk:{ nav:3, bat:3, gun:2, sur:2, trd:1, ck:2 },
+    ds:'말라카 해협의 물길과 해적 소굴을 다 아는 말레이 뱃사람.',
+    meet:[
+      ['narr', '해협이 내려다보이는 부두. 머리에 천을 두른 사내가 웃는다.'],
+      ['aman', '이 해협의 물길은 내 손바닥이오. 해적이 어디 숨는지도 알지.'],
+      ['aman', '칼 쓰는 것도 자신 있소. 갑판을 맡길 사람이 필요하지 않소?'],
+    ] },
+  shinsuke:{ ch:'shinsuke', from:'나가사키', port:'nagasaki', fee:600, best:'bos', sk:{ nav:1, bat:5, gun:2, sur:1, trd:1, ck:1 },
+    ds:'세키가하라에서 진 쪽의 떠돌이 무사. 칼솜씨가 뛰어나다.',
+    cond:{ t:'세키가하라 전투(1600년 10월) 뒤', ok:() => !!(save.hist && save.hist.sekigahara) },
+    meet:[['narr', '나가사키 주점. 칼을 찬 무사 몇이 동쪽에서 오는 소식에 귀를 기울이고 있다.']],
+    no:[['sys', '아직은 아무도 배에 타려 하지 않는다. (일본에 큰 전쟁이 난 뒤에 다시 와 보세요)']],
+    yes:[
+      ['narr', '주점 구석, 낡은 칼을 품은 무사가 홀로 술을 마시고 있다.'],
+      ['shinsuke', '세키가하라에서 우리 편이 졌소. 이제 섬길 주군도, 돌아갈 곳도 없지.'],
+      ['shinsuke', '바다 건너 어디라도 좋소. 이 칼을 쓸 곳이 있다면.'],
+    ] },
+  linmei:  { ch:'linmei', from:'월항', port:'yuegang', fee:500, best:'nav', sk:{ nav:3, bat:2, gun:2, sur:3, trd:3, ck:1 },
+    ds:'아버지의 정크선을 물려받은 월항의 여선장. 동쪽 바다를 잘 안다.',
+    cond:{ t:'네덜란드 선장 블롬을 이긴 선장 (4장)', ok:() => !!save.story.flags.down_blom2 },
+    meet:[
+      ['narr', '월항의 정크선 부두. 붉은 돛 아래 젊은 여인이 선원들에게 지시를 내린다.'],
+      ['linmei', '아버지 배를 물려받아 이 바다를 오간 지 5년이야.'],
+    ],
+    no:[['linmei', '난 아무 배에나 타지 않아. 요즘 이 바다를 휘젓는 네덜란드 선장 블롬, 그 사람을 이긴 선장이라면 모를까.']],
+    yes:[['linmei', '블롬을 이겼다고? 좋아, 당신 배라면 타 줄게. 동쪽 바다는 내가 안내하지.']] },
+};
+
+const Crew = {
+  init(){
+    if(!Array.isArray(save.mates)) save.mates = ['manuel'];
+    if(!save.seats) save.seats = { nav:'manuel' };
+    this.sync();
+  },
+  has: id => save.mates.includes(id),
+  max: () => SHIP().seats,
+  used: () => SEATS.filter(s => save.seats[s.id]).length,
+  seatOf: mateId => (SEATS.find(s => save.seats[s.id] === mateId) || {}).id,
+  // 자리 효과 = 앉은 동료의 그 자리 능력치
+  val(seatId){ const m = save.seats[seatId]; return m && this.has(m) ? (MATES[m].sk[SEAT[seatId].sk] || 0) : 0; },
+
+  // 이야기에 따라 동료가 들어오고 나감: 안토니오는 3장 고아에서 합류, 5장에서 제주에 남으면 떠남
+  sync(){
+    const idx = id => Object.keys(STEPS).indexOf(id);
+    const want = idx(save.story.step) > idx('c3_goa') && save.story.flags.antonioStays !== true;
+    if(want && !this.has('antonio')) this.join('antonio', true);
+    if(!want && this.has('antonio')){ save.mates = save.mates.filter(m => m !== 'antonio'); this.clearMate('antonio'); }
+    this.fit(); persist();
+  },
+  // 배가 작아지면 자리 순서대로 넘치는 동료를 쉬게 함
+  fit(){
+    let n = 0, off = [];
+    for(const s of SEATS) if(save.seats[s.id]){ if(++n > this.max()){ off.push(MATES[save.seats[s.id]]); delete save.seats[s.id]; } }
+    return off;
+  },
+  clearMate(id){ for(const s of SEATS) if(save.seats[s.id] === id) delete save.seats[s.id]; },
+
+  // 자리에 앉히기 (다른 자리에 있던 동료면 옮김, 자리가 없으면 false)
+  seat(seatId, mateId){
+    const from = this.seatOf(mateId);
+    if(!save.seats[seatId] && !from && this.used() >= this.max()) return false;
+    this.clearMate(mateId);
+    save.seats[seatId] = mateId; persist(); return true;
+  },
+  unseat(seatId){ delete save.seats[seatId]; persist(); },
+
+  // 동료 합류 + 빈자리에 자동으로 앉힘
+  join(id, quiet){
+    if(this.has(id)) return;
+    save.mates.push(id);
+    const m = MATES[id], nm = CHARS[m.ch].nm;
+    let at = null;
+    if(this.used() < this.max()){
+      const free = SEATS.filter(s => !save.seats[s.id]);
+      const pick = free.find(s => s.id === m.best) || free.sort((a, b) => (m.sk[b.sk] || 0) - (m.sk[a.sk] || 0))[0];
+      if(pick){ save.seats[pick.id] = id; at = pick.nm; }
+    }
+    persist();
+    if(!quiet) toast(at ? `${nm} 합류! ${at} 자리에 앉았어요` : `${nm} 합류! 자리가 꽉 차서 쉬는 중이에요 (⚓ 배에서 바꿀 수 있어요)`);
+  },
+
+  // 이 항구 주점에 있는, 아직 태우지 않은 동료
+  here(portId){ const e = Object.entries(MATES).find(([id, m]) => m.port === portId && !this.has(id)); return e ? e[0] : null; },
+};
+
+// ---------- 주점에서 만나기 ----------
+function renderMeetBtn(){
+  const p = seaScene().inPort, id = p && Crew.here(p.id), b = $('pMeet');
+  b.hidden = !id; if(!id) return;
+  b.textContent = `👤 주점 구석의 낯선 사람 · ${CHARS[MATES[id].ch].nm}`;
+}
+$('pMeet').addEventListener('click', () => {
+  const p = seaScene().inPort, id = p && Crew.here(p.id); if(!id) return;
+  const m = MATES[id], nm = CHARS[m.ch].nm, ok = !m.cond || m.cond.ok();
+  const lines = [...m.meet];
+  if(!ok){ lines.push(...(m.no || []), ['sys', `고용 조건: ${m.cond.t}`]); }
+  else {
+    if(m.yes) lines.push(...m.yes);
+    lines.push({ choice:[
+      save.gold >= m.fee
+        ? { t:`${nm}${eul(nm)} 고용한다 · 금화 ${m.fee}`, reply:[{ run:() => { addGold(-m.fee); Crew.join(id); return [['sys', `${nm}${ga(nm)} 배에 올랐다`]]; } }] }
+        : { t:`(금화 ${m.fee}닢이 모자라다)`, reply:[['sys', `고용비 금화 ${m.fee}닢을 모아서 다시 오세요.`]] },
+      { t:'다음에 오겠다', reply:[] },
+    ]});
+  }
+  $port.hidden = true;
+  Dialog.playLines(lines, () => { portStatus(); $port.hidden = false; });
+});
+
+// ---------- 배 상태창 ----------
+let roomSeat = null; // 고른 자리
+const face = ch => `<span class="rFace">${portrait(CHARS[ch])}</span>`;
+const skillLine = (m, hi) => Object.entries(SKILLS).map(([k, nm]) => `<span class="${k === hi ? 'hi' : ''}">${nm} ${m.sk[k] || 0}</span>`).join('');
+
+function openRoom(){
+  const sea = seaScene(); if(!sea) return;
+  sea.roomOpen = true; sea.gasId = null; held.L = held.R = false;
+  roomSeat = null; renderRoom();
+  $('shipRoom').hidden = false;
+}
+function closeRoom(){
+  $('shipRoom').hidden = true;
+  const sea = seaScene(); sea.roomOpen = false;
+  if(sea.inPort) portStatus();
+}
+function renderRoom(){
+  const sea = seaScene(), pl = sea.player, sh = SHIP(), lat = sea.inPort ? sea.inPort.lat : toLonLat(pl.img.x, pl.img.y)[1];
+  $('rShip').textContent = `${sh.nm} (${sh.org})`;
+  $('rStats').innerHTML = [
+    `선체 <b>${Math.ceil(pl.hull)}/${pl.maxHull}</b>`, `선원 <b>${pl.crew}/${pl.maxCrew}</b>`, `대포 <b>${stat.guns()}문</b>`,
+    `짐 <b>${cargoUsed()}/${stat.hold()}</b>`, `보급 <b>${Supply.daysLeft(pl.crew, lat)}일</b>`, `속도 <b>${Math.round(stat.speedMul()*100)}%</b>`,
+  ].join(' · ');
+  $('rUsed').textContent = `${Crew.used()}/${Crew.max()}`;
+  // 자리 카드
+  const hero = `<div class="rSeat cap">${face('hero')}<div><span class="sn">선장</span><b>${HERO()}</b><small>배 전체를 이끈다</small></div></div>`;
+  $('rSeats').innerHTML = hero + SEATS.map(s => {
+    const id = save.seats[s.id], v = Crew.val(s.id), sel = roomSeat === s.id;
+    const full = !id && Crew.used() >= Crew.max();
+    return `<button class="rSeat${sel ? ' sel' : ''}${id ? '' : ' empty'}${full ? ' locked' : ''}" data-seat="${s.id}">
+      ${id ? face(MATES[id].ch) : '<span class="rFace none">＋</span>'}
+      <div><span class="sn">${s.nm}</span><b>${id ? CHARS[MATES[id].ch].nm : (full ? '자리 없음' : '비어 있음')}</b>
+      <small>${id ? s.ds(v) : `${SKILLS[s.sk]} 능력치가 높을수록 좋음`}</small></div></button>`;
+  }).join('');
+  // 동료 목록
+  const s = roomSeat && SEAT[roomSeat];
+  $('rHint').textContent = s ? `${s.nm} 자리에 앉힐 동료를 고르세요 · ${SKILLS[s.sk]} 능력치가 효과를 정해요` : '자리를 누르면 동료를 앉히거나 바꿀 수 있어요';
+  $('rMateN').textContent = `${save.mates.length}명`;
+  $('rMates').innerHTML = save.mates.map(id => {
+    const m = MATES[id], at = Crew.seatOf(id);
+    let btn = '';
+    if(s){
+      if(at === s.id) btn = `<button data-off="${s.id}">자리 비우기</button>`;
+      else btn = `<button class="primary" data-put="${id}">여기 앉히기${s ? ` (${s.ds(m.sk[s.sk] || 0).split(' · ')[0]})` : ''}</button>`;
+    }
+    return `<div class="rMate${at ? ' on' : ''}">${face(m.ch)}
+      <div class="mi"><div class="mn"><b>${CHARS[m.ch].nm}</b> <small>${m.from} · ${at ? SEAT[at].nm : '쉬는 중'}</small></div>
+      <div class="ms">${m.ds}</div><div class="sk">${skillLine(m, s && s.sk)}</div></div>${btn}</div>`;
+  }).join('') + `<p class="rTip">새 동료는 항구 주점에서 만날 수 있어요. 큰 배일수록 자리가 많아요.</p>`;
+}
+$('rSeats').addEventListener('click', e => {
+  const b = e.target.closest('[data-seat]'); if(!b) return;
+  const id = b.dataset.seat;
+  if(!save.seats[id] && Crew.used() >= Crew.max()){ toast(`${SHIP().nm}에는 자리가 ${Crew.max()}개뿐이에요. 다른 자리를 비우거나 더 큰 배로 바꾸세요`); }
+  roomSeat = roomSeat === id ? null : id; renderRoom();
+});
+$('rMates').addEventListener('click', e => {
+  const put = e.target.closest('[data-put]'), off = e.target.closest('[data-off]');
+  if(put && roomSeat){
+    if(!Crew.seat(roomSeat, put.dataset.put)){ toast(`자리가 ${Crew.max()}개뿐이에요. 먼저 다른 자리를 비우세요`); return; }
+    toast(`${CHARS[MATES[put.dataset.put].ch].nm} → ${SEAT[roomSeat].nm}`);
+  }
+  if(off){ Crew.unseat(off.dataset.off); }
+  renderRoom();
+});
+$('rClose').addEventListener('click', closeRoom);
+$('roomBtn').addEventListener('click', () => { const sea = seaScene(); if(sea && !sea.boarding && !Dialog.open() && !sea.mapOpen) openRoom(); });
+$('pMates').addEventListener('click', openRoom);
+
+Crew.init();

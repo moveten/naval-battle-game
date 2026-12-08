@@ -312,3 +312,57 @@ body.boarding #hint, body.duel #hint, body.boarding #mapBtn, body.duel #mapBtn, 
 #supD.low{ color:#ff9b85; }
 #port .menu button.hot{ border-color:var(--brass); background:rgba(201,162,74,.2); }
 #pLeave.armed{ background:#8a3a2a; color:#fff; }
+
+/* ===== 배 상태 · 동료 배치 ===== */
+#roomBtn{ position:fixed; right:calc(env(safe-area-inset-right,0px) + 12px); top:calc(env(safe-area-inset-top,0px) + 126px);
+  background:var(--panel); color:var(--ink); border:1px solid var(--brass); border-radius:12px; padding:8px 12px; font-size:.88rem; cursor:pointer; }
+body.boarding #roomBtn, body.duel #roomBtn{ display:none !important; }
+#port .menu button.meet{ border-color:#7fae6a; background:rgba(127,174,106,.18); }
+#shipRoom .roomSheet{ width:min(720px,100%); text-align:left; }
+.rHead{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.rHead h2{ margin:0; font-size:1.25rem; }
+.rHead .region{ margin:0; font-size:.75rem; color:var(--brass); letter-spacing:.08em; }
+.rHead .primary{ margin-top:0; width:auto; padding:8px 18px; font-size:.95rem; }
+.rStats{ margin:6px 0 8px; font-size:.82rem; line-height:1.6; }
+.rStats b{ color:var(--brass); }
+.rSec{ margin:10px 0 6px; font-size:.82rem; opacity:.9; }
+.rSec b{ color:var(--brass); }
+.rSec span{ opacity:.75; }
+.rSeats{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:6px; }
+.rSeat{ display:flex; gap:8px; align-items:center; text-align:left; padding:6px 8px; border-radius:10px; border:1px solid var(--line); background:rgba(243,236,217,.06); color:var(--ink); font-family:inherit; cursor:pointer; }
+.rSeat > div{ display:flex; flex-direction:column; min-width:0; }
+.rSeat .sn{ font-size:.7rem; color:var(--brass); }
+.rSeat b{ font-size:.9rem; }
+.rSeat small{ font-size:.7rem; opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rSeat.cap{ cursor:default; border-style:dashed; }
+.rSeat.empty b{ opacity:.6; font-weight:400; }
+.rSeat.locked{ opacity:.45; }
+.rSeat.sel{ border-color:var(--brass); background:rgba(201,162,74,.2); }
+.rFace{ flex:none; width:40px; height:40px; display:block; }
+.rFace svg{ width:100%; height:100%; display:block; }
+.rFace.none{ border:1px dashed var(--line); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; opacity:.6; }
+.rMates{ display:flex; flex-direction:column; gap:6px; }
+.rMate{ display:flex; gap:8px; align-items:center; padding:6px 8px; border-radius:10px; border:1px solid var(--line); }
+.rMate.on{ border-color:rgba(201,162,74,.6); }
+.rMate .mi{ flex:1; min-width:0; }
+.rMate .mn small{ opacity:.7; font-size:.72rem; }
+.rMate .ms{ font-size:.74rem; opacity:.8; }
+.rMate .sk{ display:flex; flex-wrap:wrap; gap:4px 8px; font-size:.72rem; margin-top:2px; }
+.rMate .sk span{ opacity:.75; }
+.rMate .sk .hi{ opacity:1; color:#f3dfa0; font-weight:700; }
+.rMate button{ flex:none; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:rgba(243,236,217,.08); color:var(--ink); font:700 .78rem inherit; cursor:pointer; }
+.rMate button.primary{ margin:0; width:auto; background:var(--brass); color:#2a1a0c; border:none; font-size:.78rem; padding:8px 10px; }
+.rTip{ font-size:.72rem; opacity:.6; margin:4px 0 0; }
+/* 가로 화면: 항구 메뉴를 4칸으로 줄여 출항 버튼이 화면 안에 들어오게, 배 상태창도 촘촘하게 */
+@media (max-height:520px){
+  #port .org{ display:none; }
+  #port .menu{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+  #port .menu .wide, #port .menu .leave{ grid-column:span 2; }
+  #port .menu button{ padding:9px 6px; font-size:.82rem; }
+  #shipRoom .roomSheet{ padding:10px 14px; }
+  .rSeats{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+  .rFace{ width:32px; height:32px; }
+  .rSeat{ padding:5px 6px; gap:6px; }
+  .rStats{ margin:2px 0 4px; font-size:.78rem; }
+  .rSec{ margin:6px 0 4px; }
+}

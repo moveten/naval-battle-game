@@ -30,6 +30,15 @@ const CHARS = {
   kim:     { nm:'김 역관',        look:'gat',      bg:'#5a5a6b' },
   moksa:   { nm:'제주 목사',      look:'samo',     bg:'#6b3a3a' },
   halmang: { nm:'순덕의 할망',    look:'halmang',  bg:'#6b5a3a', old:true },
+  // 주점에서 만나는 동료 (crew.js)
+  ines:    { nm:'이네스',   look:'kerchief',  bg:'#6b4a3a' },
+  horhe:   { nm:'호르헤',   look:'gunner',    bg:'#4a3a5a' },
+  marco:   { nm:'마르코',   look:'beret',     bg:'#3a4a5a' },
+  ibrahim: { nm:'이브라힘', look:'kofia',     bg:'#3a5a4a' },
+  farhad:  { nm:'파르하드', look:'persian',   bg:'#6b5a2a' },
+  aman:    { nm:'아만',     look:'tengkolok', bg:'#5a4a2a' },
+  shinsuke:{ nm:'신스케',   look:'samurai',   bg:'#3a3a4a' },
+  linmei:  { nm:'린메이',   look:'bun',       bg:'#7a3a3a' },
   title:   { nm:'' },
 };
 
