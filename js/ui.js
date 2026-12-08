@@ -183,7 +183,9 @@ function drawMap(){
   ctx.lineWidth = 1.2; ctx.strokeStyle = '#d9c48f';
   ctx.fillStyle = '#8f9e6b'; path(MAINLAND); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#1d5a73'; for(const C of CARVES){ path(C); ctx.fill(); ctx.stroke(); }
-  ctx.fillStyle = '#8f9e6b'; for(const I of ISLANDS){ path(I); ctx.fill(); ctx.stroke(); }
+  const goldKnown = save.story.pieces.length >= 6; // 조각 6개를 모으면 황금의 섬이 지도에 나타남
+  ctx.fillStyle = '#8f9e6b'; for(const I of ISLANDS){ if(I === GOLD_ISLE && !goldKnown) continue; path(I); ctx.fill(); ctx.stroke(); }
+  if(goldKnown){ ctx.fillStyle = '#e8c172'; path(GOLD_ISLE); ctx.fill(); }
   ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1;
   for(let lon = LON0; lon <= LON1; lon += 10){ const [x] = geo(lon, 0); ctx.beginPath(); ctx.moveTo(ox + x*s, oy); ctx.lineTo(ox + x*s, oy + WORLD_H*s); ctx.stroke(); }
   for(let lat = -40; lat <= LAT1; lat += 10){ const [, y] = geo(0, lat); ctx.beginPath(); ctx.moveTo(ox, oy + y*s); ctx.lineTo(ox + WORLD_W*s, oy + y*s); ctx.stroke(); }
@@ -223,7 +225,20 @@ function drawMap(){
     const gx = ox + goal.x*s, gy = oy + goal.y*s;
     ctx.strokeStyle = '#f3c95a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(gx, gy, 9, 0, PI*2); ctx.stroke();
     ctx.font = 'bold 12px "Gowun Batang", serif'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3;
-    ctx.strokeText('목표: ' + goal.nm, gx + 12, gy + 16); ctx.fillStyle = '#f3dfa0'; ctx.fillText('목표: ' + goal.nm, gx + 12, gy + 16);
+    const t = '목표: ' + goal.nm, tw = ctx.measureText(t).width, tx = gx + 12 + tw > Wd - 4 ? gx - 12 - tw : gx + 12; // 오른쪽 끝이면 왼쪽에 씀
+    ctx.strokeText(t, tx, gy + 16); ctx.fillStyle = '#f3dfa0'; ctx.fillText(t, tx, gy + 16);
+  }
+  // 황금의 섬: 조각 6개를 모은 뒤엔 목표가 아니어도 표시
+  if(goldKnown && !(goal && goal.nm.includes('황금의 섬'))){
+    const [ix, iy] = geo(146.4, 35.0), gx = ox + ix*s, gy = oy + iy*s;
+    ctx.strokeStyle = 'rgba(232,193,114,.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(gx, gy, 7, 0, PI*2); ctx.stroke();
+    ctx.font = 'bold 11px "Gowun Batang", serif'; const tw = ctx.measureText('황금의 섬').width;
+    // 항구 이름과 겹치지 않는 자리 고르기 (아래 → 더 아래 → 위 → 왼쪽)
+    const spots = [[gx - tw/2, gy + 20], [gx - tw/2, gy + 34], [gx - tw/2, gy - 12], [gx - tw - 10, gy + 4]];
+    const hit = ([x, y]) => boxes.some(b => x < b.x1 && x + tw > b.x0 && y - 11 < b.y1 && y + 2 > b.y0);
+    const [lx, ly] = spots.find(p => !hit(p)) || spots[0];
+    ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.strokeText('황금의 섬', lx, ly);
+    ctx.fillStyle = '#e8c172'; ctx.fillText('황금의 섬', lx, ly);
   }
   const n = PORTS.filter(p => save.found[p.id]).length;
   $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 해도 조각 ${save.story.pieces.length}/6`;

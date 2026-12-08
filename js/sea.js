@@ -143,7 +143,7 @@ class Sea extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', this.onResize));
 
     // 항구에 정박한 채로 시작 (제주 마을 이야기 중이면 마을 화면으로)
-    this.time.delayedCall(10, () => Story.step().village ? Village.open() : openPort(this, start));
+    this.time.delayedCall(10, () => { const st = Story.step(); st.village ? Village.open() : st.ending ? Ending.show() : openPort(this, start); });
   }
 
   // 항구에서 가장 탁 트인 바다 방향
@@ -173,6 +173,9 @@ class Sea extends Phaser.Scene {
     g.fillStyle(0x1d5a73, 1); for(const C of CARVES) g.fillPoints(pts(C), true);           // 지중해 등
     g.lineStyle(6, 0xd9c48f, 1); for(const C of CARVES) g.strokePoints(pts(C), true);
     g.fillStyle(0x8f9e6b, 1); for(const I of ISLANDS) g.fillPoints(pts(I), true);          // 섬
+    const [gx, gy] = geo(146.45, 35.05);                                                     // 황금의 섬: 산과 금빛 산허리
+    g.fillStyle(0x6f7f4e, 1).fillEllipse(gx, gy, 60, 34);
+    g.fillStyle(0xe8c172, 0.85).fillEllipse(gx + 6, gy - 4, 26, 12);
     // 경선·위선
     g.lineStyle(1, 0xffffff, 0.07);
     for(let lon = LON0; lon <= LON1; lon += 10){ const [x] = geo(lon, 0); g.lineBetween(x, 0, x, WORLD_H); }
@@ -429,6 +432,14 @@ class Sea extends Phaser.Scene {
     e.noSink = !!b.noSink; e.capHp = b.capHp; e.capName = b.capName;
     e.st.heading = Math.atan2(this.player.img.y - y, this.player.img.x - x);
     e.img.setScale(1.15);
+    for(let i = 0; i < (b.escorts || 0); i++){ // 호위선: 기함 양옆에 나란히
+      const a = e.st.heading + PI/2 + i*PI;
+      let sx = x + Math.cos(a)*170, sy = y + Math.sin(a)*170;
+      for(let k = 0; k < 12 && isLand(sx, sy); k++){ sx += (Math.random() - .5)*200; sy += (Math.random() - .5)*200; }
+      const s = this.makeShip(sx, sy, b.key || 'enemy', false, Math.max(1, b.lvl - 3));
+      s.st.heading = e.st.heading; s.escortOf = id;
+      this.enemies.push(s);
+    }
     e.bossLabel = this.add.text(x, y - 62, b.nm, { fontFamily:FONT, fontSize:'15px', fontStyle:'bold', color:'#ffb4a3', stroke:'#0b1e26', strokeThickness:4 }).setOrigin(0.5).setDepth(7);
     this.enemies.push(e);
     return e;

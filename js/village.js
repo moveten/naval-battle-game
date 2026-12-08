@@ -217,7 +217,11 @@ const Village = {
         ['narr', '배가 소리 없이 포구를 빠져나간다. 돌담 너머로 해녀들의 숨비소리가 멀어진다.'],
         ['narr', '제5장 · 탐라 표류 — 끝'],
         ['title', '제6장 · 황금의 섬'],
-        ['sys', '6장은 다음 업데이트에서 열려요. 그동안 자유롭게 교역하고 배를 키우세요.'],
+        ['narr', '선실 탁자 위에 해도 여섯 조각을 펼친다. 찢어진 자리가 꼭 맞물린다.'],
+        ['narr', '해안선, 숫자 35, 길잡이 별자리, 북동쪽으로 흐르는 해류… 그리고 마지막 조각에 찍힌 작은 점 하나.'],
+        ['manuel', '일본 동쪽, 북위 35도… 아무도 가 본 적 없는 바다입니다.'],
+        ['hero', '아버지가 가신 길이오. 가 봅시다.'],
+        ['sys', '지도에 황금의 섬이 나타났어요. 일본 남쪽 바다를 돌아 동쪽으로 가세요.'],
         { run:() => { this.leave(); return []; } },
       ];
     },
@@ -266,7 +270,7 @@ const Village = {
   // 몰래 출항: 마을을 닫고 제주 남쪽 바다에서 다시 항해
   leave(){
     const sea = seaScene();
-    Story.setStep('c6_wait');
+    Story.setStep('c6_east');
     this.close();
     sea.player.st.heading = PI/2; sea.player.img.rotation = PI/2;
     sea.leftPort = null; sea.voyageT = 0;

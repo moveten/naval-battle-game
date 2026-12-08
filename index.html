@@ -11,6 +11,7 @@
 </head>
 <body>
 <div id="game"></div>
+<div id="fog" aria-hidden="true"></div>
 
 <!-- 바다 계기판 -->
 <div class="hud" id="left">
@@ -151,6 +152,20 @@
   </div>
 </div>
 
+<!-- 엔딩 -->
+<div class="overlay" id="ending" hidden>
+  <div class="sheet endSheet">
+    <p class="eKicker">엔딩</p>
+    <h2 id="eTitle"></h2>
+    <p class="eDesc" id="eDesc"></p>
+    <dl class="eStats" id="eStats"></dl>
+    <p class="eCount" id="eCount"></p>
+    <div class="eFound" id="eFound"></div>
+    <p class="eNote">안토니오 코레아는 실존 인물을 바탕으로 했지만, 게임 속 이야기는 지어낸 것이에요. 실제 안토니오는 이탈리아로 건너간 것으로 전해져요.</p>
+    <div class="eBtns"><button class="primary" id="eGo">계속 항해하기</button><button id="eRestart">처음부터 다시</button></div>
+  </div>
+</div>
+
 <!-- 세계 지도 -->
 <div class="overlay" id="map" hidden>
   <div class="mapHead"><b>세계 지도</b><span id="mapInfo"></span></div>
@@ -167,6 +182,7 @@
 <script src="js/story.js"></script>
 <script src="js/dialog.js"></script>
 <script src="js/village.js"></script>
+<script src="js/ending.js"></script>
 <script src="js/quest.js"></script>
 <script src="js/events.js"></script>
 <script src="js/calendar.js"></script>

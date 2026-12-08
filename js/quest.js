@@ -8,6 +8,7 @@ if(save.story.step === 'c2_wait'){ save.story.step = 'c2_elmina'; persist(); } /
 if(save.story.step === 'c3_wait'){ save.story.step = 'c3_goa'; persist(); }    // 3장 준비 중이던 저장 이어받기
 if(save.story.step === 'c4_wait'){ save.story.step = 'c4_macau'; persist(); }   // 4장 준비 중이던 저장 이어받기
 if(save.story.step === 'c5_wait'){ save.story.step = 'c5_sail'; persist(); }    // 5장 준비 중이던 저장 이어받기
+if(save.story.step === 'c6_wait'){ save.story.step = 'c6_east'; persist(); }    // 6장 준비 중이던 저장 이어받기
 
 const Story = {
   // 없는 단계면 1장으로 돌아가지 않고 '자유 항해'로 둠
@@ -21,7 +22,8 @@ const Story = {
 
   refreshGoal(){
     const s = this.step();
-    $('goal').innerHTML = `<span class="chapTag">제${s.chap}장</span>${this.goalText()}`;
+    const tag = typeof s.chap === 'number' ? `제${s.chap}장` : s.chap;
+    $('goal').innerHTML = `<span class="chapTag">${tag}</span>${this.goalText()}`;
   },
 
   setStep(id){ save.story.step = id; persist(); this.refreshGoal(); },
@@ -93,6 +95,7 @@ const Story = {
 
   // 바다에서 매 순간: 보스, 바다 사건, 폭풍 구간
   updateSea(sea){
+    this.updateFog(sea);
     this.updateBoss(sea);
     if(!Dialog.open()) this.updateSeaEvent(sea);
     if(!Dialog.open()) this.updateStorm(sea);
@@ -105,6 +108,18 @@ const Story = {
     if(!r || !sea.player.alive || sea.enemies.some(e => e.alive)) return;
     const [x, y] = geo(r.lon, r.lat), pl = sea.player.img;
     if(Math.hypot(pl.x - x, pl.y - y) < r.r) this.fire(r);
+  },
+
+  // 황금의 섬 둘레의 안개: 가까이 갈수록 짙어짐 (화면 가장자리부터)
+  fogOp: 0,
+  updateFog(sea){
+    const f = this.step().fog; let op = 0;
+    if(f && sea.player.alive){
+      const [lon, lat] = toLonLat(sea.player.img.x, sea.player.img.y), d = Math.hypot(lon - f.lon, lat - f.lat);
+      op = d > f.r ? 0 : d > f.r*0.6 ? (f.r - d)/(f.r*0.4) : 1;
+      op *= f.max;
+    }
+    if(Math.abs(op - this.fogOp) > 0.02){ this.fogOp = op; $('fog').style.opacity = op.toFixed(2); }
   },
 
   updateSeaEvent(sea){

@@ -275,3 +275,31 @@ body.boarding #hint, body.duel #hint, body.boarding #mapBtn, body.duel #mapBtn, 
   .vPlace{ padding:8px 10px; }
   .vPlace .sub{ display:none; }
 }
+
+/* ===== 6장 안개 · 엔딩 ===== */
+#fog{ position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity 1.2s;
+  background:radial-gradient(ellipse at center, rgba(226,232,233,0) 18%, rgba(226,232,233,.75) 62%, rgba(226,232,233,.95) 100%); }
+#ending .sheet{ width:min(540px,100%); text-align:center; }
+#eRestart.danger{ border-color:var(--blood); background:var(--blood); color:#fff; }
+.eKicker{ margin:0; font-size:.8rem; letter-spacing:.3em; color:var(--brass); }
+.endSheet h2{ margin:4px 0 6px; font-size:1.7rem; color:#f3dfa0; }
+.eDesc{ margin:0 auto 12px; max-width:40ch; font-size:.92rem; line-height:1.6; word-break:keep-all; }
+.eStats{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; margin:0 0 12px; }
+.eStats div{ padding:8px 4px; border:1px solid var(--line); border-radius:10px; }
+.eStats dt{ font-size:.72rem; opacity:.7; }
+.eStats dd{ margin:2px 0 0; font-size:.88rem; font-weight:700; }
+.eCount{ margin:0 0 6px; font-size:.82rem; color:var(--brass); }
+.eFound{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-bottom:10px; }
+.eChip{ padding:4px 10px; border-radius:999px; border:1px dashed var(--line); font-size:.8rem; opacity:.55; }
+.eChip.on{ border-style:solid; border-color:var(--brass); opacity:1; }
+.eChip.now{ background:rgba(201,162,74,.2); }
+.eNote{ margin:0 0 12px; font-size:.72rem; opacity:.6; line-height:1.5; word-break:keep-all; }
+.eBtns{ display:flex; gap:8px; justify-content:center; }
+.eBtns button{ flex:1; max-width:220px; }
+.eBtns button:not(.primary){ margin-top:16px; font:700 1rem "Gowun Batang",serif; padding:12px 16px; border-radius:12px; border:1px solid var(--line); background:rgba(243,236,217,.08); color:var(--ink); cursor:pointer; }
+@media (max-height:520px){
+  .endSheet h2{ font-size:1.3rem; }
+  .eDesc{ margin-bottom:8px; font-size:.85rem; }
+  .eStats{ margin-bottom:8px; }
+  .eNote{ display:none; }
+}

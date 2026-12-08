@@ -335,6 +335,67 @@ const SCENES = {
     ['antonio', '\'바다에서 건져 올렸다\'는 뜻입니다. 이곳 말은 육지 말과 조금 다르군요… 선장님, 무사하셔서 다행입니다.'],
     ['narr', '그러나 곧 창을 든 관원들이 몰려와 일행을 에워쌌다.'],
   ],
+
+  // ===== 6장 · 황금의 섬 =====
+  c6_fog: [
+    ['narr', '동쪽으로 갈수록 바다 빛이 짙어지고, 하얀 안개가 배를 감싸기 시작한다.'],
+    ['manuel', '해류가 빨라졌습니다. 북동쪽으로… 일지에 적힌 그대로입니다.'],
+    ['narr', '그때, 안개 너머로 커다란 그림자들이 떠오른다. 주황·하양·파랑 깃발.'],
+    ['manuel', '네덜란드 배입니다! 하나, 둘… 세 척이나!'],
+  ],
+  c6_blom_appear: [
+    ['blom', '기다리고 있었소, 알메이다. 이 안개 속에서 꼬박 사흘을.'],
+    ['blom', '나도 북위 35도까지는 알아냈지. 하지만 섬은 끝내 보이지 않더군. 마지막 조각이 필요했소.'],
+    ['blom', '이번엔 장사꾼으로 온 게 아니오. 이 섬이 누구 것이 될지, 여기서 끝을 냅시다!'],
+    { choice:[
+      { t:'아버지의 섬은 누구의 것도 아니오.', reply:[['blom', '그렇다면 더더욱, 먼저 깃발을 꽂는 자의 것이겠지!']] },
+      { t:'물러나시오. 당신과는 싸우고 싶지 않소.', reply:[['blom', '…나도 마찬가지요. 하지만 암스테르담에는 내 배에 돈을 건 사람들이 있소. 물러설 수 없소!']] },
+    ]},
+    ['sys', '호위선 2척과 기함이 나타났다. 기함을 멈춰 세우고 올라타세요.'],
+  ],
+  c6_blom_down: [
+    ['narr', '블롬의 칼이 갑판 위로 떨어진다. 양쪽 선원들 모두 숨을 죽인다.'],
+    ['blom', '…또 졌군. 이번엔 변명할 거리도 없소.'],
+    ['blom', '끝을 내시오, 알메이다. 그게 바다의 법이오.'],
+    { choice:[
+      { t:'칼을 거두고 그를 보내 준다', reply:[
+        { run:() => { save.story.flags.spareBlom = true; persist(); return []; } },
+        ['blom', '…어째서?'],
+        ['hero', '아버지였다면 그렇게 하셨을 거요. 다시는 이 바다에 오지 마시오.'],
+        ['blom', '…빚을 졌군. 이 빚은 언젠가 꼭 갚겠소, 알메이다.'],
+        ['narr', '블롬은 작은 배에 옮겨 타고, 호위선들과 함께 안개 속으로 사라졌다.'],
+      ]},
+      { t:'그를 묶어 마카오 관헌에 넘기기로 한다', reply:[
+        { run:() => { save.story.flags.spareBlom = false; persist(); return []; } },
+        ['blom', '…좋소. 그게 당신의 정의라면 따르지.'],
+        ['narr', '기함이 무너지자 호위선들은 깃발을 내리고 안개 속으로 달아났다.'],
+      ]},
+    ]},
+    ['manuel', '도련님, 안개가… 안개가 걷힙니다! 저기, 저기를 보십시오!'],
+    ['narr', '갈라진 안개 사이로 섬 하나가 떠오른다. 산허리가 햇빛을 받아 금빛으로 번쩍인다.'],
+    ['sys', '섬 서쪽의 작은 만으로 다가가 상륙하세요.'],
+  ],
+  c6_island: [
+    ['narr', '작은 만에 배를 대고 모래톱에 내린다. 발밑의 모래가 햇빛에 반짝인다. 금가루다.'],
+    ['manuel', '세상에… 모래에 금이 섞여 있습니다!'],
+    ['narr', '맑은 시냇물을 따라 골짜기를 오르자, 물 밑바닥이 온통 금빛으로 일렁인다.'],
+    ['narr', '골짜기 끝, 바다가 내려다보이는 언덕에 작은 오두막 하나가 서 있다.'],
+    ['narr', '문을 열자 먼지 쌓인 탁자 위에 낡은 일지 한 권. 표지에 낯익은 글씨가 적혀 있다. “페르낭 드 알메이다”'],
+    ['father', '1597년 여름. 드디어 섬에 닿았다. 티아구와 함께 안개 너머로 보았던 그 금빛 산허리가 눈앞에 있다.'],
+    ['father', '1598년 봄. 이곳의 금이면 가문을 열 번은 일으키겠지. 그런데 이상하다. 금을 볼수록 마음이 텅 빈다.'],
+    ['father', '알카세르 키비르에서, 엘미나에서, 말라카에서 나는 보았다. 금을 좇는 배들이 무엇을 남기는지를.'],
+    ['father', '1599년 가을. 열이 내리지 않는다. 바다가 보이는 언덕에 내 자리를 정해 두었다.'],
+    ['father', '아들아. 이 섬을 찾아낸 것은 너의 용기다. 그러니 무엇을 할지도 네가 정해라.'],
+    ['father', '다만 내 바람을 하나 적는다. 해도를 불태워 다오. 이 섬은 바다에 남겨 두고, 너는 너의 삶으로 돌아가거라.'],
+    ['narr', '오두막 뒤 언덕. 바다가 보이는 자리에 돌무덤 하나와 나무 십자가가 서 있다. 칼로 새긴 글자 “F. de A.”'],
+    ['hero', '아버지… 너무 늦게 왔습니다.'],
+    { run:() => save.story.flags.antonioStays ? [] : [['antonio', '선장님의 아버님은 마지막까지 선장님을 생각하셨군요.']] },
+    ['manuel', '…도련님. 이제 어떻게 하시겠습니까?'],
+    { choice:[
+      { t:'금을 싣고 리스본으로 돌아가 가문을 되살린다', reply:[{ run:() => { save.story.flags.ending = 'gold'; persist(); return []; } }] },
+      { t:'아버지의 뜻대로 해도를 불태운다', reply:[{ run:() => { save.story.flags.ending = 'legend'; persist(); return []; } }] },
+    ]},
+  ],
 };
 
 // ---------- 해도 조각 ----------
@@ -353,6 +414,8 @@ const BOSSES = {
   blom1: { nm:'블롬의 흐로터 레이우호', lon:97.4, lat:7.3, hull:340, crew:30, lvl:5, dmg:13, key:'dutch', appear:'c3_blom_appear' },
   // noSink: 가라앉지 않고 멈춤 → 올라타서 이겨야 함 · capHp/capName: 백병전 적 선장
   blom2: { nm:'블롬의 흐로터 레이우호', lon:127.0, lat:32.0, hull:420, crew:34, lvl:7, dmg:14, key:'dutch', appear:'c4_blom_appear', noSink:true, capHp:130, capName:'블롬' },
+  // escorts: 호위선 수
+  blom3: { nm:'블롬의 흐로터 레이우호', lon:145.6, lat:35.0, hull:520, crew:38, lvl:8, dmg:15, key:'dutch', appear:'c6_blom_appear', noSink:true, capHp:160, capName:'블롬', escorts:2 },
 };
 
 // ---------- 진행 단계 ----------
@@ -427,9 +490,24 @@ const STEPS = {
     reach:{ lon:126.55, lat:32.9, r:160, run:'shipwreck', scene:'c5_storm', next:'c5_village', after:'openVillage' } },
 
   // 제주 마을: 바다 대신 마을 화면에서 진행 (village.js)
-  c5_village: { chap:5, goal:() => Village.goalText(), target:null, village:true },
+  // flowNext: 마을 화면이 끝나면 이어지는 단계 (village.js의 leave에서 넘어감)
+  c5_village: { chap:5, goal:() => Village.goalText(), target:null, village:true, flowNext:'c6_east' },
 
-  c6_wait: { chap:6, goal:'6장 준비 중 · 아버지의 일지를 따라 동쪽 바다로', target:{ pt:{ lon:142, lat:35, nm:'북위 35° 동쪽 바다' } } },
+  // fog: 황금의 섬 둘레의 안개 (r: 퍼진 거리(도), max: 가장 짙을 때)
+  c6_east: { chap:6, goal:'일지를 따라 북위 35°, 일본 동쪽 바다로', target:{ pt:{ lon:146.4, lat:35.0, nm:'황금의 섬' } },
+    fog:{ lon:146.4, lat:35.0, r:8, max:0.8 },
+    reach:{ lon:146.4, lat:35.0, r:320, scene:'c6_fog', next:'c6_battle' } },
+
+  c6_battle: { chap:6, goal:'블롬 함대를 물리치기 · 기함을 멈춰 세우고 올라타기', target:{ boss:'blom3' }, boss:'blom3',
+    fog:{ lon:146.4, lat:35.0, r:8, max:0.5 },
+    onBoss:{ blom3:{ run:'escortsLeave', scene:'c6_blom_down', next:'c6_land' } } },
+
+  c6_land: { chap:6, goal:'황금의 섬 서쪽 만에 상륙하기', target:{ pt:{ lon:145.75, lat:35.0, nm:'황금의 섬 · 서쪽 만' } },
+    reach:{ lon:145.75, lat:35.0, r:150, scene:'c6_island', next:'c6_end', after:'ending' } },
+
+  // 엔딩을 보는 중 (다시 켜면 엔딩 화면으로)
+  c6_end: { chap:6, goal:'엔딩', target:null, ending:true },
+  free:   { chap:'항해 중', goal:'자유 항해 · 엔딩 뒤에도 바다는 이어져요', target:null },
 };
 
 // 이야기 속 동작
@@ -445,4 +523,13 @@ const STORY_RUN = {
   deliverSilk(){ removeCargo('silk', 15); addGold(1300); },
   shipwreck(){ Village.wreck(); },
   openVillage(){ Village.open(); },
+  // 기함이 무너지면 호위선은 물러남
+  escortsLeave(){
+    const sea = seaScene();
+    for(const e of sea.enemies.filter(e => e.escortOf && e.alive)){
+      e.alive = false;
+      sea.tweens.add({ targets:e.img, alpha:0, duration:1800, onComplete:() => sea.removeEnemy(e) });
+    }
+  },
+  ending(){ Ending.play(); },
 };

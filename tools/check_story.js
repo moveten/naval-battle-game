@@ -16,6 +16,7 @@ for(const [id, st] of Object.entries(STEPS)){
     if(ev.run && !STORY_RUN[ev.run]) err(`${id}: run '${ev.run}' 없음`);
   }
   if(st.boss && !BOSSES[st.boss]) err(`${id}: boss '${st.boss}' 없음`);
+  if(st.flowNext && !STEPS[st.flowNext]) err(`${id}: flowNext '${st.flowNext}' 없음`);
 }
 for(const [id, b] of Object.entries(BOSSES)) if(b.appear && !SCENES[b.appear]) err(`boss ${id}: appear '${b.appear}' 없음`);
 for(const [id, lines] of Object.entries(SCENES)){
@@ -24,7 +25,7 @@ for(const [id, lines] of Object.entries(SCENES)){
 }
 // 1장부터 따라가며 이어지는지
 let cur = 'c1_intro', path = [];
-for(let i = 0; i < 60 && STEPS[cur]; i++){ path.push(cur); const nx = evs(cur, STEPS[cur]).map(e => e.next).filter(Boolean); if(!nx.length) break; cur = nx[0]; }
+for(let i = 0; i < 60 && STEPS[cur]; i++){ path.push(cur); const nx = [...evs(cur, STEPS[cur]).map(e => e.next), STEPS[cur].flowNext].filter(Boolean); if(!nx.length) break; cur = nx[0]; }
 console.log('흐름:', path.join(' → '));
 console.log(bad ? `문제 ${bad}개` : '문제 없음');
 process.exit(bad ? 1 : 0);
