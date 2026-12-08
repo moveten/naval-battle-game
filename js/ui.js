@@ -9,6 +9,13 @@ function portStatus(){
   const pl = seaScene().player;
   $('pStatus').innerHTML = `<b>${Calendar.fmt()}</b> · 선체 <b>${Math.ceil(pl.hull)}/${pl.maxHull}</b> · 돛 <b>${Math.ceil(pl.sail)}%</b> · 선원 <b>${pl.crew}/${pl.maxCrew}</b> · 금화 <b>${save.gold}</b>`;
   $('pStatus').innerHTML += ` · 짐 <b>${cargoUsed()}/${stat.hold()}</b>`;
+  const p = seaScene().inPort, lat = p ? p.lat : 0, days = Supply.daysLeft(pl.crew, lat), sc = Supply.fullCost();
+  $('pStatus').innerHTML += ` · 보급 <b>${days}일</b>`;
+  Supply.hud(pl, lat);
+  $('pSupply').textContent = sc <= 0 ? `🍞 보급 · 식량·물 가득 (${days}일치)` : save.gold >= sc ? `🍞 보급 · 식량·물 채우기 · ${sc} 금화 (지금 ${days}일치)` : `🍞 보급 · 가진 돈만큼 채우기 · ${save.gold} 금화`;
+  $('pSupply').disabled = sc <= 0 || save.gold <= 0;
+  $('pSupply').classList.toggle('hot', sc > 0 && days < SHIP().sup * 0.6);
+  leaveArmed = false; $('pLeave').textContent = '⛵ 출항'; $('pLeave').classList.remove('armed');
   $('cargoN').textContent = `${cargoUsed()}/${stat.hold()}`;
   const rc = repairCost(pl);
   $('pRepair').textContent = rc > 0 ? `수리 · ${rc} 금화` : '수리 · 필요 없음';
@@ -57,6 +64,10 @@ function openPort(sea, p){
 
 $dock.addEventListener('click', () => { const sea = seaScene(); if(sea.nearPort){ Calendar.add(2); openPort(sea, sea.nearPort); } }); // 입항하면 이틀이 지남
 
+$('pSupply').addEventListener('click', () => {
+  const pay = Supply.refill(); if(!pay) return;
+  toast(`식량과 물을 실었어요 · -${pay} 금화`); portStatus();
+});
 $('pRepair').addEventListener('click', () => {
   const pl = seaScene().player, c = repairCost(pl);
   if(c === 0 || save.gold < c) return;
@@ -86,8 +97,14 @@ $('pTavern').addEventListener('click', () => {
 $('pTrade').addEventListener('click', () => { $port.hidden = true; renderTrade(); $trade.hidden = false; });
 $('tClose').addEventListener('click', () => { $trade.hidden = true; portStatus(); $port.hidden = false; });
 $('pShip').addEventListener('click', () => { $port.hidden = true; shopOpen(); $shop.hidden = false; });
+let leaveArmed = false;
 $('pLeave').addEventListener('click', () => {
   const sea = seaScene(), p = sea.inPort;
+  // 보급이 절반도 안 되면 한 번 더 물어봄
+  const days = Supply.daysLeft(sea.player.crew, p ? p.lat : 0);
+  if(!leaveArmed && days < SHIP().sup * 0.5){
+    leaveArmed = true; $('pLeave').textContent = `⚠ 보급 ${days}일치 · 그래도 출항`; $('pLeave').classList.add('armed'); return;
+  }
   $port.hidden = true; sea.inPort = null; sea.leftPort = p ? p.id : null;
   hintShown = true; $hint.style.opacity = 1;
 });
@@ -123,6 +140,7 @@ function renderShips(){
       cmp(hold, stat.hold(), `짐칸 ${hold}`),
       cmp(crew, stat.crew(), `선원 ${crew}`),
       cmp(sh.guns, cur.guns, `대포 ${sh.guns}문`),
+      cmp(sh.sup, cur.sup, `보급 ${sh.sup}일`),
     ].join(' · ');
     const net = sh.price - resale(), over = cargoUsed() - hold;
     let btn;
@@ -144,7 +162,7 @@ $('shipList').addEventListener('click', e => {
   const sh = SHIPS[id], net = sh.price - resale();
   if(save.gold < net || cargoUsed() > shipHold(sh, save.up.hold)) return;
   addGold(-net); save.ship = id; persist(); buyArmed = null;
-  seaScene().applyShip();
+  seaScene().applyShip(); Supply.clamp();
   toast(`새 배 ${sh.nm}! 선체를 새로 손봤어요`);
   renderShop();
 });

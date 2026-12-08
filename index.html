@@ -20,6 +20,7 @@
   <div class="stat"><span>돛</span><div class="bar"><i id="sailF"></i></div></div>
   <div class="stat"><span>선원</span><b id="crew">20</b></div>
   <div class="stat"><span>짐</span><b id="cargoN">0/40</b></div>
+  <div class="stat"><span>보급</span><div class="bar sup"><i id="supF"></i></div><b id="supD">-</b></div>
   <div class="stat pos" id="pos">북위 38.6° · 서경 9.7°</div>
   <div class="stat date" id="date">1600년 3월 1일</div>
   <div class="stat monsoon" id="monsoon" hidden></div>
@@ -78,6 +79,7 @@
     <p class="status" id="pStatus"></p>
     <div class="menu">
       <button class="wide story" id="pStory" hidden></button>
+      <button class="wide" id="pSupply">보급</button>
       <button id="pRepair">수리</button>
       <button id="pCrew">선원 모집</button>
       <button id="pShip">조선소 · 배와 강화</button>
@@ -179,6 +181,7 @@
 <script src="js/world.js"></script>
 <script src="js/routes.js"></script>
 <script src="js/trade.js"></script>
+<script src="js/supply.js"></script>
 <script src="js/story.js"></script>
 <script src="js/dialog.js"></script>
 <script src="js/village.js"></script>

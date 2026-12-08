@@ -259,7 +259,7 @@ class Sea extends Phaser.Scene {
     const s = sh.st, img = sh.img;
     const storm = this.weather.storm;
     const windFx = 1 + (storm ? 0.35 : (this.windK || 0.25)) * Math.cos(s.heading - this.wind.a);
-    const sailPower = (0.45 + 0.55 * sh.sail/100) * (sh.isPlayer ? stat.speedMul() : 1) * windFx * Events.speedMul(this, sh.isPlayer);
+    const sailPower = (0.45 + 0.55 * sh.sail/100) * (sh.isPlayer ? stat.speedMul() : 1) * windFx * Events.speedMul(this, sh.isPlayer) * (sh.isPlayer ? Supply.speedMul() : 1);
     const target = throttle * MAX_SPEED * sailPower;
     let accel;
     if(target > s.speed) accel = s.speed < 100 ? 220 : 70;
@@ -817,6 +817,7 @@ class Sea extends Phaser.Scene {
       const [lon, lat] = toLonLat(pl.img.x, pl.img.y);
       $pos.textContent = `${lat >= 0 ? '북위' : '남위'} ${Math.abs(lat).toFixed(1)}° · ${lon >= 0 ? '동경' : '서경'} ${Math.abs(lon).toFixed(1)}°`;
       $('date').textContent = `${Calendar.fmt()} · 출항 ${Math.floor((this.voyageT || 0) / DAY_SEC)}일째`;
+      Supply.hud(pl, lat);
       $('monsoon').hidden = !this.monsoon;
       if(this.monsoon) $('monsoon').textContent = `🌀 ${this.monsoon.nm}`;
     }

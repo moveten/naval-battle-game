@@ -110,7 +110,8 @@ const SCENES = {
     ['manuel', '엘미나라면 남쪽 황금 해안입니다. 진짜 항해는 이제부터입니다, 도련님.'],
     ['narr', '제1장 · 리스본의 아들 — 끝'],
     ['title', '제2장 · 폭풍의 곶'],
-    ['manuel', '엘미나까지는 먼 길입니다. 수리를 마치고, 남는 짐칸엔 팔 물건을 실으시지요.'],
+    ['manuel', '엘미나까지는 먼 길입니다. 수리를 마치고, 식량과 물을 채우고, 남는 짐칸엔 팔 물건을 실으시지요.'],
+    { run:() => save.ship === 'barca' ? [['manuel', '그리고 도련님, 이 작은 바르카로는 희망봉을 도는 긴 바닷길에 식량과 물을 다 싣지 못합니다. 엘미나나 루안다 조선소에서 카라벨로 바꾸시지요.']] : [] },
   ],
 
   // ===== 2장 · 폭풍의 곶 =====
@@ -410,7 +411,7 @@ const PIECES = {
 
 // ---------- 보스 ----------
 const BOSSES = {
-  moor: { nm:'검은 초승달호', lon:-22.5, lat:18.8, hull:240, crew:24, lvl:3, dmg:11, appear:'c1_boss_appear' },
+  moor: { nm:'검은 초승달호', lon:-22.5, lat:18.8, hull:210, crew:24, lvl:3, dmg:11, appear:'c1_boss_appear' },
   blom1: { nm:'블롬의 흐로터 레이우호', lon:97.4, lat:7.3, hull:340, crew:30, lvl:5, dmg:13, key:'dutch', appear:'c3_blom_appear' },
   // noSink: 가라앉지 않고 멈춤 → 올라타서 이겨야 함 · capHp/capName: 백병전 적 선장
   blom2: { nm:'블롬의 흐로터 레이우호', lon:127.0, lat:32.0, hull:420, crew:34, lvl:7, dmg:14, key:'dutch', appear:'c4_blom_appear', noSink:true, capHp:130, capName:'블롬' },

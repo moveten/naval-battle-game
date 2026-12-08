@@ -51,6 +51,7 @@ const Calendar = {
     if(this.acc < DAY_SEC) return;
     const n = Math.floor(this.acc / DAY_SEC);
     this.acc -= n * DAY_SEC; save.day += n;
+    Supply.day(n); // 바다에서 식량·물이 줄어듦
     this.checkHistory();
     if(save.day % 5 === 0) persist();
   },

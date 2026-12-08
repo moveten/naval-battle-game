@@ -24,6 +24,7 @@ const Village = {
     pl.crew = Math.max(6, Math.floor(pl.crew / 2));
     for(const [id, c] of Object.entries(save.cargo)) removeCargo(id, Math.ceil(c.q / 2));
     pl.hull = Math.max(1, Math.round(pl.maxHull * 0.25)); pl.sail = 40;
+    save.sup.food = Math.floor(save.sup.food / 2); save.sup.water = Math.floor(save.sup.water / 2);
     if(!pl.torn){ pl.torn = true; pl.img.setTexture(pl.key + '_torn'); }
     sea.cameras.main.flash(300, 220, 230, 255); sea.cameras.main.shake(600, 0.012);
     persist();
@@ -263,8 +264,9 @@ const Village = {
     pl.hull = pl.maxHull; pl.sail = 100;
     if(pl.torn){ pl.torn = false; pl.img.setTexture(pl.key); }
     pl.crew = Math.min(pl.maxCrew, pl.crew + 3);
+    save.sup.food = save.sup.water = Supply.cap();
     persist();
-    return [['sys', `배가 완전히 고쳐졌다 · ${bonus} · 제주 뱃사람 3명이 합류했다`]];
+    return [['sys', `배가 완전히 고쳐졌다 · ${bonus} · 제주 뱃사람 3명이 합류했다 · 식량과 물을 가득 실어 주었다`]];
   },
 
   // 몰래 출항: 마을을 닫고 제주 남쪽 바다에서 다시 항해

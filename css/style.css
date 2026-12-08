@@ -303,3 +303,12 @@ body.boarding #hint, body.duel #hint, body.boarding #mapBtn, body.duel #mapBtn, 
   .eStats{ margin-bottom:8px; }
   .eNote{ display:none; }
 }
+
+/* ===== 식량·물 보급 ===== */
+.bar.sup{ width:62px; }
+#supF{ background:linear-gradient(90deg, #7fae6a, #a9cf86); }
+#supF.low{ background:#c9533b; }
+#supD{ min-width:2.6em; }
+#supD.low{ color:#ff9b85; }
+#port .menu button.hot{ border-color:var(--brass); background:rgba(201,162,74,.2); }
+#pLeave.armed{ background:#8a3a2a; color:#fff; }

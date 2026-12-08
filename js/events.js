@@ -205,6 +205,31 @@ const EVENTS = {
       ];
     } },
 
+  // 보급 이벤트: 빗물로 물을, 물고기로 식량을 채움
+  rain: { w:10, when:() => save.sup.water < Supply.cap() * 0.7,
+    lines:c => {
+      const n = Math.max(3, Math.round(Supply.cap() * 0.3));
+      return [
+        ['narr', '먹구름이 몰려오더니 굵은 소나기가 쏟아진다.'],
+        ['manuel', '돛을 펼치고 통을 꺼내라! 빗물을 받는다!'],
+        { run:() => { Supply.add('water', n); } },
+        sys(`빗물을 받아 물 +${n}`),
+      ];
+    } },
+
+  fish: { w:10, when:() => save.sup.food < Supply.cap() * 0.8,
+    lines:c => {
+      const n = Math.max(3, Math.round(Supply.cap() * 0.35));
+      return [
+        ['narr', '뱃전 아래로 물고기 떼가 은빛으로 반짝인다.'],
+        ['manuel', '그물을 내리면 한나절이면 꽤 잡겠습니다. 다만 배를 하루 멈춰야 합니다.'],
+        { choice:[
+          { t:'배를 세우고 그물을 내린다 (하루)', reply:[{ run:() => { Calendar.add(1); Supply.add('food', n); return [sys(`하루가 지났다 · 식량 +${n}`)]; } }] },
+          { t:'그냥 지나간다', reply:[['manuel', '알겠습니다. 갈 길이 머니까요.']] },
+        ]},
+      ];
+    } },
+
   doldrums: { w:15, when:c => Math.abs(c.lat) < 7,
     lines:c => [
       ['narr', '바람이 뚝 끊겼다. 돛이 힘없이 늘어지고, 바다는 거울처럼 잔잔하다.'],

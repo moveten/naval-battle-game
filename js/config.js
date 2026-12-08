@@ -15,10 +15,13 @@ const CREW_COST = 4;       // 선원 1명 모집 비용
 
 // ================= 저장 =================
 const SAVE_KEY = 'naval-save-v2';
-let save = { gold:0, best:0, up:{ cannon:0, reload:0, range:0, sail:0, hull:0, crew:0, hold:0 }, found:{ lisbon:true }, lastPort:'lisbon', introSeen:false, cargo:{}, market:{}, ship:'caravel' };
+let save = { gold:0, best:0, up:{ cannon:0, reload:0, range:0, sail:0, hull:0, crew:0, hold:0 }, found:{ lisbon:true }, lastPort:'lisbon', introSeen:false, cargo:{}, market:{}, ship:'barca' }; // 새 게임은 작은 바르카로 시작
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-  if(s && s.up) save = { ...save, ...s, up:{ ...save.up, ...s.up }, found:{ ...save.found, ...(s.found || {}) } };
+  if(s && s.up){
+    save = { ...save, ...s, up:{ ...save.up, ...s.up }, found:{ ...save.found, ...(s.found || {}) } };
+    if(!s.ship) save.ship = 'caravel'; // 배 종류가 생기기 전 저장은 카라벨이었음
+  }
   else { // 이전 버전의 금화·강화 이어받기
     const o = JSON.parse(localStorage.getItem('naval-save-v1'));
     if(o && o.up){ save.gold = o.gold || 0; save.best = o.best || 0; save.up = { ...save.up, ...o.up }; }
@@ -28,23 +31,27 @@ function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); 
 
 // ================= 배 종류 =================
 // speed·turn: 카라벨을 1로 본 비율 · guns: 한쪽 대포 수 · sold: 파는 항구 · price: 금화
+// sup: 선원이 가득일 때 식량·물로 버티는 날 수 (supply.js)
 const SHIPS = {
-  caravel: { nm:'카라벨', org:'Caravela', speed:1.00, turn:1.00, hull:100, hold:40,  crew:20, guns:3, price:800,
-    sold:['lisbon','seville','madeira','goa'], look:{ len:80, beam:30, masts:[0.36, 0.64], sail:'lateen' },
+  barca:   { nm:'바르카', org:'Barca', speed:0.92, turn:1.10, hull:80, hold:24, crew:12, guns:2, price:300, sup:18,
+    sold:['lisbon','seville','madeira'], look:{ len:62, beam:24, masts:[0.45], sail:'lateen' },
+    desc:'돛대 하나짜리 작은 연안선. 싸고 다루기 쉽지만, 짐칸과 식량 창고가 작아 먼바다는 버겁다.' },
+  caravel: { nm:'카라벨', org:'Caravela', speed:1.00, turn:1.00, hull:100, hold:40,  crew:20, guns:3, price:800, sup:30,
+    sold:['lisbon','seville','madeira','elmina','luanda','goa'], look:{ len:80, beam:30, masts:[0.36, 0.64], sail:'lateen' },
     desc:'대항해시대를 연 작고 날렵한 배. 삼각돛이라 바람을 잘 탄다.' },
-  dhow:    { nm:'다우', org:'Dhow', speed:1.08, turn:1.10, hull:85, hold:55, crew:16, guns:2, price:1400,
+  dhow:    { nm:'다우', org:'Dhow', speed:1.08, turn:1.10, hull:85, hold:55, crew:16, guns:2, price:1400, sup:24,
     sold:['aden','muscat','hormuz','mogadishu','mombasa'], look:{ len:76, beam:26, masts:[0.5], sail:'lateen' },
     desc:'인도양 아랍 상인의 배. 커다란 삼각돛 하나로 가장 빠르다. 대신 약하다.' },
-  carrack: { nm:'나우', org:'Nau (Carrack)', speed:0.85, turn:0.85, hull:170, hold:95, crew:32, guns:3, price:3000,
+  carrack: { nm:'나우', org:'Nau (Carrack)', speed:0.85, turn:0.85, hull:170, hold:95, crew:32, guns:3, price:3000, sup:45,
     sold:['lisbon','seville','goa','malacca'], look:{ len:96, beam:40, masts:[0.26, 0.5, 0.74], sail:'square', castle:true },
     desc:'포르투갈 인도 항로의 큰 상선. 높은 선루와 넓은 짐칸. 느리고 둔하다.' },
-  junk:    { nm:'정크선', org:'Junk', speed:0.92, turn:0.90, hull:150, hold:115, crew:26, guns:2, price:3200,
+  junk:    { nm:'정크선', org:'Junk', speed:0.92, turn:0.90, hull:150, hold:115, crew:26, guns:2, price:3200, sup:40,
     sold:['macau','yuegang','ryukyu','ayutthaya'], look:{ len:92, beam:40, masts:[0.3, 0.55, 0.78], sail:'junk', flat:true },
     desc:'명나라 바다의 튼튼한 배. 대나무 살을 댄 돛과 칸막이 선창으로 짐을 많이 싣는다.' },
-  fluyt:   { nm:'플류트', org:'Fluyt', speed:0.95, turn:0.92, hull:120, hold:135, crew:18, guns:2, price:3800,
+  fluyt:   { nm:'플류트', org:'Fluyt', speed:0.95, turn:0.92, hull:120, hold:135, crew:18, guns:2, price:3800, sup:50,
     sold:['amsterdam'], look:{ len:100, beam:34, masts:[0.3, 0.56, 0.8], sail:'square', narrow:true },
     desc:'몇 해 전 네덜란드에서 새로 나온 화물선. 적은 선원으로 가장 많이 싣는다. 싸움엔 약하다.' },
-  galleon: { nm:'갤리온', org:'Galeón', speed:0.90, turn:0.85, hull:230, hold:75, crew:42, guns:5, price:5200,
+  galleon: { nm:'갤리온', org:'Galeón', speed:0.90, turn:0.85, hull:230, hold:75, crew:42, guns:5, price:5200, sup:40,
     sold:['seville','lisbon','manila'], look:{ len:110, beam:38, masts:[0.22, 0.42, 0.62, 0.82], sail:'square', castle:true },
     desc:'스페인 은 함대의 군함 겸 상선. 대포가 가장 많고 가장 튼튼하다.' },
 };
