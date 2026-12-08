@@ -172,33 +172,32 @@ function renderTrade(){
     (held.length ? `<p class="tSec">내 짐 팔기 · 소식</p>` + held.map(row).join('') : '');
 }
 
+// 거래는 화면에 보이는 값 그대로 한 번에 하고, 시세는 거래가 끝난 뒤에 바뀜
 function doBuy(gid){
   const p = seaScene().inPort, g = GOOD[gid];
-  let n = tradeQty === 'max' ? Infinity : tradeQty, bought = 0, spent = 0;
-  while(n-- > 0 && cargoSpace() > 0){
-    const price = buyPrice(g, p.id);
-    if(save.gold < price) break;
-    save.gold -= price; spent += price; bought++;
-    addCargo(gid, 1, price);
-    mkt(p.id, gid).scar = Math.min(1, mkt(p.id, gid).scar + 0.008);
+  const price = buyPrice(g, p.id);                       // 이번 거래 내내 이 값
+  const want = tradeQty === 'max' ? Infinity : tradeQty;
+  const n = Math.min(want, cargoSpace(), Math.floor(save.gold / price));
+  if(n > 0){
+    const spent = price * n;
+    save.gold -= spent; addCargo(gid, n, spent);
+    const e = mkt(p.id, gid); e.scar = Math.min(1, e.scar + 0.008 * n); // 거래 뒤 값이 오름
+    persist(); showGold(); toast(`${g.nm} ${n}개 구입 · 개당 ${price} · -${spent} 금화`);
   }
-  if(bought){ persist(); showGold(); toast(`${g.nm} ${bought}개 구입 · -${spent} 금화`); }
   renderTrade();
 }
 function doSell(gid){
   const p = seaScene().inPort, g = GOOD[gid], c = save.cargo[gid];
   if(!c || !c.q) return;
-  let n = tradeQty === 'max' ? c.q : Math.min(tradeQty, c.q), sold = 0, earned = 0, cost = 0;
-  while(n-- > 0){
-    const price = sellPrice(g, p.id), avg = c.c / c.q;
-    save.gold += price; earned += price; cost += avg; sold++;
-    c.q--; c.c -= avg;
-    mkt(p.id, gid).glut = Math.min(0.6, mkt(p.id, gid).glut + 0.01);
-  }
+  const price = sellPrice(g, p.id);                      // 이번 거래 내내 이 값
+  const n = tradeQty === 'max' ? c.q : Math.min(tradeQty, c.q);
+  const earned = price * n, cost = c.c / c.q * n;
+  save.gold += earned; c.q -= n; c.c -= cost;
   if(c.q <= 0) delete save.cargo[gid];
+  const e = mkt(p.id, gid); e.glut = Math.min(0.6, e.glut + 0.01 * n); // 거래 뒤 값이 떨어짐
   persist(); showGold();
   const profit = Math.round(earned - cost);
-  toast(`${g.nm} ${sold}개 판매 +${earned} 금화 (이익 ${profit >= 0 ? '+' : ''}${profit})`);
+  toast(`${g.nm} ${n}개 판매 · 개당 ${price} · +${earned} 금화 (이익 ${profit >= 0 ? '+' : ''}${profit})`);
   renderTrade();
 }
 
