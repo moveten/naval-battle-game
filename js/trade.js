@@ -111,14 +111,14 @@ function mkt(portId, gid){
 const isLocal = (g, portId) => g.from.includes(portId);
 function buyPrice(g, portId){
   if(!isLocal(g, portId)) return null;
-  return Math.max(1, Math.round(g.base * (1 + mkt(portId, g.id).scar) * newsMul(portId, g.id) * (1 - 0.02*seatVal('pur'))));
+  return Math.max(1, Math.round(g.base * (1 + mkt(portId, g.id).scar) * newsMul(portId, g.id) * (1 - 0.02*seatVal('pur') - itemFx('trade'))));
 }
 function sellPrice(g, portId){
   const e = mkt(portId, g.id);
   const far = farFrom(g, portId);
   let p = isLocal(g, portId) ? g.base * 0.8 : g.base * (1.15 + 2.6 * far);
   p *= (DEMAND[portId] && DEMAND[portId][g.id]) || 1;
-  return Math.max(1, Math.round(p * (1 - e.glut) * newsMul(portId, g.id) * (1 + 0.02*seatVal('pur'))));
+  return Math.max(1, Math.round(p * (1 - e.glut) * newsMul(portId, g.id) * (1 + 0.02*seatVal('pur') + itemFx('trade'))));
 }
 
 const cargoUsed = () => Object.values(save.cargo).reduce((a, c) => a + c.q, 0);

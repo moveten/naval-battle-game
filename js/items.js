@@ -1,0 +1,351 @@
+// ================= 아이템 · 잡화점 · 탐험 =================
+// · 등급 5단계: 일반 → 고급 → 희귀 → 영웅 → 전설
+// · 장비 칸 4개: 무기 · 방어구 · 항해 도구 · 부적 (선장이 지님)
+// · 효과(fx): atk 결투·백병전 공격 · hp 선장 체력 · speed 속도 · find 탐험 성공·발견 거리
+//             sup 식량·물 절약 · luck 좋은 물건 확률 · trade 사고팔기 값
+// · 소모품: 바다나 항구에서 바로 씀
+// · 영웅·전설 등급은 가게에서 팔지 않고 탐험·전리품으로만 얻음
+
+const GRADES = {
+  c:{ nm:'일반', col:'#cfc8b6' }, u:{ nm:'고급', col:'#86cf6f' }, r:{ nm:'희귀', col:'#64b0f0' },
+  e:{ nm:'영웅', col:'#bd8cf0' }, l:{ nm:'전설', col:'#f5ad3c' },
+};
+const GRADE_ORDER = ['c', 'u', 'r', 'e', 'l'];
+const SLOTS = { wpn:'무기', arm:'방어구', tool:'항해 도구', chm:'부적' };
+
+// 가게 지역
+const REG = {
+  eu:['lisbon', 'madeira', 'seville', 'venice', 'london', 'amsterdam'],
+  af:['capeverde', 'elmina', 'luanda', 'saotome', 'mozambique', 'mombasa', 'sofala', 'mogadishu'],
+  me:['hormuz', 'algiers', 'aden', 'muscat', 'diu'],
+  in:['goa', 'cochin', 'colombo', 'masulipatnam', 'bengal'],
+  sea:['malacca', 'pegu', 'ayutthaya', 'aceh', 'banten', 'brunei', 'ternate', 'banda', 'manila'],
+  cn:['macau', 'yuegang', 'ryukyu'],
+  jp:['nagasaki', 'sakai'],
+};
+const ALL = Object.keys(REG);
+
+// shop: 파는 지역 · price: 가게 값 (없으면 팔지 않음) · nosell: 팔 수 없음
+const ITEMS = {
+  // ---- 무기 ----
+  fdagger:   { nm:'아버지의 단검', slot:'wpn', g:'c', fx:{ atk:.10 }, nosell:true, ds:'알메이다 가문의 문장이 새겨진 낡은 단검.' },
+  cutlass:   { nm:'커틀러스', slot:'wpn', g:'c', fx:{ atk:.15 }, price:160, shop:['eu', 'af', 'me'], ds:'뱃사람들이 즐겨 쓰는 짧고 굽은 칼.' },
+  rapier:    { nm:'레이피어', slot:'wpn', g:'u', fx:{ atk:.25 }, price:460, shop:['eu'], ds:'찌르기에 뛰어난 유럽 귀족의 가는 칼.' },
+  scimitar:  { nm:'시미터', slot:'wpn', g:'u', fx:{ atk:.25 }, price:460, shop:['me', 'in'], ds:'크게 휘어진 페르시아식 칼.' },
+  kris:      { nm:'크리스', slot:'wpn', g:'u', fx:{ atk:.22, hp:5 }, price:430, shop:['sea'], ds:'물결 모양 날을 가진 말레이의 단검. 부적처럼 여긴다.' },
+  katana:    { nm:'명품 일본도', slot:'wpn', g:'r', fx:{ atk:.40 }, price:1300, shop:['jp'], ds:'이름난 대장장이가 벼린 일본 칼.' },
+  pirate:    { nm:'해적왕의 커틀러스', slot:'wpn', g:'e', fx:{ atk:.55, hp:10 }, ds:'수많은 배를 턴 해적 두목이 쓰던 칼. 손잡이에 금이 박혀 있다.' },
+  sebastiao: { nm:'세바스티앙 왕의 검', slot:'wpn', g:'l', fx:{ atk:.80, hp:20 }, nosell:true, ds:'1578년 알카세르 키비르에서 사라진 포르투갈 왕의 검이라 전해진다.' },
+  muramasa:  { nm:'무라마사', slot:'wpn', g:'l', fx:{ atk:1.0, hp:-10 }, nosell:true, ds:'피를 부른다는 저주받은 명검. 누구보다 날카롭지만 지닌 사람도 다치게 한다.' },
+  // ---- 방어구 ----
+  leather:   { nm:'가죽 조끼', slot:'arm', g:'c', fx:{ hp:15 }, price:110, shop:ALL, ds:'두꺼운 소가죽 조끼.' },
+  chain:     { nm:'사슬 갑옷', slot:'arm', g:'u', fx:{ hp:30 }, price:420, shop:['eu', 'me', 'in'], ds:'쇠고리를 엮어 만든 갑옷.' },
+  cuirass:   { nm:'강철 흉갑', slot:'arm', g:'r', fx:{ hp:50 }, price:1150, shop:['eu'], ds:'총알도 막는다는 두꺼운 가슴 갑옷.' },
+  yoroi:     { nm:'일본 갑옷', slot:'arm', g:'r', fx:{ hp:45, atk:.05 }, price:1150, shop:['jp'], ds:'가볍고 움직이기 편한 일본 무사의 갑옷.' },
+  scale:     { nm:'명나라 장수의 비늘 갑옷', slot:'arm', g:'e', fx:{ hp:70 }, ds:'쇠 비늘을 촘촘히 꿰맨 명나라 장수의 갑옷.' },
+  immortal:  { nm:'불사 부대의 비늘 갑옷', slot:'arm', g:'l', fx:{ hp:90, atk:.10 }, nosell:true, ds:'옛 페르시아 왕을 지키던 \'불사 부대\'의 황금 비늘 갑옷이라 전해진다.' },
+  // ---- 항해 도구 ----
+  hourglass: { nm:'모래시계', slot:'tool', g:'c', fx:{ speed:.02 }, price:90, shop:ALL, ds:'배의 속도를 재는 데 쓴다.' },
+  compass:   { nm:'나침반', slot:'tool', g:'c', fx:{ speed:.03, find:.05 }, price:170, shop:['eu', 'in', 'cn'], ds:'바늘이 늘 북쪽을 가리킨다.' },
+  crossstaff:{ nm:'직각기', slot:'tool', g:'u', fx:{ speed:.02, find:.15 }, price:480, shop:['eu'], ds:'별의 높이를 재어 위도를 알아내는 막대.' },
+  astrolabe: { nm:'아스트롤라베', slot:'tool', g:'u', fx:{ speed:.05, find:.08 }, price:520, shop:['eu', 'me', 'in'], ds:'해와 별로 위치를 재는 놋쇠 원반.' },
+  portolan:  { nm:'포르톨라노 해도', slot:'tool', g:'e', fx:{ speed:.06, find:.20, sup:.08 }, ds:'해안선과 바람 길을 꼼꼼히 그린 옛 해도.' },
+  zhenghe:   { nm:'정화의 나침반', slot:'tool', g:'l', fx:{ speed:.10, find:.20, sup:.15 }, nosell:true, ds:'200년 전 명나라 함대를 이끈 정화가 쓰던 나침반이라 전해진다.' },
+  magellan:  { nm:'마젤란의 아스트롤라베', slot:'tool', g:'l', fx:{ speed:.08, find:.30, sup:.05 }, nosell:true, ds:'1521년 막탄 섬에서 쓰러진 마젤란이 지녔던 아스트롤라베라 전해진다.' },
+  // ---- 부적 ----
+  medal:     { nm:'성 크리스토퍼 메달', slot:'chm', g:'c', fx:{ luck:.05 }, price:90, shop:['eu'], ds:'여행자를 지켜 준다는 성인의 메달.' },
+  shark:     { nm:'상어 이빨 목걸이', slot:'chm', g:'c', fx:{ atk:.05, luck:.03 }, price:100, shop:['af', 'sea'], ds:'바다의 힘을 빌린다는 목걸이.' },
+  rosary:    { nm:'묵주', slot:'chm', g:'u', fx:{ hp:10, luck:.08 }, price:320, shop:['eu', 'in', 'cn', 'jp'], ds:'구슬을 꿴 기도 줄.' },
+  coral:     { nm:'붉은 산호 부적', slot:'chm', g:'r', fx:{ luck:.15, trade:.02 }, price:950, shop:['me'], ds:'지중해의 붉은 산호를 깎아 만든 부적.' },
+  pearl:     { nm:'흑진주', slot:'chm', g:'e', fx:{ luck:.20, trade:.04 }, ds:'남쪽 바다에서 난다는 검은 진주.' },
+  thomas:    { nm:'성 토마스의 십자가', slot:'chm', g:'l', fx:{ luck:.30, hp:30 }, nosell:true, ds:'사도 토마스가 인도로 가는 길에 소코트라에 남겼다고 전해지는 십자가.' },
+  // ---- 소모품 ----
+  repair:    { nm:'수리 자재', use:'repair', g:'c', price:60, shop:ALL, ds:'선체를 30% 고친다.' },
+  ration:    { nm:'비상 식량', use:'ration', g:'c', price:45, shop:ALL, ds:'식량과 물을 7일치 더한다.' },
+  medicine:  { nm:'약 상자', use:'medicine', g:'u', price:150, shop:['eu', 'in', 'cn'], ds:'다친 선원 3명을 다시 일하게 한다.' },
+};
+const FX_NM = { atk:'공격', hp:'체력', speed:'속도', find:'탐험', sup:'식량·물 절약', luck:'행운', trade:'교역' };
+const fxText = it => it.use ? it.ds : Object.entries(it.fx).map(([k, v]) => k === 'hp' ? `${FX_NM[k]} ${v > 0 ? '+' : ''}${v}` : `${FX_NM[k]} +${Math.round(v*100)}%`).join(' · ');
+const gname = it => `<b style="color:${GRADES[it.g].col}">${it.nm}</b>`;
+
+const Items = {
+  init(){
+    if(!save.inv || typeof save.inv !== 'object') save.inv = {};
+    if(!save.eq) save.eq = { wpn:'fdagger', arm:null, tool:null, chm:null };
+    if(!save.sites) save.sites = {};
+  },
+  count: id => save.inv[id] || 0,
+  add(id, n = 1){ save.inv[id] = (save.inv[id] || 0) + n; persist(); },
+  take(id, n = 1){ if(!save.inv[id]) return; save.inv[id] -= n; if(save.inv[id] <= 0) delete save.inv[id]; persist(); },
+  // 장착한 장비 효과 합
+  fx(k){ return Object.values(save.eq).reduce((a, id) => a + ((id && ITEMS[id].fx && ITEMS[id].fx[k]) || 0), 0); },
+  equip(id){
+    const it = ITEMS[id]; if(!it.slot || !this.count(id)) return;
+    const old = save.eq[it.slot]; this.take(id); save.eq[it.slot] = id;
+    if(old) this.add(old);
+    persist();
+  },
+  unequip(slot){ const id = save.eq[slot]; if(!id) return; save.eq[slot] = null; this.add(id); },
+  use(id){
+    const sea = seaScene(), pl = sea.player, it = ITEMS[id];
+    if(!this.count(id)) return;
+    if(it.use === 'repair'){
+      if(pl.hull >= pl.maxHull){ toast('선체가 이미 멀쩡해요'); return; }
+      pl.hull = Math.min(pl.maxHull, pl.hull + pl.maxHull * 0.3); toast('수리 자재로 선체를 고쳤어요');
+    }
+    if(it.use === 'ration'){
+      const n = Math.ceil(7 * pl.crew / 10);
+      if(save.sup.food >= Supply.cap() && save.sup.water >= Supply.cap()){ toast('식량 창고가 가득 찼어요'); return; }
+      Supply.add('food', n); Supply.add('water', n); toast(`식량·물 +${n}`);
+    }
+    if(it.use === 'medicine'){
+      if(pl.crew >= pl.maxCrew){ toast('선원이 모두 멀쩡해요'); return; }
+      pl.crew = Math.min(pl.maxCrew, pl.crew + 3); toast('선원 3명이 다시 일어났어요');
+    }
+    this.take(id);
+  },
+  sellPrice(id){ const it = ITEMS[id]; if(it.nosell) return 0; return Math.floor((it.price || { c:60, u:200, r:500, e:1200, l:0 }[it.g]) * 0.4); },
+
+  // 등급 뽑기: tier 1~4, luck만큼 한 번 더 뽑아 좋은 쪽
+  rollGrade(tier){
+    const T = { 1:[60, 30, 9, 1], 2:[30, 40, 22, 8], 3:[10, 35, 35, 20], 4:[0, 25, 45, 30] }[Math.min(4, Math.max(1, tier))];
+    const once = () => { let r = Math.random() * 100; for(let i = 0; i < 4; i++){ r -= T[i]; if(r <= 0) return i; } return 3; };
+    let g = once();
+    if(Math.random() < this.fx('luck') + 0.05*seatVal('sur')) g = Math.max(g, once());
+    return GRADE_ORDER[g];
+  },
+  // 그 등급의 물건 하나 (전설·아버지 단검 제외, 일반 등급은 소모품도 나옴)
+  rollItem(tier){
+    const g = this.rollGrade(tier);
+    const pool = Object.keys(ITEMS).filter(id => ITEMS[id].g === g && id !== 'fdagger');
+    return pool[Math.floor(Math.random() * pool.length)];
+  },
+  // 백병전 승리 전리품: 보통 25%, 보스는 반드시 좋은 물건
+  boardingDrop(e){
+    const boss = !!e.bossId;
+    if(!boss && Math.random() > 0.25) return;
+    const id = this.rollItem(boss ? 3 : 1); this.add(id);
+    setTimeout(() => toast(`전리품: ${ITEMS[id].nm} (${GRADES[ITEMS[id].g].nm})`), 1400);
+  },
+};
+Items.init();
+
+// ---------- 잡화점 ----------
+let shopMode = 'buy';
+const regionOf = portId => Object.keys(REG).filter(r => REG[r].includes(portId));
+function shopItems(portId){
+  const rs = regionOf(portId);
+  return Object.keys(ITEMS).filter(id => ITEMS[id].price && ITEMS[id].shop && ITEMS[id].shop.some(r => rs.includes(r)));
+}
+function renderItemShop(){
+  const p = seaScene().inPort;
+  $('isGold').textContent = save.gold;
+  $('isTitle').textContent = `${p.nm} 잡화점`;
+  document.querySelectorAll('#isTabs button').forEach(b => b.classList.toggle('on', b.dataset.m === shopMode));
+  const row = (id, btn) => { const it = ITEMS[id]; return `<div class="iRow"><div class="ii">${gname(it)} <small>${it.slot ? SLOTS[it.slot] : '소모품'} · ${GRADES[it.g].nm}</small><div class="fx">${fxText(it)}</div><div class="ds">${it.slot ? it.ds : ''}</div></div>${btn}</div>`; };
+  if(shopMode === 'buy'){
+    $('isList').innerHTML = shopItems(p.id).map(id => {
+      const it = ITEMS[id], c = Items.count(id) + Object.values(save.eq).filter(x => x === id).length;
+      return row(id, `<button data-buy="${id}" ${save.gold < it.price ? 'disabled' : ''}>${it.price} 금화${c ? `<small>가진 것 ${c}</small>` : ''}</button>`);
+    }).join('') + '<p class="rTip">영웅·전설 등급은 가게에서 팔지 않아요. 탐험지나 백병전에서 찾아보세요.</p>';
+  } else {
+    const ids = Object.keys(save.inv);
+    $('isList').innerHTML = ids.length ? ids.map(id => {
+      const v = Items.sellPrice(id);
+      return row(id, v ? `<button data-sell="${id}">${v} 금화에 팔기<small>${save.inv[id]}개</small></button>` : '<button disabled>팔 수 없음</button>');
+    }).join('') : '<p class="tNone">팔 물건이 없어요. (장착한 장비는 먼저 빼야 팔 수 있어요)</p>';
+  }
+}
+$('isTabs').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if(!b) return; shopMode = b.dataset.m; renderItemShop(); });
+$('isList').addEventListener('click', e => {
+  const buy = e.target.closest('[data-buy]'), sell = e.target.closest('[data-sell]');
+  if(buy){ const it = ITEMS[buy.dataset.buy]; if(save.gold < it.price) return; addGold(-it.price); Items.add(buy.dataset.buy); toast(`${it.nm} 구입`); }
+  if(sell){ const id = sell.dataset.sell, v = Items.sellPrice(id); if(!v) return; Items.take(id); addGold(v); toast(`${ITEMS[id].nm} 판매 +${v} 금화`); }
+  renderItemShop();
+});
+$('pShop').addEventListener('click', () => { $port.hidden = true; shopMode = 'buy'; renderItemShop(); $('itemShop').hidden = false; });
+$('isClose').addEventListener('click', () => { $('itemShop').hidden = true; portStatus(); $port.hidden = false; });
+
+// ---------- 배 상태창의 장비 탭 ----------
+function renderItemsPane(){
+  $('rEq').innerHTML = Object.entries(SLOTS).map(([slot, nm]) => {
+    const id = save.eq[slot], it = id && ITEMS[id];
+    return `<div class="rSeat eq${it ? '' : ' empty'}"><span class="rFace none slotIcon">${{ wpn:'⚔', arm:'🛡', tool:'🧭', chm:'✦' }[slot]}</span>
+      <div><span class="sn">${nm}</span>${it ? gname(it) : '<b>비어 있음</b>'}<small>${it ? fxText(it) : '아래 목록에서 장착'}</small></div>
+      ${it ? `<button class="mini" data-un="${slot}">빼기</button>` : ''}</div>`;
+  }).join('');
+  const ids = Object.keys(save.inv).sort((a, b) => GRADE_ORDER.indexOf(ITEMS[b].g) - GRADE_ORDER.indexOf(ITEMS[a].g));
+  $('rInv').innerHTML = ids.length ? ids.map(id => {
+    const it = ITEMS[id];
+    const btn = it.use ? `<button class="primary" data-use="${id}">쓰기</button>` : `<button class="primary" data-eq="${id}">장착</button>`;
+    return `<div class="rMate"><div class="mi"><div class="mn">${gname(it)} <small>${it.slot ? SLOTS[it.slot] : '소모품'} · ${GRADES[it.g].nm} · ${save.inv[id]}개</small></div>
+      <div class="sk"><span class="hi">${fxText(it)}</span></div><div class="ms">${it.slot ? it.ds : ''}</div></div>${btn}</div>`;
+  }).join('') : '<p class="rTip">가진 물건이 없어요. 항구 잡화점에서 사거나, 탐험지와 백병전에서 얻을 수 있어요.</p>';
+  const hpB = Items.fx('hp'), atkB = Items.fx('atk');
+  $('rEqSum').textContent = `선장 체력 ${90 + hpB} · 공격 +${Math.round(atkB*100)}%`;
+}
+$('rEq').addEventListener('click', e => { const b = e.target.closest('[data-un]'); if(!b) return; Items.unequip(b.dataset.un); renderItemsPane(); });
+$('rInv').addEventListener('click', e => {
+  const eq = e.target.closest('[data-eq]'), use = e.target.closest('[data-use]');
+  if(eq){ Items.equip(eq.dataset.eq); toast(`${ITEMS[eq.dataset.eq].nm} 장착`); }
+  if(use) Items.use(use.dataset.use);
+  renderItemsPane(); renderRoom();
+});
+let roomTab = 'seats';
+function showRoomTab(t){
+  roomTab = t;
+  document.querySelectorAll('#rTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('rSeatPane').hidden = t !== 'seats'; $('rItemPane').hidden = t !== 'items';
+  if(t === 'items') renderItemsPane();
+}
+$('rTabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if(b) showRoomTab(b.dataset.t); });
+
+// ================= 탐험지 =================
+// 바다 위 좌표(해안 바로 앞) · tier: 물건 등급 · legend: 깊이 탐험해 성공하면 얻는 전설 아이템
+const SITES = [
+  { id:'kibir', nm:'알카세르 키비르 옛 전장', lon:-6.5, lat:35.0, tier:2, legend:'sebastiao',
+    intro:'모로코 해안. 모래 언덕 너머로 1578년 포르투갈 왕의 군대가 무너진 들판이 펼쳐져 있다.',
+    hint:'아버지도 여기서 싸우셨지요… 왕의 검이 아직 어딘가 묻혀 있다는 소문이 있습니다.',
+    rumor:'모로코 해안, 알카세르 키비르 들판엔 아직도 그날의 칼과 갑옷이 묻혀 있다더군.' },
+  { id:'canary', nm:'카나리아 화산 동굴', lon:-16.0, lat:28.0, tier:1,
+    intro:'검은 화산암 절벽에 커다란 동굴 입구가 뚫려 있다. 옛 섬 원주민이 살던 곳이라 한다.',
+    rumor:'카나리아 섬 화산 아래 옛 원주민 동굴이 있다네. 들어갔다 나온 사람은 별로 없지.' },
+  { id:'guinea', nm:'기니 해안 난파선', lon:-14.2, lat:9.5, tier:1,
+    intro:'맹그로브 숲 사이에 반쯤 썩은 배 한 척이 비스듬히 박혀 있다.',
+    rumor:'기니 해안 맹그로브 숲에 오래된 난파선이 박혀 있다더군.' },
+  { id:'skeleton', nm:'해골 해안', lon:12.9, lat:-20.0, tier:2,
+    intro:'안개 낀 사막 해안. 모래 위에 고래 뼈와 부서진 배의 갈비뼈가 하얗게 널려 있다.',
+    rumor:'앙골라 남쪽 사막 해안엔 배들이 수없이 부서졌지. 해골 해안이라 부른다네.' },
+  { id:'madag', nm:'마다가스카르 옛 교역소', lon:43.9, lat:-17.0, tier:2,
+    intro:'덩굴에 덮인 돌담. 오래전 아랍 상인들이 세운 교역소의 폐허다.',
+    rumor:'마다가스카르 서쪽 해안에 아랍 상인들이 버리고 간 교역소가 있다더군.' },
+  { id:'socotra', nm:'소코트라 용혈수 숲', lon:54.0, lat:12.0, tier:2, legend:'thomas',
+    intro:'우산처럼 생긴 기묘한 나무들이 언덕을 덮고 있다. 줄기에서 피처럼 붉은 진이 흐른다.',
+    hint:'사도 토마스가 인도로 가다 이 섬에 십자가를 남겼다는 전설이 있습니다.',
+    rumor:'아덴 앞바다 소코트라 섬엔 피를 흘리는 나무가 자란다네. 옛 기독교인 마을도 있었다지.' },
+  { id:'makran', nm:'마크란 해안 옛 성채', lon:60.5, lat:24.8, tier:3, legend:'immortal',
+    intro:'메마른 해안 절벽 위, 무너진 페르시아 성채가 바다를 내려다본다.',
+    hint:'옛 페르시아 왕을 지키던 \'불사 부대\'의 갑옷이 이 성채 지하에 있다는 이야기가 있습니다.',
+    rumor:'호르무즈 동쪽 마크란 해안에 아주 오래된 페르시아 성채가 있다더군.' },
+  { id:'trinco', nm:'트링코말리 바위 신전', lon:81.8, lat:8.6, tier:2,
+    intro:'실론 동쪽 해안. 바다로 튀어나온 바위 위에 오래된 신전의 돌기둥이 서 있다.',
+    rumor:'실론 동쪽 트링코말리 바위 위에 천 년 된 신전이 있다네.' },
+  { id:'pasai', nm:'수마트라 정화의 비석', lon:97.3, lat:5.6, tier:3, legend:'zhenghe',
+    intro:'수마트라 북쪽 해안. 이끼 낀 비석에 한자가 새겨져 있다. 200년 전 명나라 대함대가 다녀간 흔적이다.',
+    hint:'정화의 함대가 이곳에 무언가를 묻었다는 이야기가 전해집니다.',
+    rumor:'아체 동쪽 해안에 명나라 대함대가 세운 비석이 있다더군. 정화라던가.' },
+  { id:'borneo', nm:'보르네오 밀림의 강', lon:108.8, lat:1.5, tier:3,
+    intro:'흙탕물 강이 밀림 속으로 굽이쳐 들어간다. 강가에 해골이 걸린 긴 집이 보인다.',
+    rumor:'보르네오 서쪽 강을 거슬러 가면 금과 보석이 나온다는데, 돌아온 사람이 드물지.' },
+  { id:'taiwan', nm:'타이완 해적 소굴', lon:119.9, lat:22.8, tier:3,
+    intro:'모래톱 뒤로 숨겨진 작은 만. 버려진 해적선들과 무너진 목책이 보인다.',
+    rumor:'월항 동쪽 큰 섬(타이완) 남쪽에 옛 해적 두목의 소굴이 있었다더군.' },
+  { id:'mactan', nm:'막탄 섬', lon:124.2, lat:9.6, tier:3, legend:'magellan',
+    intro:'야자수가 늘어선 작은 섬. 1521년 이곳에서 세계 일주를 하던 마젤란이 쓰러졌다.',
+    hint:'마젤란의 항해 도구가 이 섬 어딘가에 남아 있다는 소문이 있습니다.',
+    rumor:'마닐라 남쪽 막탄 섬은 마젤란이 죽은 곳이지. 그의 물건이 아직 남아 있다는 말이 있어.' },
+  { id:'kumano', nm:'구마노 산속 폐사찰', lon:136.1, lat:33.3, tier:3, legend:'muramasa',
+    intro:'기이반도 남쪽. 깊은 숲 계단 끝에 버려진 절이 있다. 바람에 풍경 소리만 들린다.',
+    hint:'이 절에 저주받은 칼이 봉인되어 있다는 이야기가 있습니다. 함부로 손대지 말라고들 하지요.',
+    rumor:'사카이 남쪽 구마노 산속 버려진 절에 저주받은 칼이 잠들어 있다더군.' },
+];
+const SITE_FIND_R = 320, SITE_NEAR = 170, SITE_WAIT = 30, DEEP_DAYS = 3, SAFE_DAYS = 1;
+for(const s of SITES){ const [x, y] = geo(s.lon, s.lat); s.x = x; s.y = y; }
+
+const Explore = {
+  st(id){ return save.sites[id] || (save.sites[id] = {}); },
+  wait(s){ const t = this.st(s.id).last; return t === undefined ? 0 : Math.max(0, SITE_WAIT - (save.day - t)); },
+  chance(deep){ return Math.min(0.95, (deep ? 0.55 : 0.8) + 0.05*seatVal('sur') + Items.fx('find')); },
+
+  // 바다 위 표시
+  draw(sea){
+    if(!sea.siteG){ sea.siteG = sea.add.graphics().setDepth(2); sea.siteLabels = {}; }
+    const g = sea.siteG; g.clear();
+    for(const s of SITES){
+      const f = !!this.st(s.id).found;
+      if(!sea.siteLabels[s.id]) sea.siteLabels[s.id] = sea.add.text(s.x, s.y - 34, s.nm, { fontFamily:FONT, fontSize:'16px', fontStyle:'bold', color:'#e8c172', stroke:'#0b1e26', strokeThickness:4 }).setOrigin(0.5).setDepth(3);
+      sea.siteLabels[s.id].setVisible(f);
+      if(!f) continue;
+      const done = s.legend && this.st(s.id).legend;
+      g.lineStyle(2, 0xe8c172, .6).strokeCircle(s.x, s.y, 26);
+      g.fillStyle(done ? 0x8a7a5a : 0xe8c172, 1).fillTriangle(s.x, s.y - 14, s.x + 10, s.y, s.x - 10, s.y).fillTriangle(s.x, s.y + 14, s.x + 10, s.y, s.x - 10, s.y);
+      g.lineStyle(2, 0x2a1a0c, 1).strokeTriangle(s.x, s.y - 14, s.x + 10, s.y, s.x - 10, s.y).strokeTriangle(s.x, s.y + 14, s.x + 10, s.y, s.x - 10, s.y);
+    }
+  },
+  discover(sea, s){
+    this.st(s.id).found = true; persist(); this.draw(sea);
+    toast(`탐험지 발견: ${s.nm}`);
+  },
+  // 바다에서 매 프레임: 발견, 탐험 버튼
+  update(sea, pl, enemyD){
+    const r = SITE_FIND_R * (1 + 0.1*seatVal('sur') + Items.fx('find'));
+    let near = null, nd = Infinity;
+    for(const s of SITES){
+      const d = Math.hypot(s.x - pl.img.x, s.y - pl.img.y);
+      if(d < r && !this.st(s.id).found) this.discover(sea, s);
+      if(d < SITE_NEAR && d < nd && this.st(s.id).found){ near = s; nd = d; }
+    }
+    const ok = pl.alive && near && enemyD > 600 ? near : null, key = ok ? ok.id + ':' + this.wait(ok) : null;
+    if(key !== sea.siteShown){
+      sea.siteShown = key;
+      const b = $('exploreBtn'); b.hidden = !ok;
+      if(ok){ const w = this.wait(ok); b.textContent = w ? `🧭 ${ok.nm} · ${w}일 뒤 다시` : `🧭 ${ok.nm} 탐험`; b.classList.toggle('off', !!w); }
+    }
+    sea.nearSite = ok;
+  },
+
+  start(sea, s){
+    const w = this.wait(s);
+    if(w){ toast(`얼마 전에 다 뒤졌어요. ${w}일 뒤에 다시 와 보세요`); return; }
+    sea.gasId = null; held.L = held.R = false;
+    const pct = d => Math.round(this.chance(d) * 100) + '%';
+    const legendLeft = s.legend && !this.st(s.id).legend;
+    Dialog.playLines([
+      ['narr', s.intro],
+      ...(legendLeft ? [['manuel', s.hint]] : []),
+      ['sys', `깊이 탐험: ${DEEP_DAYS}일 · 성공 ${pct(true)} / 가볍게: ${SAFE_DAYS}일 · 성공 ${pct(false)}${legendLeft ? ' · 전설은 깊이 탐험해야 찾을 수 있어요' : ''}`],
+      { choice:[
+        { t:`깊이 들어간다 (${DEEP_DAYS}일 · 위험하지만 좋은 물건)`, reply:[{ run:() => this.result(sea, s, true) }] },
+        { t:`가장자리만 살핀다 (${SAFE_DAYS}일 · 안전)`, reply:[{ run:() => this.result(sea, s, false) }] },
+        { t:'그냥 지나간다', reply:[] },
+      ]},
+    ]);
+  },
+  result(sea, s, deep){
+    const pl = sea.player, days = deep ? DEEP_DAYS : SAFE_DAYS, st = this.st(s.id);
+    Supply.day(days); Calendar.add(days);
+    st.last = save.day; persist(); sea.siteShown = null;
+    const ok = Math.random() < this.chance(deep);
+    if(!ok){
+      if(!deep) return [['narr', '해안을 한참 뒤졌지만 쓸 만한 것은 나오지 않았다.'], ['sys', `${days}일이 지났다`]];
+      const lost = Math.min(Math.max(0, pl.crew - 3), 1 + Math.floor(Math.random() * 2));
+      pl.crew -= lost; pl.hull = Math.max(1, pl.hull - pl.maxHull * 0.1);
+      return [
+        ['narr', Math.random() < 0.5 ? '깊이 들어간 탐험대가 길을 잃었다. 겨우 돌아왔지만 다친 사람이 많다.' : '어둠 속에서 누군가 탐험대를 덮쳤다! 허겁지겁 배로 도망쳐 왔다.'],
+        ['sys', `${days}일이 지났다 · 선원 -${lost} · 선체가 조금 상했다`],
+      ];
+    }
+    // 성공
+    const out = [], got = [];
+    if(deep && s.legend && !st.legend){
+      st.legend = true; persist(); Items.add(s.legend); this.draw(sea);
+      const it = ITEMS[s.legend];
+      out.push(['narr', '탐험대가 무너진 돌 틈에서 무언가를 들고 돌아왔다. 모두의 숨이 멎는다.'], ['title', `전설 · ${it.nm}`], ['narr', it.ds]);
+      got.push(it.nm);
+    } else {
+      const n = deep ? 2 : 1;
+      for(let i = 0; i < n; i++){ const id = Items.rollItem(s.tier + (deep ? 1 : 0)); Items.add(id); got.push(`${ITEMS[id].nm}(${GRADES[ITEMS[id].g].nm})`); }
+      out.push(['narr', deep ? '탐험대가 짐을 잔뜩 지고 돌아왔다. 깊은 곳에 숨겨진 물건들이다.' : '해안 가까이에서 쓸 만한 물건을 찾아냈다.']);
+    }
+    const gold = Math.round((20 + Math.random() * 40) * s.tier * (deep ? 2 : 1));
+    addGold(gold);
+    out.push(['sys', `${days}일이 지났다 · 얻은 것: ${got.join(', ')} · 금화 +${gold}`]);
+    return out;
+  },
+  // 주점 소문: 이 항구에서 가까운 아직 못 찾은 탐험지
+  rumor(p){
+    const left = SITES.filter(s => !this.st(s.id).found).map(s => [s, Math.hypot(s.lon - p.lon, s.lat - p.lat)]).filter(([, d]) => d < 25).sort((a, b) => a[1] - b[1]);
+    return left.length ? left[0][0].rumor : null;
+  },
+};
+$('exploreBtn').addEventListener('click', () => { const sea = seaScene(); if(sea.nearSite && !Dialog.open()) Explore.start(sea, sea.nearSite); });

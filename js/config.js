@@ -66,11 +66,13 @@ const shipCrew = (sh, lv) => sh.crew + Math.round(sh.crew * 0.15 * lv);
 const shipHold = (sh, lv) => Math.round(sh.hold * (1 + 0.3*lv));
 // 자리에 앉은 동료의 능력치 (crew.js)
 const seatVal = id => (typeof Crew !== 'undefined' ? Crew.val(id) : 0);
+// 장착한 장비의 효과 (items.js)
+const itemFx = k => (typeof Items !== 'undefined' ? Items.fx(k) : 0);
 const stat = {
   dmg:     () => Math.round((8 + 2*save.up.cannon) * (1 + 0.05*seatVal('gun'))),
   reload:  () => RELOAD_P * (1 - 0.1*save.up.reload) * (1 - 0.04*seatVal('gun')),
   range:   () => RANGE + 30*save.up.range,
-  speedMul:() => SHIP().speed * (1 + 0.08*save.up.sail) * (1 + 0.03*seatVal('nav')),
+  speedMul:() => SHIP().speed * (1 + 0.08*save.up.sail) * (1 + 0.03*seatVal('nav')) * (1 + itemFx('speed')),
   turn:    () => SHIP().turn * (1 + 0.03*seatVal('nav')),
   guns:    () => SHIP().guns,
   hull:    () => shipHull(SHIP(), save.up.hull),

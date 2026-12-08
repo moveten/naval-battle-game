@@ -48,8 +48,10 @@ class Board extends Phaser.Scene {
   }
 
   addUnit(team, x, y, captain){
-    const u = { team, x, y, captain, alive:true, hp: captain ? 90 : 30, maxHp: captain ? 90 : 30,
-      dmg: captain ? 14 : 6, cd: Math.random()*0.6, speed: captain ? 130 : 60 + Math.random()*20, face: team === 'me' ? 0 : PI, swing:0 };
+    const hero = captain && team === 'me'; // 우리 선장은 장비 효과를 받음 (items.js)
+    const hp = captain ? 90 + (hero ? itemFx('hp') : 0) : 30;
+    const u = { team, x, y, captain, alive:true, hp, maxHp: hp,
+      dmg: captain ? 14 * (hero ? 1 + itemFx('atk') : 1) : 6, cd: Math.random()*0.6, speed: captain ? 130 : 60 + Math.random()*20, face: team === 'me' ? 0 : PI, swing:0 };
     this.units.push(u); return u;
   }
 

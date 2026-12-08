@@ -178,7 +178,7 @@ const skillLine = (m, hi) => Object.entries(SKILLS).map(([k, nm]) => `<span clas
 function openRoom(){
   const sea = seaScene(); if(!sea) return;
   sea.roomOpen = true; sea.gasId = null; held.L = held.R = false;
-  roomSeat = null; renderRoom();
+  roomSeat = null; renderRoom(); showRoomTab('seats');
   $('shipRoom').hidden = false;
 }
 function closeRoom(){

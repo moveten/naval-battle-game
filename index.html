@@ -37,6 +37,7 @@
 <button id="mapBtn">🗺 지도</button>
 <button id="roomBtn">⚓ 배</button>
 <button id="dockBtn" hidden>⚓ 입항</button>
+<button id="exploreBtn" hidden>🧭 탐험</button>
 
 <div id="turn">
   <button class="tbtn" id="turnL" aria-label="좌회전"><b>↺</b>좌회전</button>
@@ -88,6 +89,7 @@
       <button id="pShip">조선소 · 배와 강화</button>
       <button id="pTavern">주점 · 소문</button>
       <button id="pTrade">교역소 · 사고팔기</button>
+      <button id="pShop">🧰 잡화점 · 아이템</button>
       <button class="leave" id="pLeave">⛵ 출항</button>
     </div>
     <p class="rumor" id="pRumor" hidden></p>
@@ -162,10 +164,29 @@
   <div class="sheet roomSheet">
     <div class="rHead"><div><p class="region">배 상태</p><h2 id="rShip"></h2></div><button class="primary" id="rClose">닫기</button></div>
     <p class="rStats" id="rStats"></p>
-    <p class="rSec">자리 <b id="rUsed"></b> · <span id="rHint"></span></p>
-    <div class="rSeats" id="rSeats"></div>
-    <p class="rSec">동료 <b id="rMateN"></b></p>
-    <div class="rMates" id="rMates"></div>
+    <div class="chips rTabs" id="rTabs"><button data-t="seats" class="on">👥 동료 자리</button><button data-t="items">⚔ 장비 · 물건</button></div>
+    <div id="rSeatPane">
+      <p class="rSec">자리 <b id="rUsed"></b> · <span id="rHint"></span></p>
+      <div class="rSeats" id="rSeats"></div>
+      <p class="rSec">동료 <b id="rMateN"></b></p>
+      <div class="rMates" id="rMates"></div>
+    </div>
+    <div id="rItemPane" hidden>
+      <p class="rSec">선장 장비 · <span id="rEqSum"></span></p>
+      <div class="rSeats" id="rEq"></div>
+      <p class="rSec">가진 물건</p>
+      <div class="rMates" id="rInv"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 잡화점 -->
+<div class="overlay" id="itemShop" hidden>
+  <div class="sheet trade">
+    <div class="tHead"><h2 id="isTitle">잡화점</h2><span>금화 <b id="isGold">0</b></span></div>
+    <div class="chips" id="isTabs"><button data-m="buy" class="on">사기</button><button data-m="sell">팔기</button></div>
+    <div id="isList"></div>
+    <button class="primary" id="isClose">항구로 돌아가기</button>
   </div>
 </div>
 
@@ -203,6 +224,7 @@
 <script src="js/ending.js"></script>
 <script src="js/quest.js"></script>
 <script src="js/crew.js"></script>
+<script src="js/items.js"></script>
 <script src="js/events.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/sea.js"></script>

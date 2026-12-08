@@ -87,6 +87,7 @@ $('pTavern').addEventListener('click', () => {
   let pick = list[Math.floor(Math.random()*list.length)];
   if(list.length > 1) while(pick === r.dataset.last) pick = list[Math.floor(Math.random()*list.length)];
   if(Math.random() < 0.5){ const m = marketRumor(p.id); if(m && m !== r.dataset.last) pick = m; }
+  if(Math.random() < 0.35){ const m = Explore.rumor(p); if(m && m !== r.dataset.last) pick = m; } // 가까운 탐험지 소문
   const past = Calendar.pastNews(); // 지난 역사 소식
   if(past.length && Math.random() < 0.25){ const h = past[Math.floor(Math.random()*past.length)]; if(h !== r.dataset.last) pick = h; }
   if(Calendar.inZone(p.lon, p.lat) && Math.random() < 0.25){ // 계절풍 이야기
@@ -262,8 +263,15 @@ function drawMap(){
     ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.strokeText('황금의 섬', lx, ly);
     ctx.fillStyle = '#e8c172'; ctx.fillText('황금의 섬', lx, ly);
   }
-  const n = PORTS.filter(p => save.found[p.id]).length;
-  $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 해도 조각 ${save.story.pieces.length}/6`;
+  // 찾은 탐험지: 금빛 마름모 (전설을 찾은 곳은 흐리게)
+  for(const st of SITES){
+    if(!Explore.st(st.id).found) continue;
+    const x = ox + st.x*s, y = oy + st.y*s, done = st.legend && Explore.st(st.id).legend;
+    ctx.fillStyle = done ? '#8a7a5a' : '#e8c172'; ctx.strokeStyle = '#2a1a0c'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  const n = PORTS.filter(p => save.found[p.id]).length, ns = SITES.filter(st => Explore.st(st.id).found).length;
+  $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 탐험지 ${ns}/${SITES.length} · 해도 조각 ${save.story.pieces.length}/6`;
   $('mapSeason').textContent = Calendar.seasonText();
   // 계절풍 화살표
   const season = Calendar.season();

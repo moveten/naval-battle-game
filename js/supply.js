@@ -18,7 +18,7 @@ const Supply = {
   add(kind, n){ save.sup[kind] = Math.min(this.cap(), save.sup[kind] + n); save.sup.w = 0; persist(); },
 
   hot: lat => Math.abs(lat) < 23.5,
-  use(crew, lat){ const k = crew / 10 * (1 - 0.06*seatVal('cook')); // 요리사가 있으면 덜 먹음
+  use(crew, lat){ const k = crew / 10 * (1 - 0.06*seatVal('cook')) * (1 - itemFx('sup')); // 요리사가 있으면 덜 먹음
     return { food:k, water:k * (this.hot(lat) ? 1.5 : 1) }; },
   daysLeft(crew, lat){
     const u = this.use(crew, lat), s = save.sup;

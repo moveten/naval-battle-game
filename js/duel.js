@@ -141,7 +141,7 @@ class Duel extends Phaser.Scene {
           if(en.block && this.facing(en, me, 1.3) && en.stun <= 0){
             this.sparks((me.x + en.x)/2, (me.y + en.y)/2, 10, 0xffffff); this.say(en.x, en.y - 30, '막음', '#f3ecd9', 15);
             me.kx = -Math.cos(me.face)*220; me.ky = -Math.sin(me.face)*220; this.cameras.main.shake(60, 0.003);
-          } else this.hit(en, me, 12 * (en.stun > 0 ? 1.6 : 1) * (0.9 + Math.random()*0.2));
+          } else this.hit(en, me, 12 * (1 + itemFx('atk')) * (en.stun > 0 ? 1.6 : 1) * (0.9 + Math.random()*0.2));
         }
       }
 

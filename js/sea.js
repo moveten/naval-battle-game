@@ -94,6 +94,7 @@ class Sea extends Phaser.Scene {
       this.portLabels[p.id] = this.add.text(p.x, p.y - 54, p.nm, { fontFamily:FONT, fontSize:'22px', fontStyle:'bold', color:'#f3ecd9', stroke:'#0b1e26', strokeThickness:4 }).setOrigin(0.5).setDepth(3);
     }
     this.drawPorts();
+    this.siteG = null; this.siteShown = null; Explore.draw(this); // 탐험지
 
     // 바람·날씨·보급품
     this.wind = { a: Math.random()*PI*2, target:0, t:0 }; this.wind.target = this.wind.a;
@@ -497,6 +498,7 @@ class Sea extends Phaser.Scene {
     this.boarding = true; this.grapple = 0;
     this.gasId = null; held.L = held.R = false;
     $('dockBtn').hidden = true; this.dockShown = null;
+    $('exploreBtn').hidden = true; this.siteShown = null;
     this.scene.pause();
     this.scene.launch('board', { myCrew:this.player.crew + seatVal('bos'), enemyCrew:e.crew, capHp:e.capHp, capName:e.capName, onEnd: res => this.endBoarding(e, res) });
   }
@@ -514,6 +516,7 @@ class Sea extends Phaser.Scene {
       this.repair(pl);
       pl.crew = Math.min(pl.maxCrew, res.survivors + 3);
       this.loot();
+      Items.boardingDrop(e);
       if(e.bossId) Story.onBossDown(e.bossId);
     } else this.time.delayedCall(500, () => this.gameOver('백병전 패배'));
   }
@@ -626,7 +629,7 @@ class Sea extends Phaser.Scene {
     let near = null, nearD = Infinity, portClose = false;
     for(const p of this.ports){
       const d = Math.hypot(p.x - pl.img.x, p.y - pl.img.y);
-      if(d < PORT_FIND_R * (1 + 0.1*seatVal('sur'))) this.discover(p);
+      if(d < PORT_FIND_R * (1 + 0.1*seatVal('sur') + itemFx('find'))) this.discover(p);
       if(d < 1000) portClose = true;
       if(d < PORT_DOCK_R && d < nearD){ near = p; nearD = d; }
       if(p.id === this.leftPort && d > 320) this.leftPort = null;
@@ -665,6 +668,7 @@ class Sea extends Phaser.Scene {
       if(dockable) $('dockBtn').textContent = `⚓ ${dockable.nm} 입항`;
     }
     this.nearPort = dockable;
+    Explore.update(this, pl, nd);
 
     // 7) 갈고리 → 백병전
     if(pl.alive && !this.boarding && nearest && nd < 110){
