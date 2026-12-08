@@ -344,16 +344,28 @@ class Sea extends Phaser.Scene {
     if(!p.alive){ this.stepShip(e, 0.3, 0.3, dt, time); return; }
     if(e.crippled){ this.stepShip(e, 0, 0, dt, time); return; } // 멈춰 선 배: 움직이지도 쏘지도 못함
     const dx = p.img.x - x, dy = p.img.y - y, dist = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+    // 육지가 가로막고 있으면 바닷길을 찾아 그 길을 따라 돌아옴 (nav.js) · 길은 1초쯤마다 다시 찾음
+    let goal = null;
+    if(dist < 2600 && !Nav.clear(x, y, p.img.x, p.img.y)){
+      e.navT = (e.navT || 0) - dt;
+      if(!e.path || e.navT <= 0){ e.path = Nav.find(x, y, p.img.x, p.img.y); e.navT = 1 + Math.random()*0.4; }
+      if(e.path && e.path.length) goal = Nav.next(x, y, e.path);
+    } else e.path = null;
     let desired, throttle;
-    if(dist > RANGE - 30){ desired = ang; throttle = 0.85; }
+    if(goal){ desired = Math.atan2(goal.y - y, goal.x - x); throttle = 0.85; }
+    else if(dist > RANGE - 30){ desired = ang; throttle = 0.85; }
     else {
       const a1 = ang + PI/2, a2 = ang - PI/2;
       desired = Math.abs(W(a1-h)) < Math.abs(W(a2-h)) ? a1 : a2;
       throttle = dist < 200 ? 0.8 : 0.55;
     }
-    // 앞에 육지가 있으면 비어 있는 쪽으로 꺾음
-    const look = 170, probe = a => isLand(x + Math.cos(a)*look, y + Math.sin(a)*look);
+    // 앞에 육지가 있으면 비어 있는 쪽으로 꺾음 (바닷길을 따라갈 땐 바로 앞만 봄)
+    const look = goal ? 80 : 170, probe = a => isLand(x + Math.cos(a)*look, y + Math.sin(a)*look);
     if(probe(h)){ const l = probe(h - 0.8), r = probe(h + 0.8); desired = h + (l && !r ? 1.4 : -1.4); }
+    // 해안에 걸려 오래 멈춰 있으면 길을 새로 찾고 잠깐 방향을 틂
+    e.stuckT = s.speed < 30 && throttle > 0.5 ? (e.stuckT || 0) + dt : 0;
+    if(e.stuckT > 1.5){ e.path = null; e.navT = 0; e.unstick = 0.8; e.stuckT = 0; }
+    if(e.unstick > 0){ e.unstick -= dt; desired = h + 1.6; }
     this.stepShip(e, throttle, Phaser.Math.Clamp(W(desired - h)*2, -1, 1), dt, time);
     this.autoFire(e, p);
   }
