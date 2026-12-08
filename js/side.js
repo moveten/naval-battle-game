@@ -1,0 +1,376 @@
+// ================= 곁가지 이야기 =================
+// · 동료 이야기(mate): 그 동료가 배에 있을 때 start 항구('any'면 아무 항구)에 들어가면 시작
+// · 항구 이야기(port): 그 항구 메뉴의 '📜 부탁' 버튼으로 시작
+// · 단계(steps) 종류
+//     port + when : 그 항구에 들어갈 때 조건이 맞으면 ('any'면 아무 항구)
+//     port + action : 그 항구의 버튼으로 금화를 내고 진행
+//     reach{lon,lat,r} : 바다의 그 지점에 가면 · south: 그 위도보다 남쪽으로 가면
+//     kills : 이야기가 시작된 뒤 해적선을 그만큼 처치 · sites : 탐험지를 그만큼 찾으면 · test : 직접 조건
+// · 보상(reward): skill[동료, 능력치] +1 · items · gold · fn
+
+const sideIdx = id => Object.keys(STEPS).indexOf(id);
+const SIDE = {
+  // ---------- 동료 이야기 ----------
+  manuel: { nm:'마누엘의 딸', mate:'manuel', hero:'joao', start:'lisbon', cond:() => sideIdx(save.story.step) >= sideIdx('c2_elmina'),
+    intro:[
+      ['manuel', '도련님, 부탁이 하나 있습니다. …제게 딸이 하나 있습니다. 레오노르라고.'],
+      ['manuel', '20년 전 바다로 나가면서 버려두다시피 했지요. 그 아이가 고아의 병사에게 시집갔다는 편지가 왔습니다.'],
+      ['manuel', '고아에 들르면 리스본 포도주 몇 통이라도 전해 주고 싶습니다. 그 아이 어미가 좋아하던 술이라서요.'],
+    ],
+    steps:[{ goal:'포도주 3통을 싣고 고아로', port:'goa', when:() => cargoQ('wine') >= 3, run:() => removeCargo('wine', 3), scene:[
+      ['narr', '고아 성벽 아래 작은 집. 아이를 안은 젊은 여인이 문을 연다.'],
+      ['manuel', '…레오노르.'],
+      ['narr', '여인은 한참을 말없이 서 있다가, 아이를 마누엘의 품에 안겨 주었다.'],
+      ['manuel', '(목이 메어) …이 녀석 이름이 뭐냐?'],
+      ['narr', '"마누엘이에요. 할아버지 이름을 따서요."'],
+    ] }],
+    reward:{ skill:['manuel', 'nav'], items:{ ration:3 } } },
+
+  antonio: { nm:'고려 마을의 사람들', mate:'antonio', hero:'joao', start:'nagasaki',
+    intro:[
+      ['antonio', '선장님, 나가사키 뒷골목에 조선 사람들이 모여 사는 마을이 있다고 합니다. 저처럼 전쟁 때 끌려온 사람들입니다.'],
+      ['antonio', '몸값을 치르지 못해 아직 남의 집에 묶여 있는 사람이 많다고 합니다.'],
+    ],
+    steps:[{ goal:'나가사키에서 조선 사람들의 몸값 치르기 (금화 400)', port:'nagasaki', action:{ label:'💰 조선 사람들의 몸값 치르기 · 금화 400', cost:400 }, scene:[
+      ['narr', '좁은 골목에서 낯익은 말소리가 들린다. 경상도 말, 전라도 말.'],
+      ['antonio', '이제 자유입니다. 대마도를 거쳐 고향으로 가는 배가 있다고 합니다.'],
+      ['narr', '한 노인이 안토니오의 손을 잡고 오래 놓지 않았다.'],
+      ['antonio', '…고맙습니다, 선장님. 제가 받은 자유를 조금은 갚은 것 같습니다.'],
+    ] }],
+    reward:{ skill:['antonio', 'trd'], items:{ rosary:1 } } },
+
+  cornelis: { nm:'남십자성', mate:'cornelis', hero:'blom', start:'any', cond:() => sideIdx(save.story.step) >= sideIdx('b2_south'),
+    intro:[
+      ['cornelis', '도련님, 남쪽 바다에 가면 꼭 보고 싶은 별이 있습니다. 남십자성이라고 하지요.'],
+      ['cornelis', '얼음 오두막에서 석 달 가까이 해를 못 봤습니다. 그때 다짐했지요. 살아 나가면 남쪽 하늘을 보겠다고.'],
+    ],
+    steps:[{ goal:'남위 25°보다 남쪽 바다로', south:-25, scene:[
+      ['narr', '구름 한 점 없는 밤. 남쪽 하늘에 네 개의 별이 십자가 모양으로 빛난다.'],
+      ['cornelis', '…저것이군요. 얀, 자네도 보고 있나.'],
+      ['narr', '늙은 갑판장은 오래도록 하늘을 올려다보았다. 그리고 별의 높이를 재는 직각기를 블롬의 손에 쥐여 주었다.'],
+    ] }],
+    reward:{ skill:['cornelis', 'nav'], items:{ crossstaff:1 } } },
+
+  yasube: { nm:'이즈의 어머니', mate:'yasube', hero:'blom', start:'any',
+    intro:[['yasube', '선장, 동쪽으로 가는 길에 이즈 반도에 잠깐 들러 주겠소? 늙은 어머니가 혼자 바다를 보며 기다리오.']],
+    steps:[{ goal:'이즈 반도 앞바다로', reach:{ lon:138.9, lat:34.5, r:160, nm:'이즈 반도' }, scene:[
+      ['narr', '검은 모래 해변의 작은 어촌. 허리 굽은 노파가 그물을 손질하다 고개를 든다.'],
+      ['yasube', '어머니, 저 왔습니다. 서양 배를 타고요.'],
+      ['narr', '노파는 아들의 얼굴을 쓰다듬고, 말린 생선 꾸러미를 배에 실어 주었다.'],
+    ] }],
+    reward:{ skill:['yasube', 'ck'], items:{ ration:3 } } },
+
+  ines: { nm:'이네스의 잔치', mate:'ines', start:'any',
+    intro:[
+      ['ines', '선장, 동방에 가면 꼭 써 보고 싶은 향신료가 있어요. 후추와 계피!'],
+      ['ines', '다섯 자루씩만 구해 주면, 선원들한테 평생 못 잊을 잔치를 차려 줄게요.'],
+    ],
+    steps:[{ goal:() => `후추 5개와 계피 5개를 싣고 아무 항구에 (후추 ${cargoQ('pepper')}/5 · 계피 ${cargoQ('cinnamon')}/5)`, port:'any',
+      when:() => cargoQ('pepper') >= 5 && cargoQ('cinnamon') >= 5, run:() => { removeCargo('pepper', 5); removeCargo('cinnamon', 5); }, scene:[
+      ['narr', '그날 밤 갑판 위에 큰 솥이 걸렸다. 후추와 계피 향이 바다 위로 퍼진다.'],
+      ['ines', '자, 마데이라식 고기 스튜예요! 배불리들 먹어요!'],
+      ['manuel', '(웃으며) 이런 음식이라면 지구 끝까지라도 가겠습니다!'],
+    ] }],
+    reward:{ skill:['ines', 'ck'], items:{ ration:3 } } },
+
+  horhe: { nm:'아일랜드의 무적함대', mate:'horhe', start:'any',
+    intro:[
+      ['horhe', '선장, 부탁이 있소. 1588년 폭풍에 우리 함대 배들이 아일랜드 서쪽 바위에 부서졌지.'],
+      ['horhe', '거기 잠든 전우들에게 술 한 잔 따라 주고 싶소.'],
+    ],
+    steps:[{ goal:'아일랜드 서쪽 바다로', reach:{ lon:-10.6, lat:54.0, r:200, nm:'아일랜드 서쪽 바다' }, scene:[
+      ['narr', '잿빛 파도가 검은 바위에 부서진다. 바위 틈에 부서진 배의 늑골이 보인다.'],
+      ['horhe', '…라비아호, 훌리아나호… 다들 여기 있었군.'],
+      ['narr', '호르헤는 술병을 바다에 비웠다. 선원들이 모자를 벗었다.'],
+      ['narr', '물이 빠진 모래톱에서 녹슨 강철 흉갑 하나가 반짝였다.'],
+    ] }],
+    reward:{ skill:['horhe', 'gun'], items:{ cuirass:1 } } },
+
+  marco: { nm:'세상의 빈칸', mate:'marco', start:'any',
+    intro:[['marco', '선장, 내 지도에 빈칸이 아직 너무 많아요. 해안 탐험지를 여섯 곳만 함께 찾아 줘요.']],
+    steps:[{ goal:() => `탐험지 6곳 찾기 (지금 ${Object.values(save.sites || {}).filter(x => x.found).length}곳)`, sites:6, scene:[
+      ['marco', '다 됐어요! 보세요, 이 해도. 해안선과 바람 길, 물살까지 다 그렸어요.'],
+      ['marco', '이건 선장 것이에요. 베네치아 장인들도 이런 해도는 못 그릴걸요.'],
+    ] }],
+    reward:{ skill:['marco', 'sur'], items:{ portolan:1 } } },
+
+  ibrahim: { nm:'할아버지의 바닷길', mate:'ibrahim', start:'any',
+    intro:[
+      ['ibrahim', '선장, 백 년 전 할아버지가 포르투갈 배를 이끌고 닿은 인도의 항구가 있소. 캘리컷.'],
+      ['ibrahim', '그 바다를 내 눈으로 보고 싶소.'],
+    ],
+    steps:[{ goal:'인도 캘리컷 앞바다로', reach:{ lon:75.5, lat:11.3, r:160, nm:'캘리컷' }, scene:[
+      ['narr', '야자수가 늘어선 말라바르 해안. 항구에 아랍과 인도 배들이 빽빽하다.'],
+      ['ibrahim', '할아버지는 여기서 말했다지. "바다는 누구의 것도 아니다. 길을 아는 사람의 것이다."'],
+      ['narr', '이브라힘은 할아버지가 쓰던 낡은 아스트롤라베를 선장에게 건넸다.'],
+    ] }],
+    reward:{ skill:['ibrahim', 'nav'], items:{ astrolabe:1 } } },
+
+  farhad: { nm:'진주 상인의 장부', mate:'farhad', start:'any',
+    intro:[['farhad', '선장, 호르무즈의 경쟁 상인이 내 진주 거래를 가로채려 하오. 인도 면직물 15개면 진주 상인들을 내 편으로 만들 수 있소.']],
+    steps:[{ goal:() => `면직물 15개를 싣고 호르무즈로 (${cargoQ('cotton')}/15)`, port:'hormuz', when:() => cargoQ('cotton') >= 15, run:() => removeCargo('cotton', 15), scene:[
+      ['narr', '진주 상인들이 면직물 더미를 보고 고개를 끄덕인다.'],
+      ['farhad', '하하, 이제 호르무즈의 진주는 내 장부를 거쳐 가오. 이건 고마움의 표시요.'],
+    ] }],
+    reward:{ skill:['farhad', 'trd'], items:{ pearl:1 } } },
+
+  aman: { nm:'해협의 해적들', mate:'aman', start:'any',
+    intro:[['aman', '선장, 내 고향 마을이 해적들에게 털렸다는 소식이오. 바다의 해적선 세 척만 혼내 줍시다.']],
+    steps:[{ goal:s => `해적선 3척 처치 (${Math.min(3, (save.kills || 0) - s.k0)}/3)`, kills:3, scene:[
+      ['aman', '이 정도면 한동안 바다가 조용하겠소. 마을 사람들이 고맙다고 이걸 보냈소.'],
+      ['narr', '물결 모양 날이 선 크리스 단검. 손잡이에 금박이 입혀져 있다.'],
+    ] }],
+    reward:{ skill:['aman', 'bat'], items:{ kris:1 }, gold:300 } },
+
+  shinsuke: { nm:'주군의 칼', mate:'shinsuke', start:'any',
+    intro:[
+      ['shinsuke', '…선장, 들은 이야기가 있소. 세키가하라에서 돌아가신 우리 주군의 칼이 마카오 상인에게 팔려 갔다고.'],
+      ['shinsuke', '되찾아서, 사카이에 사시는 주군의 부인께 돌려드리고 싶소.'],
+    ],
+    steps:[
+      { goal:'마카오에서 주군의 칼 되사기 (금화 600)', port:'macau', action:{ label:'💰 주군의 칼 되사기 · 금화 600', cost:600 }, scene:[
+        ['narr', '마카오의 골동품 가게. 중국 상인이 비단에 싼 칼을 내준다.'],
+        ['shinsuke', '…틀림없소. 이제 사카이로 갑시다.'],
+      ] },
+      { goal:'칼을 가지고 사카이로', port:'sakai', scene:[
+        ['narr', '사카이의 작은 집. 늙은 부인이 칼을 받아 들고 깊이 고개를 숙인다.'],
+        ['shinsuke', '주군께서 지키지 못한 것을, 이제야 돌려드립니다.'],
+        ['narr', '부인은 남편이 입던 갑옷을 신스케에게 건넸다. "이제 당신이 사람들을 지켜 주세요."'],
+      ] },
+    ],
+    reward:{ skill:['shinsuke', 'bat'], items:{ yoroi:1 } } },
+
+  linmei: { nm:'아버지의 바다', mate:'linmei', start:'any',
+    intro:[['linmei', '선장, 우리 아버지 배는 펑후 섬 앞바다에서 왜구에게 가라앉았어. 거기 가서 아버지께 인사드리고 싶어.']],
+    steps:[
+      { goal:'펑후 제도 앞바다로', reach:{ lon:119.3, lat:23.5, r:180, nm:'펑후 제도' }, scene:[
+        ['narr', '바람 센 펑후 제도. 린메이가 종이돈을 바다에 띄운다.'],
+        ['linmei', '아버지, 저 이제 남의 배에서도 잘 지내요.'],
+        ['linmei', '…그런데 이 바다엔 아직 해적이 많아. 두 척만 혼내 주자.'],
+      ] },
+      { goal:s => `해적선 2척 처치 (${Math.min(2, (save.kills || 0) - s.k0)}/2)`, kills:2, scene:[
+        ['linmei', '끝났어. 이제 아버지도 편히 쉬시겠지.'],
+        ['linmei', '이건 아버지가 명나라 수군에 있을 때 입던 갑옷이야. 선장이 가져.'],
+      ] },
+    ],
+    reward:{ skill:['linmei', 'nav'], items:{ scale:1 } } },
+
+  // ---------- 항구 이야기 ----------
+  sebastian: { nm:'안개 낀 아침의 왕', port:'lisbon',
+    intro:[
+      ['narr', '리스본 항구. 검은 옷의 노파가 안개 낀 바다를 바라보고 있다.'],
+      ['narr', '"세바스티앙 왕은 죽지 않았어. 안개 낀 아침에 돌아오실 거야." 노파의 아들은 왕을 따라 모로코에서 사라졌다.'],
+      ['narr', '"모로코 알카세르 키비르에 가거든… 그곳이 어떤지 알려 주구려."'],
+    ],
+    steps:[
+      { goal:'모로코 알카세르 키비르 옛 전장을 탐험하기', test:s => !!(save.sites && save.sites.kibir && save.sites.kibir.last >= s.d0), scene:[
+        ['narr', '들판에는 녹슨 투구와 부러진 창이 아직 흩어져 있었다. 이 이야기를 리스본의 노파에게 전해야 한다.'],
+      ] },
+      { goal:'리스본의 노파에게 돌아가기', port:'lisbon', scene:[
+        ['narr', '노파는 이야기를 다 듣고 오래 말이 없었다.'],
+        ['narr', '"고맙소. 이제 아들을 위해 기도할 수 있겠구려." 노파가 낡은 묵주를 건넨다.'],
+      ] },
+    ],
+    reward:{ items:{ rosary:1 }, gold:200 } },
+
+  eic: { nm:'동인도회사의 편지', port:'london',
+    intro:[
+      ['londoner', '새로 생긴 동인도회사가 첫 함대를 준비하고 있소. 수마트라의 아체 술탄에게 미리 인사 편지를 보내고 싶은데…'],
+      ['londoner', '동쪽으로 가는 배라면 이 편지를 전해 주겠소? 사례는 두둑이 하겠소.'],
+    ],
+    steps:[{ goal:'편지를 아체 술탄에게', port:'aceh', scene:[
+      ['narr', '아체 왕궁. 술탄의 신하가 영국에서 온 편지를 받아 든다.'],
+      ['narr', '"멀리서 온 편지로군. 영국 배가 오면 반겨 주겠다고 전하시오."'],
+    ] }],
+    reward:{ items:{ compass:1 }, gold:500 } },
+
+  coffee: { nm:'검은 음료', port:'venice',
+    intro:[
+      ['narr', '리알토 다리 옆 상점. 베네치아 상인이 빈 자루를 흔든다.'],
+      ['narr', '"아덴에서 왔다는 검은 콩, 끓여 마시면 잠이 안 온다더군. 열 자루만 구해 주면 값을 두둑이 쳐 주겠소."'],
+    ],
+    steps:[{ goal:() => `커피 10개를 싣고 베네치아로 (${cargoQ('coffee')}/10)`, port:'venice', when:() => cargoQ('coffee') >= 10, run:() => removeCargo('coffee', 10), scene:[
+      ['narr', '상인이 커피를 끓여 한 모금 마신다. "쓰군! 하지만… 이상하게 또 마시고 싶어."'],
+    ] }],
+    reward:{ gold:900 } },
+
+  captives: { nm:'바르바리의 포로', port:'algiers',
+    intro:[
+      ['narr', '알제의 시장 근처. 쇠사슬에 묶인 유럽 선원들이 고개를 숙이고 있다.'],
+      ['narr', '"몸값만 내면 풀어 주지." 해적 두목이 웃는다. 선원 다섯 명의 몸값은 금화 400닢.'],
+    ],
+    steps:[{ goal:'알제에서 선원 다섯 명의 몸값 치르기 (금화 400)', port:'algiers', action:{ label:'💰 포로 선원들의 몸값 · 금화 400', cost:400 }, scene:[
+      ['narr', '풀려난 선원들이 무릎을 꿇는다. "선장님 배에서 일하게 해 주십시오!"'],
+    ] }],
+    reward:{ items:{ medal:1 }, fn:() => { const pl = seaScene().player, n = Math.min(5, pl.maxCrew - pl.crew); pl.crew += n; return `선원 +${n}`; } } },
+
+  deerskin: { nm:'시암의 사슴 가죽', port:'ayutthaya',
+    intro:[
+      ['narr', '아유타야의 일본인 마을. 일본 상인이 사슴 가죽 더미를 가리킨다.'],
+      ['narr', '"일본에선 무사들 갑옷과 신발에 사슴 가죽을 쓰지요. 열다섯 장을 나가사키의 내 동료에게 전해 주시오."'],
+    ],
+    steps:[{ goal:() => `사슴가죽 15개를 싣고 나가사키로 (${cargoQ('deerskin')}/15)`, port:'nagasaki', when:() => cargoQ('deerskin') >= 15, run:() => removeCargo('deerskin', 15), scene:[
+      ['narr', '나가사키 상인이 가죽을 펼쳐 보고 웃는다. "좋은 가죽이군! 약속한 값이오."'],
+    ] }],
+    reward:{ gold:900 } },
+
+  teacup: { nm:'다인의 찻잔', port:'sakai',
+    intro:[
+      ['narr', '사카이의 다실. 차를 달이던 노인이 한숨을 쉰다.'],
+      ['narr', '"돌아가신 스승 리큐 님은 소박한 그릇을 좋아하셨지만, 요즘 손님들은 명나라 도자기만 찾는다오. 다섯 점만 구해 주겠소?"'],
+    ],
+    steps:[{ goal:() => `도자기 5개를 싣고 사카이로 (${cargoQ('porcelain')}/5)`, port:'sakai', when:() => cargoQ('porcelain') >= 5, run:() => removeCargo('porcelain', 5), scene:[
+      ['narr', '노인은 도자기를 하나하나 살피더니, 벽에 걸린 칼 한 자루를 내렸다.'],
+      ['narr', '"차를 아는 무사가 쓰던 칼이오. 바다에서 쓰시구려."'],
+    ] }],
+    reward:{ items:{ katana:1 } } },
+
+  galleon: { nm:'은의 배', port:'manila',
+    intro:[
+      ['narr', '마닐라 부두. 거대한 갤리온이 멕시코 아카풀코로 떠날 준비를 한다.'],
+      ['narr', '"비단이 모자라 배를 다 못 채웠소! 열 개만 구해 오면 멕시코 은으로 쳐 주겠소."'],
+    ],
+    steps:[{ goal:() => `비단 10개를 싣고 마닐라로 (${cargoQ('silk')}/10)`, port:'manila', when:() => cargoQ('silk') >= 10, run:() => removeCargo('silk', 10), scene:[
+      ['narr', '갤리온 선창에 비단이 실리고, 스페인 상인이 은화 자루를 내민다.'],
+    ] }],
+    reward:{ gold:1200 } },
+
+  mutapa: { nm:'모노모타파의 금', port:'sofala',
+    intro:[
+      ['narr', '소팔라 강가의 시장. 내륙 모노모타파 왕국에서 온 상인들이 금가루 주머니를 보여 준다.'],
+      ['narr', '"인도 면직물 열 개면 이 금을 넘기겠소."'],
+    ],
+    steps:[{ goal:() => `면직물 10개를 싣고 소팔라로 (${cargoQ('cotton')}/10)`, port:'sofala', when:() => cargoQ('cotton') >= 10, run:() => removeCargo('cotton', 10), scene:[
+      ['narr', '상인들이 면직물을 받아 들고 금가루 주머니와 상어 이빨 목걸이를 건넨다.'],
+    ] }],
+    reward:{ items:{ shark:1 }, fn:() => { const n = Math.min(5, cargoSpace()); if(n > 0) addCargo('gold', n, 0); return n > 0 ? `금 ${n}개` : '(짐칸이 꽉 차 금은 못 실음)'; } } },
+};
+
+const Side = {
+  st(id){ return (save.side || (save.side = {}))[id]; },
+  on(id){ const s = this.st(id); return !!s && s.s === 'on'; },
+  active(){ return Object.keys(SIDE).filter(id => this.on(id)); },
+  can(id){ const q = SIDE[id]; return (!q.hero || q.hero === HERO_ID()) && (!q.mate || Crew.has(q.mate)); },
+  step(id){ return SIDE[id].steps[this.st(id).i]; },
+  goal(id){ const g = this.step(id).goal; return typeof g === 'function' ? g(this.st(id)) : g; },
+
+  begin(id){ save.side[id] = { s:'on', i:0, k0:save.kills || 0, d0:save.day }; persist(); },
+  // 지금 단계를 끝내고 다음 단계로 (장면 대사를 돌려줌)
+  advance(id){
+    const q = SIDE[id], s = this.st(id), stp = q.steps[s.i], out = [...(stp.scene || [])];
+    if(stp.run) stp.run();
+    s.i++; s.k0 = save.kills || 0; s.d0 = save.day;
+    if(s.i >= q.steps.length){ s.s = 'done'; out.push(['sys', `📒 「${q.nm}」 끝 · ${this.reward(q)}`]); }
+    else out.push(['sys', `📒 「${q.nm}」 · 다음: ${this.goal(id)}`]);
+    persist();
+    return out;
+  },
+  reward(q){
+    const r = q.reward || {}, got = [];
+    if(r.skill){
+      const [m, k] = r.skill, up = save.mateUp || (save.mateUp = {}), u = up[m] || (up[m] = {});
+      u[k] = (u[k] || 0) + 1; got.push(`${CHARS[MATES[m].ch].nm} ${SKILLS[k]} +1`);
+    }
+    for(const [id, n] of Object.entries(r.items || {})){ Items.add(id, n); got.push(`${ITEMS[id].nm}${n > 1 ? ' ×' + n : ''}`); }
+    if(r.gold){ addGold(r.gold); got.push(`금화 +${r.gold}`); }
+    if(r.fn) got.push(r.fn());
+    persist();
+    return got.join(' · ');
+  },
+
+  // 바다 위 단계가 끝났는지
+  ready(id){
+    if(!this.can(id)) return false;
+    const stp = this.step(id), s = this.st(id), pl = seaScene().player.img;
+    if(stp.reach){ const [x, y] = geo(stp.reach.lon, stp.reach.lat); return Math.hypot(x - pl.x, y - pl.y) < stp.reach.r; }
+    if(stp.south !== undefined) return toLonLat(pl.x, pl.y)[1] < stp.south;
+    if(stp.kills) return (save.kills || 0) - s.k0 >= stp.kills;
+    if(stp.sites) return Object.values(save.sites || {}).filter(x => x.found).length >= stp.sites;
+    if(stp.test) return stp.test(s);
+    return false;
+  },
+
+  // 항구에 들어갈 때: 동료 이야기 시작 → 항구 단계 진행
+  onPort(p, done){
+    for(const [id, q] of Object.entries(SIDE)){
+      if(!q.mate || this.st(id) || !this.can(id) || (q.start !== 'any' && q.start !== p.id) || (q.cond && !q.cond())) continue;
+      this.begin(id);
+      return Dialog.playLines([...q.intro, ['sys', `📒 새 이야기 「${q.nm}」 · ${this.goal(id)}`]], () => this.onPort(p, done));
+    }
+    for(const id of this.active()){
+      const stp = this.step(id);
+      if(!this.can(id) || !stp.port || stp.action || (stp.port !== 'any' && stp.port !== p.id) || (stp.when && !stp.when())) continue;
+      return Dialog.playLines(this.advance(id), () => this.onPort(p, done));
+    }
+    if(done) done();
+  },
+
+  // 바다에서: 지점 도착·처치 수·탐험지 수 (0.5초마다 확인)
+  t:0,
+  updateSea(sea, dt){
+    this.t -= dt; if(this.t > 0) return; this.t = 0.5;
+    if(Dialog.open() || !sea.player.alive || sea.boarding) return;
+    if(sea.forceStorm || sea.enemies.some(e => e.alive)) return; // 싸움이나 폭풍 중에는 기다렸다가
+    for(const id of this.active()){
+      const stp = this.step(id);
+      if(stp.port) continue;
+      if(this.ready(id)){ sea.gasId = null; held.L = held.R = false; Dialog.playLines(this.advance(id)); return; }
+    }
+  },
+
+  // 항구 버튼: 진행 중인 '돈 내기' 단계가 먼저, 없으면 이 항구의 새 부탁
+  offer(p){
+    for(const id of this.active()){ const stp = this.step(id); if(this.can(id) && stp.action && stp.port === p.id) return { id, act:true, label:stp.action.label, cost:stp.action.cost }; }
+    for(const [id, q] of Object.entries(SIDE)) if(q.port === p.id && !this.st(id) && this.can(id) && (!q.cond || q.cond())) return { id, act:false, label:`📜 부탁 · ${q.nm}` };
+    return null;
+  },
+
+  // 지도에 표시할 목표들
+  marks(){
+    const out = [];
+    for(const id of this.active()){
+      if(!this.can(id)) continue;
+      const stp = this.step(id);
+      if(stp.reach) out.push({ lon:stp.reach.lon, lat:stp.reach.lat });
+      else if(stp.port && stp.port !== 'any'){ const p = PORTS.find(q => q.id === stp.port); if(p) out.push({ lon:p.lon, lat:p.lat }); }
+      else if(stp.test && id === 'sebastian'){ const s = SITES.find(x => x.id === 'kibir'); out.push({ lon:s.lon, lat:s.lat }); }
+    }
+    return out;
+  },
+};
+
+function renderSideBtn(){
+  const p = seaScene().inPort, o = p && Side.offer(p), b = $('pSide');
+  b.hidden = !o; if(!o) return;
+  b.textContent = o.act && save.gold < o.cost ? `${o.label} · 금화가 모자라요` : o.label;
+  b.disabled = o.act && save.gold < o.cost;
+}
+$('pSide').addEventListener('click', () => {
+  const p = seaScene().inPort, o = p && Side.offer(p); if(!o) return;
+  const back = () => { portStatus(); $port.hidden = false; };
+  $port.hidden = true;
+  if(o.act){
+    if(save.gold < o.cost){ back(); return; }
+    addGold(-o.cost);
+    return Dialog.playLines(Side.advance(o.id), back);
+  }
+  const q = SIDE[o.id];
+  Dialog.playLines([...q.intro, { choice:[
+    { t:'부탁을 들어준다', reply:[{ run:() => { Side.begin(o.id); return [['sys', `📒 새 이야기 「${q.nm}」 · ${Side.goal(o.id)}`]]; } }] },
+    { t:'다음에', reply:[] },
+  ]}], back);
+});
+
+// ---------- 배 상태창의 📒 이야기 탭 ----------
+function renderLog(){
+  const act = Side.active(), done = Object.keys(SIDE).filter(id => Side.st(id) && Side.st(id).s === 'done');
+  const who = q => q.mate ? `${CHARS[MATES[q.mate].ch].nm}의 이야기` : `${(PORTS.find(p => p.id === q.port) || {}).nm || ''} 부탁`;
+  $('rLog').innerHTML =
+    `<div class="rMate on"><div class="mi"><div class="mn"><b>본편</b> <small>${typeof Story.step().chap === 'number' ? `제${Story.step().chap}장` : Story.step().chap}</small></div><div class="ms">${Story.goalText()}</div></div></div>` +
+    (act.length ? act.map(id => { const q = SIDE[id];
+      return `<div class="rMate"><div class="mi"><div class="mn"><b>📒 ${q.nm}</b> <small>${who(q)}</small></div>
+        <div class="ms">${Side.can(id) ? Side.goal(id) : '(이 동료가 지금 배에 없어요)'}</div></div></div>`; }).join('')
+      : '<p class="rTip">진행 중인 곁가지 이야기가 없어요. 동료를 태우고 항구에 들르거나, 항구 메뉴의 📜 부탁 버튼을 눌러 보세요.</p>') +
+    `<p class="rSec">끝낸 이야기 <b>${done.length}/${Object.keys(SIDE).filter(id => !SIDE[id].hero || SIDE[id].hero === HERO_ID()).length}</b></p>` +
+    (done.length ? `<p class="rTip">${done.map(id => SIDE[id].nm).join(' · ')}</p>` : '');
+}

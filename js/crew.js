@@ -13,6 +13,8 @@ const SEATS = [
   { id:'cook', nm:'요리사', sk:'ck',  ds:n => `식량·물 ${6*n}% 덜 먹음` },
 ];
 const SEAT = Object.fromEntries(SEATS.map(s => [s.id, s]));
+// 동료 능력치 = 기본 + 곁가지 이야기 보상으로 오른 만큼 (side.js)
+const mateSk = (id, k) => (MATES[id].sk[k] || 0) + (((save.mateUp || {})[id] || {})[k] || 0);
 
 // 동료 · port: 만나는 항구 · fee: 고용비 · cond: 고용 조건 · best: 처음 앉을 자리
 const MATES = {
@@ -109,7 +111,7 @@ const Crew = {
   used: () => SEATS.filter(s => save.seats[s.id]).length,
   seatOf: mateId => (SEATS.find(s => save.seats[s.id] === mateId) || {}).id,
   // 자리 효과 = 앉은 동료의 그 자리 능력치
-  val(seatId){ const m = save.seats[seatId]; return m && this.has(m) ? (MATES[m].sk[SEAT[seatId].sk] || 0) : 0; },
+  val(seatId){ const m = save.seats[seatId]; return m && this.has(m) ? mateSk(m, SEAT[seatId].sk) : 0; },
 
   // 이야기에 따라 동료가 들어오고 나감
   //  · 안토니오: 주앙 3장 고아에서 합류, 5장에서 제주에 남으면 떠남
@@ -191,7 +193,7 @@ $('pMeet').addEventListener('click', () => {
 // ---------- 배 상태창 ----------
 let roomSeat = null; // 고른 자리
 const face = ch => `<span class="rFace">${portrait(CHARS[ch])}</span>`;
-const skillLine = (m, hi) => Object.entries(SKILLS).map(([k, nm]) => `<span class="${k === hi ? 'hi' : ''}">${nm} ${m.sk[k] || 0}</span>`).join('');
+const skillLine = (id, hi) => Object.entries(SKILLS).map(([k, nm]) => `<span class="${k === hi ? 'hi' : ''}">${nm} ${mateSk(id, k)}</span>`).join('');
 
 function openRoom(){
   const sea = seaScene(); if(!sea) return;
@@ -231,11 +233,11 @@ function renderRoom(){
     let btn = '';
     if(s){
       if(at === s.id) btn = `<button data-off="${s.id}">자리 비우기</button>`;
-      else btn = `<button class="primary" data-put="${id}">여기 앉히기${s ? ` (${s.ds(m.sk[s.sk] || 0).split(' · ')[0]})` : ''}</button>`;
+      else btn = `<button class="primary" data-put="${id}">여기 앉히기${s ? ` (${s.ds(mateSk(id, s.sk)).split(' · ')[0]})` : ''}</button>`;
     }
     return `<div class="rMate${at ? ' on' : ''}">${face(m.ch)}
       <div class="mi"><div class="mn"><b>${CHARS[m.ch].nm}</b> <small>${m.from} · ${at ? SEAT[at].nm : '쉬는 중'}</small></div>
-      <div class="ms">${m.ds}</div><div class="sk">${skillLine(m, s && s.sk)}</div></div>${btn}</div>`;
+      <div class="ms">${m.ds}</div><div class="sk">${skillLine(id, s && s.sk)}</div></div>${btn}</div>`;
   }).join('') + `<p class="rTip">새 동료는 항구 주점에서 만날 수 있어요. 큰 배일수록 자리가 많아요.</p>`;
 }
 $('rSeats').addEventListener('click', e => {

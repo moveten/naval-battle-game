@@ -393,6 +393,7 @@ class Sea extends Phaser.Scene {
 
   addKill(gold, msg){
     kills++; if(kills > save.best){ save.best = kills; persist(); }
+    save.kills = (save.kills || 0) + 1; // 곁가지 이야기의 '해적선 처치' 수
     addGold(gold); toast(`${msg} +${gold} 금화`);
     this.enemyT = 50 + Math.random()*40;
   }
@@ -643,6 +644,8 @@ class Sea extends Phaser.Scene {
       else this.enemyT = 5;
     }
     Story.updateSea(this);
+    if(Dialog.open()) return;
+    Side.updateSea(this, dt); // 곁가지 이야기
     if(Dialog.open()) return;
     Events.update(this, dt);
     if(Dialog.open()) return;

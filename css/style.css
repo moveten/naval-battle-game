@@ -426,3 +426,6 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
   .eChip{ padding:2px 8px; font-size:.72rem; }
   .eBtns button, .eBtns button:not(.primary){ margin-top:4px; padding:9px 12px; }
 }
+
+/* ===== 곁가지 이야기 ===== */
+#port .menu button.side{ border-color:#7ec8e3; background:rgba(126,200,227,.14); }

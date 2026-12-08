@@ -25,6 +25,7 @@ function portStatus(){
   $('pCrew').disabled = n === 0;
   renderStoryBtn();
   renderMeetBtn();
+  renderSideBtn();
 }
 
 // 이야기 단계에 따라 항구에 생기는 특별 버튼
@@ -60,7 +61,7 @@ function openPort(sea, p){
   $('pRumor').hidden = true;
   $dock.hidden = true; sea.dockShown = null;
   portStatus();
-  Story.onPortEnter(p, () => { save.introSeen = true; persist(); portStatus(); $port.hidden = false; });
+  Story.onPortEnter(p, () => Side.onPort(p, () => { save.introSeen = true; persist(); portStatus(); $port.hidden = false; })); // 본편 → 곁가지 이야기 → 항구
 }
 
 $dock.addEventListener('click', () => { const sea = seaScene(); if(sea.nearPort){ Calendar.add(2); openPort(sea, sea.nearPort); } }); // 입항하면 이틀이 지남
@@ -262,6 +263,11 @@ function drawMap(){
     const [lx, ly] = spots.find(p => !hit(p)) || spots[0];
     ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 3; ctx.strokeText('황금의 섬', lx, ly);
     ctx.fillStyle = '#e8c172'; ctx.fillText('황금의 섬', lx, ly);
+  }
+  // 곁가지 이야기 목표: 하늘색 고리
+  for(const m of Side.marks()){
+    const [mx, my] = geo(m.lon, m.lat), x = ox + mx*s, y = oy + my*s;
+    ctx.strokeStyle = '#7ec8e3'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 7, 0, PI*2); ctx.stroke();
   }
   // 찾은 탐험지: 금빛 마름모 (전설을 찾은 곳은 흐리게)
   for(const st of SITES){

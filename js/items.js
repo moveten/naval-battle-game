@@ -196,8 +196,9 @@ let roomTab = 'seats';
 function showRoomTab(t){
   roomTab = t;
   document.querySelectorAll('#rTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  $('rSeatPane').hidden = t !== 'seats'; $('rItemPane').hidden = t !== 'items';
+  $('rSeatPane').hidden = t !== 'seats'; $('rItemPane').hidden = t !== 'items'; $('rLogPane').hidden = t !== 'log';
   if(t === 'items') renderItemsPane();
+  if(t === 'log') renderLog();
 }
 $('rTabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if(b) showRoomTab(b.dataset.t); });
 

@@ -82,6 +82,7 @@
     <div class="menu">
       <button class="wide story" id="pStory" hidden></button>
       <button class="wide meet" id="pMeet" hidden></button>
+      <button class="wide side" id="pSide" hidden></button>
       <button class="wide" id="pSupply">보급</button>
       <button id="pRepair">수리</button>
       <button id="pCrew">선원 모집</button>
@@ -164,7 +165,7 @@
   <div class="sheet roomSheet">
     <div class="rHead"><div><p class="region">배 상태</p><h2 id="rShip"></h2></div><button class="primary" id="rClose">닫기</button></div>
     <p class="rStats" id="rStats"></p>
-    <div class="chips rTabs" id="rTabs"><button data-t="seats" class="on">👥 동료 자리</button><button data-t="items">⚔ 장비 · 물건</button></div>
+    <div class="chips rTabs" id="rTabs"><button data-t="seats" class="on">👥 동료 자리</button><button data-t="items">⚔ 장비 · 물건</button><button data-t="log">📒 이야기</button></div>
     <div id="rSeatPane">
       <p class="rSec">자리 <b id="rUsed"></b> · <span id="rHint"></span></p>
       <div class="rSeats" id="rSeats"></div>
@@ -177,6 +178,7 @@
       <p class="rSec">가진 물건</p>
       <div class="rMates" id="rInv"></div>
     </div>
+    <div id="rLogPane" hidden><div class="rMates" id="rLog"></div></div>
   </div>
 </div>
 
@@ -242,6 +244,7 @@
 <script src="js/quest.js"></script>
 <script src="js/crew.js"></script>
 <script src="js/items.js"></script>
+<script src="js/side.js"></script>
 <script src="js/events.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/sea.js"></script>
