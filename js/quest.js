@@ -1,6 +1,6 @@
 // ================= 이야기 진행 =================
 if(!save.story){
-  save.story = { step:'c1_intro', pieces:[], flags:{} };
+  save.story = { step:HEROES[HERO_ID()].step, pieces:[], flags:{} };
   if(save.introSeen) save.story.funds = true; // 예전 저장은 시작 금화를 이미 받았음
   persist();
 }

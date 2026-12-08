@@ -3,7 +3,7 @@ const fs = require('fs'), vm = require('vm');
 const root = process.argv[2] || '/mnt/user-data/outputs/naval-game';
 const ctx = { save:{ heroName:null, story:{} }, cargoQ:()=>0, addGold:()=>{}, removeCargo:()=>{}, PI:Math.PI, console };
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(root + '/js/story.js', 'utf8') + '\n;this.S={STEPS,SCENES,BOSSES,STORY_RUN,PIECES,CHARS};', ctx);
+vm.runInContext(fs.readFileSync(root + '/js/story.js', 'utf8') + '\n' + fs.readFileSync(root + '/js/story_blom.js', 'utf8') + '\n;this.S={STEPS,SCENES,BOSSES,STORY_RUN,PIECES,CHARS};', ctx);
 const { STEPS, SCENES, BOSSES, STORY_RUN, CHARS } = ctx.S;
 let bad = 0; const err = m => { console.log('ERR', m); bad++; };
 const evs = (id, st) => [...Object.values(st.onPort || {}), ...Object.values(st.onBoss || {}), st.action, st.storm, st.reach, st.seaEvent].filter(Boolean);
@@ -24,8 +24,10 @@ for(const [id, lines] of Object.entries(SCENES)){
   walk(lines);
 }
 // 1장부터 따라가며 이어지는지
-let cur = 'c1_intro', path = [];
-for(let i = 0; i < 60 && STEPS[cur]; i++){ path.push(cur); const nx = [...evs(cur, STEPS[cur]).map(e => e.next), STEPS[cur].flowNext].filter(Boolean); if(!nx.length) break; cur = nx[0]; }
-console.log('흐름:', path.join(' → '));
+for(const start of ['c1_intro', 'b1_intro']){
+  let cur = start, path = [];
+  for(let i = 0; i < 60 && STEPS[cur]; i++){ path.push(cur); const nx = [...evs(cur, STEPS[cur]).map(e => e.next), STEPS[cur].flowNext].filter(Boolean); if(!nx.length) break; cur = nx[0]; }
+  console.log('흐름:', path.join(' → '));
+}
 console.log(bad ? `문제 ${bad}개` : '문제 없음');
 process.exit(bad ? 1 : 0);

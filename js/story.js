@@ -2,7 +2,7 @@
 // 대사·인물·의뢰는 모두 이 파일에서 고치면 돼요.
 
 // 주인공 이름은 여기서만 정해요. (나중에 직접 입력으로 바꿀 때 이 줄만 고치면 됨)
-const HERO = () => save.heroName || '주앙';
+const HERO = () => save.heroName || (save.hero === 'blom' ? '블롬' : '주앙');
 
 // ---------- 인물 ----------
 // look: 실루엣 모양 (dialog.js의 portrait()가 그림)

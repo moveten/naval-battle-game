@@ -19,7 +19,7 @@ let save = { gold:0, best:0, up:{ cannon:0, reload:0, range:0, sail:0, hull:0, c
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
   if(s && s.up){
-    save = { ...save, ...s, up:{ ...save.up, ...s.up }, found:{ ...save.found, ...(s.found || {}) } };
+    save = { ...save, ...s, up:{ ...save.up, ...s.up }, found: s.found ? { ...s.found } : save.found };
     if(!s.ship) save.ship = 'caravel'; // 배 종류가 생기기 전 저장은 카라벨이었음
   }
   else { // 이전 버전의 금화·강화 이어받기
@@ -29,10 +29,22 @@ try {
 } catch(e) {}
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {} }
 
+// ================= 주인공 =================
+// 새 게임을 시작할 때 고름 (heropick.js). 이야기·시작 항구·배·동료·장비가 주인공마다 다름
+const HEROES = {
+  joao: { nm:'주앙', start:'lisbon',    step:'c1_intro', ship:'barca', mates:['manuel'],   seats:{ nav:'manuel' },   eq:{ wpn:'fdagger', arm:null, tool:null, chm:null } },
+  blom: { nm:'블롬', start:'amsterdam', step:'b1_intro', ship:'jacht', mates:['cornelis'], seats:{ nav:'cornelis' }, eq:{ wpn:'cutlass', arm:null, tool:'bcompass', chm:null } },
+};
+if(!save.hero && save.introSeen) save.hero = 'joao'; // 주인공 고르기가 생기기 전 저장은 주앙
+const HERO_ID = () => save.hero || 'joao';
+
 // ================= 배 종류 =================
 // speed·turn: 카라벨을 1로 본 비율 · guns: 한쪽 대포 수 · sold: 파는 항구 · price: 금화
 // sup: 선원이 가득일 때 식량·물로 버티는 날 수 (supply.js) · seats: 동료를 앉힐 자리 수 (crew.js)
 const SHIPS = {
+  jacht:   { nm:'야흐트', org:'Jacht', speed:0.98, turn:1.05, hull:75, hold:22, crew:12, guns:2, price:350, sup:20, seats:2,
+    sold:['amsterdam','london'], look:{ len:64, beam:23, masts:[0.38, 0.62], sail:'square' },
+    desc:'네덜란드의 작고 빠른 배. 연락과 정찰에 쓰지만, 짐칸이 작아 먼바다는 버겁다.' },
   barca:   { nm:'바르카', org:'Barca', speed:0.92, turn:1.10, hull:80, hold:24, crew:12, guns:2, price:300, sup:18, seats:2,
     sold:['lisbon','seville','madeira'], look:{ len:62, beam:24, masts:[0.45], sail:'lateen' },
     desc:'돛대 하나짜리 작은 연안선. 싸고 다루기 쉽지만, 짐칸과 식량 창고가 작아 먼바다는 버겁다.' },

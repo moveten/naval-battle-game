@@ -45,6 +45,7 @@ const ITEMS = {
   scale:     { nm:'명나라 장수의 비늘 갑옷', slot:'arm', g:'e', fx:{ hp:70 }, ds:'쇠 비늘을 촘촘히 꿰맨 명나라 장수의 갑옷.' },
   immortal:  { nm:'불사 부대의 비늘 갑옷', slot:'arm', g:'l', fx:{ hp:90, atk:.10 }, nosell:true, ds:'옛 페르시아 왕을 지키던 \'불사 부대\'의 황금 비늘 갑옷이라 전해진다.' },
   // ---- 항해 도구 ----
+  bcompass:  { nm:'아버지의 나침반', slot:'tool', g:'c', fx:{ speed:.03, find:.05 }, nosell:true, ds:'바렌츠 원정에서 코르넬리스가 가지고 돌아온 얀 블롬의 나침반.' },
   hourglass: { nm:'모래시계', slot:'tool', g:'c', fx:{ speed:.02 }, price:90, shop:ALL, ds:'배의 속도를 재는 데 쓴다.' },
   compass:   { nm:'나침반', slot:'tool', g:'c', fx:{ speed:.03, find:.05 }, price:170, shop:['eu', 'in', 'cn'], ds:'바늘이 늘 북쪽을 가리킨다.' },
   crossstaff:{ nm:'직각기', slot:'tool', g:'u', fx:{ speed:.02, find:.15 }, price:480, shop:['eu'], ds:'별의 높이를 재어 위도를 알아내는 막대.' },
@@ -71,7 +72,7 @@ const gname = it => `<b style="color:${GRADES[it.g].col}">${it.nm}</b>`;
 const Items = {
   init(){
     if(!save.inv || typeof save.inv !== 'object') save.inv = {};
-    if(!save.eq) save.eq = { wpn:'fdagger', arm:null, tool:null, chm:null };
+    if(!save.eq) save.eq = { ...HEROES[HERO_ID()].eq };
     if(!save.sites) save.sites = {};
   },
   count: id => save.inv[id] || 0,
@@ -117,7 +118,7 @@ const Items = {
   // 그 등급의 물건 하나 (전설·아버지 단검 제외, 일반 등급은 소모품도 나옴)
   rollItem(tier){
     const g = this.rollGrade(tier);
-    const pool = Object.keys(ITEMS).filter(id => ITEMS[id].g === g && id !== 'fdagger');
+    const pool = Object.keys(ITEMS).filter(id => ITEMS[id].g === g && id !== 'fdagger' && id !== 'bcompass');
     return pool[Math.floor(Math.random() * pool.length)];
   },
   // 백병전 승리 전리품: 보통 25%, 보스는 반드시 좋은 물건
@@ -206,6 +207,7 @@ const SITES = [
   { id:'kibir', nm:'알카세르 키비르 옛 전장', lon:-6.5, lat:35.0, tier:2, legend:'sebastiao',
     intro:'모로코 해안. 모래 언덕 너머로 1578년 포르투갈 왕의 군대가 무너진 들판이 펼쳐져 있다.',
     hint:'아버지도 여기서 싸우셨지요… 왕의 검이 아직 어딘가 묻혀 있다는 소문이 있습니다.',
+    hintB:'포르투갈 왕이 여기서 사라졌지요. 왕의 검이 아직 어딘가 묻혀 있다는 소문이 있습니다.',
     rumor:'모로코 해안, 알카세르 키비르 들판엔 아직도 그날의 칼과 갑옷이 묻혀 있다더군.' },
   { id:'canary', nm:'카나리아 화산 동굴', lon:-16.0, lat:28.0, tier:1,
     intro:'검은 화산암 절벽에 커다란 동굴 입구가 뚫려 있다. 옛 섬 원주민이 살던 곳이라 한다.',
@@ -302,7 +304,7 @@ const Explore = {
     const legendLeft = s.legend && !this.st(s.id).legend;
     Dialog.playLines([
       ['narr', s.intro],
-      ...(legendLeft ? [['manuel', s.hint]] : []),
+      ...(legendLeft ? [['manuel', save.hero === 'blom' && s.hintB ? s.hintB : s.hint]] : []),
       ['sys', `깊이 탐험: ${DEEP_DAYS}일 · 성공 ${pct(true)} / 가볍게: ${SAFE_DAYS}일 · 성공 ${pct(false)}${legendLeft ? ' · 전설은 깊이 탐험해야 찾을 수 있어요' : ''}`],
       { choice:[
         { t:`깊이 들어간다 (${DEEP_DAYS}일 · 위험하지만 좋은 물건)`, reply:[{ run:() => this.result(sea, s, true) }] },

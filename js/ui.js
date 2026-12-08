@@ -271,7 +271,7 @@ function drawMap(){
     ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   const n = PORTS.filter(p => save.found[p.id]).length, ns = SITES.filter(st => Explore.st(st.id).found).length;
-  $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 탐험지 ${ns}/${SITES.length} · 해도 조각 ${save.story.pieces.length}/6`;
+  $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 탐험지 ${ns}/${SITES.length} · ${save.hero === 'blom' ? '단서' : '해도 조각'} ${save.story.pieces.length}/6`;
   $('mapSeason').textContent = Calendar.seasonText();
   // 계절풍 화살표
   const season = Calendar.season();
@@ -294,12 +294,13 @@ $('mapClose').addEventListener('click', () => { $map.hidden = true; seaScene().m
 
 // ---------- 해도 조각 ----------
 function renderPieces(){
-  const have = save.story.pieces;
-  $('piecesInfo').textContent = have.length === 6 ? '여섯 조각이 모두 모였다. 섬의 위치가 드러난다.' : `모은 조각 ${have.length}/6 · 모두 모으면 황금의 섬이 지도에 나타나요`;
+  const have = save.story.pieces, B = save.hero === 'blom', w = B ? '단서' : '조각'; // 블롬은 해도 조각 대신 단서
+  $('pieces').querySelector('h2').textContent = B ? '황금의 섬 단서' : '아버지의 해도';
+  $('piecesInfo').textContent = have.length === 6 ? (B ? '여섯 단서가 모두 모였다. 섬의 위치가 드러난다.' : '여섯 조각이 모두 모였다. 섬의 위치가 드러난다.') : `모은 ${w} ${have.length}/6 · 모두 모으면 황금의 섬이 지도에 나타나요`;
   $('pieceGrid').innerHTML = [1, 2, 3, 4, 5, 6].map(n => {
-    const p = PIECES[n];
+    const p = (B ? BLOM_PIECES : PIECES)[n];
     return have.includes(n)
-      ? `<div class="piece got p${n}"><b>조각 ${n}</b><span class="where">${p.place}</span><span class="clue">${p.clue}</span></div>`
+      ? `<div class="piece got p${n}"><b>${w} ${n}</b><span class="where">${p.place}</span><span class="clue">${p.clue}</span></div>`
       : `<div class="piece missing"><b>?</b><span class="where">아직 찾지 못했어요</span></div>`;
   }).join('');
 }

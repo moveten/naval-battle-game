@@ -190,6 +190,22 @@
   </div>
 </div>
 
+<!-- 주인공 고르기 (새 게임) -->
+<div class="overlay" id="heroPick" hidden>
+  <div class="sheet pickSheet">
+    <p class="region">대항해 1600</p>
+    <h2>황금의 섬</h2>
+    <p class="desc">누구의 이야기로 시작할까요?</p>
+    <div class="pickCards">
+      <button class="pickCard" id="pickJoao" data-h="joao"><span class="pf"></span><b>주앙 드 알메이다</b><small>포르투갈 · 리스본에서 시작</small>
+        <span class="pd">사라진 아버지가 남긴 찢어진 해도를 따라, 동방 끝 황금의 섬으로.</span><em>작은 배 바르카 · 갑판장 마누엘</em></button>
+      <button class="pickCard" id="pickBlom" data-h="blom"><span class="pf"></span><b>아드리안 블롬</b><small>네덜란드 · 암스테르담에서 시작</small>
+        <span class="pd">북쪽 얼음 바다에서 아버지를 잃은 젊은 상인. 남쪽 길로 동인도와 금의 섬을 향해.</span><em>작은 배 야흐트 · 갑판장 코르넬리스</em></button>
+    </div>
+    <p class="rTip">주인공마다 이야기, 시작 항구, 동료, 엔딩이 달라요. 두 사람은 바다에서 몇 번 마주쳐요.</p>
+  </div>
+</div>
+
 <!-- 엔딩 -->
 <div class="overlay" id="ending" hidden>
   <div class="sheet endSheet">
@@ -199,7 +215,7 @@
     <dl class="eStats" id="eStats"></dl>
     <p class="eCount" id="eCount"></p>
     <div class="eFound" id="eFound"></div>
-    <p class="eNote">안토니오 코레아는 실존 인물을 바탕으로 했지만, 게임 속 이야기는 지어낸 것이에요. 실제 안토니오는 이탈리아로 건너간 것으로 전해져요.</p>
+    <p class="eNote" id="eNote"></p>
     <div class="eBtns"><button class="primary" id="eGo">계속 항해하기</button><button id="eRestart">처음부터 다시</button></div>
   </div>
 </div>
@@ -219,6 +235,7 @@
 <script src="js/trade.js"></script>
 <script src="js/supply.js"></script>
 <script src="js/story.js"></script>
+<script src="js/story_blom.js"></script>
 <script src="js/dialog.js"></script>
 <script src="js/village.js"></script>
 <script src="js/ending.js"></script>
@@ -231,6 +248,7 @@
 <script src="js/board.js"></script>
 <script src="js/duel.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/heropick.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

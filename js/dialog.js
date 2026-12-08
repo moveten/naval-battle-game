@@ -82,9 +82,10 @@ const Dialog = (() => {
       };
       return;
     }
-    const [who, words] = line, c = CHARS[who] || CHARS.narr;
+    // 블롬 이야기에서는 마누엘 대신 코르넬리스가 말함 (이벤트·탐험 대사)
+    const who = save.hero === 'blom' && line[0] === 'manuel' ? 'cornelis' : line[0], words = line[1], c = CHARS[who] || CHARS.narr;
     const nm = typeof c.nm === 'function' ? c.nm() : c.nm;
-    full = words.replace(/주앙/g, HERO());
+    full = save.hero === 'blom' ? words : words.replace(/주앙/g, HERO()); // 주앙 이름 바꾸기는 주앙 이야기에서만
     $box.dataset.kind = who === 'narr' || who === 'sys' || who === 'title' ? who : 'talk';
     $face.innerHTML = c.look ? portrait(c) : '';
     $face.hidden = !c.look;

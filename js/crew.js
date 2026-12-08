@@ -18,6 +18,10 @@ const SEAT = Object.fromEntries(SEATS.map(s => [s.id, s]));
 const MATES = {
   manuel:  { ch:'manuel', from:'리스본', best:'nav', sk:{ nav:4, bat:2, gun:2, sur:2, trd:1, ck:1 },
     ds:'아버지의 옛 갑판장. 바다를 손바닥처럼 안다.' },
+  cornelis:{ ch:'cornelis', from:'암스테르담', best:'nav', sk:{ nav:4, bat:2, gun:2, sur:3, trd:1, ck:1 },
+    ds:'바렌츠 원정에서 살아 돌아온 늙은 갑판장. 얼음 바다도 견딘 사람이다.' },
+  yasube:  { ch:'yasube', from:'이즈', best:'sur', sk:{ nav:3, bat:1, gun:1, sur:4, trd:1, ck:3 },
+    ds:'이즈 바다의 어부. 검은 해류(구로시오)를 잘 안다.' },
   antonio: { ch:'antonio', from:'고아', best:'pur', sk:{ nav:1, bat:2, gun:1, sur:2, trd:4, ck:2 },
     ds:'조선말·일본말·포르투갈 말을 하는 통역. 흥정을 잘한다.' },
   ines:    { ch:'ines', from:'마데이라', port:'madeira', fee:100, best:'cook', sk:{ nav:1, bat:1, gun:1, sur:1, trd:2, ck:4 },
@@ -29,10 +33,12 @@ const MATES = {
     ] },
   horhe:   { ch:'horhe', from:'세비야', port:'seville', fee:300, best:'gun', sk:{ nav:1, bat:3, gun:4, sur:1, trd:1, ck:1 },
     ds:'1588년 무적함대에서 살아 돌아온 스페인 포수.',
-    meet:[
+    meet:() => [
       ['narr', '과달키비르 강가의 선술집. 화약 냄새가 밴 사내가 술잔을 내려놓는다.'],
       ['horhe', '1588년, 무적함대에서 영국 대포를 피해 살아 돌아왔지.'],
-      ['horhe', '포르투갈 배라도 상관없어. 대포를 제대로 쏠 줄 아는 선장 밑이라면.'],
+      save.hero === 'blom'
+        ? ['horhe', '네덜란드 놈 밑이라도 상관없어. 스페인 왕한테 받은 건 빈 지갑뿐이었으니까.']
+        : ['horhe', '포르투갈 배라도 상관없어. 대포를 제대로 쏠 줄 아는 선장 밑이라면.'],
     ] },
   marco:   { ch:'marco', from:'베네치아', port:'venice', fee:500, best:'sur', sk:{ nav:2, bat:1, gun:1, sur:5, trd:2, ck:1 },
     ds:'베네치아의 지도 제작자. 세상의 빈칸을 모두 채우고 싶어 한다.',
@@ -80,19 +86,22 @@ const MATES = {
     ] },
   linmei:  { ch:'linmei', from:'월항', port:'yuegang', fee:500, best:'nav', sk:{ nav:3, bat:2, gun:2, sur:3, trd:3, ck:1 },
     ds:'아버지의 정크선을 물려받은 월항의 여선장. 동쪽 바다를 잘 안다.',
-    cond:{ t:'네덜란드 선장 블롬을 이긴 선장 (4장)', ok:() => !!save.story.flags.down_blom2 },
+    cond:{ get t(){ return save.hero === 'blom' ? '포르투갈 선장 주앙을 이긴 선장 (4장)' : '네덜란드 선장 블롬을 이긴 선장 (4장)'; }, ok:() => !!save.story.flags[save.hero === 'blom' ? 'down_joao2' : 'down_blom2'] },
     meet:[
       ['narr', '월항의 정크선 부두. 붉은 돛 아래 젊은 여인이 선원들에게 지시를 내린다.'],
       ['linmei', '아버지 배를 물려받아 이 바다를 오간 지 5년이야.'],
     ],
-    no:[['linmei', '난 아무 배에나 타지 않아. 요즘 이 바다를 휘젓는 네덜란드 선장 블롬, 그 사람을 이긴 선장이라면 모를까.']],
-    yes:[['linmei', '블롬을 이겼다고? 좋아, 당신 배라면 타 줄게. 동쪽 바다는 내가 안내하지.']] },
+    no:() => save.hero === 'blom'
+      ? [['linmei', '난 아무 배에나 타지 않아. 요즘 이 바다를 휘젓는 포르투갈 선장 주앙, 그 사람을 이긴 선장이라면 모를까.']]
+      : [['linmei', '난 아무 배에나 타지 않아. 요즘 이 바다를 휘젓는 네덜란드 선장 블롬, 그 사람을 이긴 선장이라면 모를까.']],
+    yes:() => [['linmei', `${save.hero === 'blom' ? '주앙' : '블롬'}을 이겼다고? 좋아, 당신 배라면 타 줄게. 동쪽 바다는 내가 안내하지.`]] },
 };
 
 const Crew = {
   init(){
-    if(!Array.isArray(save.mates)) save.mates = ['manuel'];
-    if(!save.seats) save.seats = { nav:'manuel' };
+    const H = HEROES[HERO_ID()];
+    if(!Array.isArray(save.mates)) save.mates = [...H.mates];
+    if(!save.seats) save.seats = { ...H.seats };
     this.sync();
   },
   has: id => save.mates.includes(id),
@@ -102,12 +111,20 @@ const Crew = {
   // 자리 효과 = 앉은 동료의 그 자리 능력치
   val(seatId){ const m = save.seats[seatId]; return m && this.has(m) ? (MATES[m].sk[SEAT[seatId].sk] || 0) : 0; },
 
-  // 이야기에 따라 동료가 들어오고 나감: 안토니오는 3장 고아에서 합류, 5장에서 제주에 남으면 떠남
+  // 이야기에 따라 동료가 들어오고 나감
+  //  · 안토니오: 주앙 3장 고아에서 합류, 5장에서 제주에 남으면 떠남
+  //  · 야스베에: 블롬 5장 사카이에서 합류
   sync(){
-    const idx = id => Object.keys(STEPS).indexOf(id);
-    const want = idx(save.story.step) > idx('c3_goa') && save.story.flags.antonioStays !== true;
-    if(want && !this.has('antonio')) this.join('antonio', true);
-    if(!want && this.has('antonio')){ save.mates = save.mates.filter(m => m !== 'antonio'); this.clearMate('antonio'); }
+    const idx = id => Object.keys(STEPS).indexOf(id), cur = idx(save.story.step);
+    const STORY_MATES = [
+      { id:'antonio', hero:'joao', after:'c3_goa', gone:() => save.story.flags.antonioStays === true },
+      { id:'yasube',  hero:'blom', after:'b5_sakai' },
+    ];
+    for(const sm of STORY_MATES){
+      const want = HERO_ID() === sm.hero && cur > idx(sm.after) && !(sm.gone && sm.gone());
+      if(want && !this.has(sm.id)) this.join(sm.id, true);
+      if(!want && this.has(sm.id)){ save.mates = save.mates.filter(m => m !== sm.id); this.clearMate(sm.id); }
+    }
     this.fit(); persist();
   },
   // 배가 작아지면 자리 순서대로 넘치는 동료를 쉬게 함
@@ -155,10 +172,11 @@ function renderMeetBtn(){
 $('pMeet').addEventListener('click', () => {
   const p = seaScene().inPort, id = p && Crew.here(p.id); if(!id) return;
   const m = MATES[id], nm = CHARS[m.ch].nm, ok = !m.cond || m.cond.ok();
-  const lines = [...m.meet];
-  if(!ok){ lines.push(...(m.no || []), ['sys', `고용 조건: ${m.cond.t}`]); }
+  const val = v => typeof v === 'function' ? v() : (v || []); // 주인공에 따라 대사가 다른 동료
+  const lines = [...val(m.meet)];
+  if(!ok){ lines.push(...val(m.no), ['sys', `고용 조건: ${m.cond.t}`]); }
   else {
-    if(m.yes) lines.push(...m.yes);
+    lines.push(...val(m.yes));
     lines.push({ choice:[
       save.gold >= m.fee
         ? { t:`${nm}${eul(nm)} 고용한다 · 금화 ${m.fee}`, reply:[{ run:() => { addGold(-m.fee); Crew.join(id); return [['sys', `${nm}${ga(nm)} 배에 올랐다`]]; } }] }

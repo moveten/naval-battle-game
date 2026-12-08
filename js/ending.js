@@ -6,18 +6,66 @@
 
 const ENDING_KEY = 'naval-endings-v1'; // 본 엔딩 모음 (처음부터 다시 해도 남음)
 
+// hero: 어느 주인공의 엔딩인지 · 엔딩 모음은 두 주인공 합쳐 8개
 const ENDINGS = {
-  gold:   { nm:'황금의 귀환', desc:'가문을 되살렸지만, 해도는 왕실에 빼앗겼다. 스페인 탐험대는 끝내 섬을 찾지 못했다.' },
-  legend: { nm:'지켜진 전설', desc:'해도는 재가 되었고, 섬은 전설로 남았다. 그 뒤로 누구도 섬을 찾지 못했다.' },
-  home:   { nm:'숨은 장면 · 귀향' },
-  rival:  { nm:'숨은 장면 · 라이벌' },
+  gold:   { hero:'joao', nm:'황금의 귀환', desc:'가문을 되살렸지만, 해도는 왕실에 빼앗겼다. 스페인 탐험대는 끝내 섬을 찾지 못했다.' },
+  legend: { hero:'joao', nm:'지켜진 전설', desc:'해도는 재가 되었고, 섬은 전설로 남았다. 그 뒤로 누구도 섬을 찾지 못했다.' },
+  home:   { hero:'joao', nm:'숨은 장면 · 귀향' },
+  rival:  { hero:'joao', nm:'숨은 장면 · 라이벌' },
+  voc:    { hero:'blom', nm:'회사의 깃발', desc:'동인도회사의 지휘관이 되었지만, 해도는 회사 금고에 잠겼다. 1639년 회사 탐험대도 끝내 섬을 찾지 못했다.' },
+  secret: { hero:'blom', nm:'두 아버지의 바다', desc:'린스호턴의 메모와 해도는 재가 되었다. 섬은 다시 안개 속으로 사라졌다.' },
+  jrival: { hero:'blom', nm:'숨은 장면 · 두 선장' },
+  north:  { hero:'blom', nm:'숨은 장면 · 북쪽의 오두막' },
+};
+const ENDING_NOTE = {
+  joao:'안토니오 코레아는 실존 인물을 바탕으로 했지만, 게임 속 이야기는 지어낸 것이에요. 실제 안토니오는 이탈리아로 건너간 것으로 전해져요.',
+  blom:'블롬과 그 가족, 코르넬리스, 야스베에, 편지는 지어낸 이야기예요. 바렌츠 원정(1596~97), 리프더호(1600), 동인도회사(1602), 바렌츠 오두막 발견(1871), 크바스트의 금은도 탐색(1639)은 실제 역사예요.',
 };
 
 // 실제 역사: 1611년 스페인 왕실이 비스카이노를 일본에 보냈고, 1612년 그는 일본 동쪽에서
 // 전설의 '금의 섬'을 찾다가 실패했다.
 const VIZCAINO = ['narr', '1611년, 스페인 왕실은 탐험가 비스카이노를 일본으로 보냈다. 이듬해 그는 일본 동쪽 바다를 몇 달 동안 뒤졌지만, 끝내 섬을 찾지 못했다.'];
 
+// 실제 역사: 1639년 동인도회사가 크바스트와 타스만을 보내 일본 동쪽의 금의 섬·은의 섬을 찾게 했지만 그해 10월 포기했다.
+const QUAST = ['narr', '1639년, 동인도회사는 크바스트와 타스만을 보내 일본 동쪽 바다에서 금의 섬과 은의 섬을 찾게 했다. 넉 달 넘게 헤맨 끝에, 그해 10월 크바스트는 빈손으로 뱃머리를 돌렸다.'];
+
 const ENDING_LINES = {
+  // ---- 블롬 ----
+  voc: () => [
+    ['narr', '블롬은 사금을 퍼 담아 배를 가득 채웠다.'],
+    ['sys', Ending.reward],
+    ['narr', '1602년, 암스테르담. 여러 상인 회사가 하나로 합쳐 \'네덜란드 동인도회사\'가 세워졌다.'],
+    ['narr', '블롬은 금과 해도를 회사에 바쳤고, 젊은 나이에 함대 지휘관이 되었다. 해도는 회사 금고 깊숙이 잠겼다.'],
+    ['cornelis', '도련님, 아니 지휘관님. 그 섬은 이제 회사의 것입니까?'],
+    ['hero', '해도는 회사 것이지. 하지만 그 섬은 안개가 길을 열어 줘야 보이오.'],
+    QUAST,
+  ],
+  secret: () => [
+    ['narr', '블롬은 무덤 앞에서 단서와 해도를 모두 꺼냈다.'],
+    ['hero', '페르낭 선장, 당신의 바람대로 하겠소.'],
+    ['narr', '불꽃이 린스호턴의 메모와 해도 조각을 차례로 삼켰다.'],
+    ['sys', Ending.reward],
+    ['narr', '블롬은 금 주머니 하나만 챙겨 암스테르담으로 돌아갔다. 회사 사람들이 섬에 대해 물을 때마다 그는 웃기만 했다.'],
+    QUAST,
+    ['narr', '그 뒤로도 아무도, 다시는 그 섬을 보지 못했다.'],
+  ],
+  jrival: () => [
+    ['title', '숨은 장면 · 두 선장'],
+    ['narr', '몇 해 뒤, 나가사키 앞바다. 포르투갈 카라벨과 네덜란드 배가 나란히 닻을 내렸다.'],
+    ['joao', '빚을 갚으러 왔소, 블롬. 리스본 포도주 한 통이오.'],
+    ['hero', '하하, 그 빚은 벌써 잊었소.'],
+    ['joao', '나는 잊지 않소. 그날 당신이 칼을 거두지 않았다면, 아버지의 무덤을 보지 못했을 거요.'],
+    ['narr', '그날 밤, 적이었던 두 선장은 같은 잔으로 술을 마셨다.'],
+  ],
+  north: () => [
+    ['title', '숨은 장면 · 북쪽의 오두막'],
+    ['narr', '1871년, 노르웨이의 뱃사람 칼센이 노바야제믈랴의 얼음 속에서 바렌츠 일행의 오두막을 찾아냈다.'],
+    ['narr', '5년 뒤에는 오두막의 화약통 안에서 바렌츠가 남긴 쪽지가 나왔다.'],
+    ['narr', '그 곁에는 누구에게도 전해지지 못한 짧은 편지 한 장이 있었다.'],
+    ['janblom', '아드리안, 북쪽 길은 얼음뿐이구나. 너는 남쪽 길로 가거라. 그리고 사람을 아끼는 선장이 되어라. — 아버지'],
+    ['narr', '270년 늦게 닿은 편지였다. 하지만 아들은 이미 그 길을 다 간 뒤였다.'],
+  ],
+  // ---- 주앙 ----
   gold: () => [
     ['narr', `${HERO()}은 사금이 흐르는 골짜기에서 금을 퍼 담았다. 배가 무거워질 만큼.`],
     ['sys', Ending.reward],
@@ -67,10 +115,21 @@ const Ending = {
   seen(){ try { return JSON.parse(localStorage.getItem(ENDING_KEY)) || {}; } catch(e) { return {}; } },
   mark(keys){ const s = this.seen(); for(const k of keys) s[k] = true; try { localStorage.setItem(ENDING_KEY, JSON.stringify(s)); } catch(e) {} },
 
-  kind(){ return save.story.flags.ending === 'gold' ? 'gold' : 'legend'; },
+  kind(){
+    const e = save.story.flags.ending;
+    if(save.hero === 'blom') return e === 'voc' ? 'voc' : 'secret';
+    return e === 'gold' ? 'gold' : 'legend';
+  },
+  endStep: () => save.hero === 'blom' ? 'b_end' : 'c6_end',
+  freeStep: () => save.hero === 'blom' ? 'b_free' : 'free',
   // 이번 판에 열린 숨은 장면
   hidden(){
     const f = save.story.flags, v = save.story.v || {}, out = [];
+    if(save.hero === 'blom'){
+      if(f.spareJoao) out.push('jrival');   // 마지막 결투에서 주앙을 살려 줌
+      if(f.widows) out.push('north');       // 1장에서 노바야제믈랴 선원 가족을 도움
+      return out;
+    }
     if(f.antonioStays === false && v.trust >= 80) out.push('home');
     if(f.spareBlom) out.push('rival');
     return out;
@@ -79,8 +138,8 @@ const Ending = {
   // 섬에서 선택한 뒤: 보상 → 결말 대화 → 숨은 장면 → 엔딩 화면
   play(){
     const kind = this.kind(), hid = this.hidden();
-    Story.setStep('c6_end');
-    if(kind === 'gold'){
+    Story.setStep(this.endStep());
+    if(kind === 'gold' || kind === 'voc'){
       const q = Math.min(20, cargoSpace());
       if(q > 0) addCargo('gold', q, 0);
       addGold(3000);
@@ -91,7 +150,7 @@ const Ending = {
     }
     persist();
     const lines = [...ENDING_LINES[kind]()];
-    if(save.story.flags.antonioStays === true) lines.push(...ENDING_LINES.stayed());
+    if(save.hero !== 'blom' && save.story.flags.antonioStays === true) lines.push(...ENDING_LINES.stayed());
     for(const h of hid) lines.push(...ENDING_LINES[h]());
     Dialog.playLines(lines, () => this.show());
   },
@@ -101,17 +160,18 @@ const Ending = {
     const kind = this.kind(), hid = this.hidden();
     this.mark([kind, ...hid]);
     const seen = this.seen(), sea = seaScene();
-    if(sea){ sea.gasId = null; held.L = held.R = false; }
+    if(sea){ sea.gasId = null; held.L = held.R = false; sea.mapOpen = true; } // 엔딩 화면 동안 바다를 멈춤
     $('eTitle').textContent = ENDINGS[kind].nm;
     $('eDesc').textContent = ENDINGS[kind].desc;
     const days = save.day - dayOf(1600, 3, 1);
     $('eStats').innerHTML = [
       ['날짜', Calendar.fmt()], ['항해한 날', `${days}일`], ['금화', save.gold.toLocaleString()], ['배', SHIP().nm],
     ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-    $('eFound').innerHTML = Object.entries(ENDINGS).map(([k, e]) =>
-      `<span class="eChip${seen[k] ? ' on' : ''}${(k === kind || hid.includes(k)) ? ' now' : ''}">${seen[k] ? e.nm : '???'}</span>`).join('');
-    const n = Object.keys(ENDINGS).filter(k => seen[k]).length;
-    $('eCount').textContent = `엔딩 모음 ${n}/4` + (n < 4 ? ' · 다른 선택을 하면 다른 장면이 열려요' : ' · 모두 모았어요!');
+    const chip = ([k, e]) => `<span class="eChip${seen[k] ? ' on' : ''}${(k === kind || hid.includes(k)) ? ' now' : ''}">${seen[k] ? e.nm : '???'}</span>`;
+    $('eFound').innerHTML = ['joao', 'blom'].map(h => `<div class="eRow"><small>${HEROES[h].nm}</small>${Object.entries(ENDINGS).filter(([, e]) => e.hero === h).map(chip).join('')}</div>`).join('');
+    const n = Object.keys(ENDINGS).filter(k => seen[k]).length, all = Object.keys(ENDINGS).length;
+    $('eCount').textContent = `엔딩 모음 ${n}/${all}` + (n < all ? ' · 다른 선택이나 다른 주인공으로 새 장면이 열려요' : ' · 모두 모았어요!');
+    $('eNote').textContent = ENDING_NOTE[HERO_ID()];
     resetEnd(false);
     $('ending').hidden = false;
   },
@@ -123,7 +183,8 @@ function resetEnd(on){ endArmed = on; $('eRestart').textContent = on ? '정말 �
 // 계속 항해하기: 엔딩 뒤 자유 항해
 $('eGo').addEventListener('click', () => {
   $('ending').hidden = true;
-  Story.setStep('free');
+  const sea = seaScene(); if(sea) sea.mapOpen = false;
+  Story.setStep(Ending.freeStep());
 });
 $('eRestart').addEventListener('click', () => {
   if(!endArmed){ resetEnd(true); return; }

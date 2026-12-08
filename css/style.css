@@ -390,3 +390,39 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
   #port .menu .leave{ grid-column:auto; }
   #exploreBtn{ top:calc(env(safe-area-inset-top,0px) + 112px); padding:8px 16px; font-size:.9rem; }
 }
+
+/* ===== 주인공 고르기 ===== */
+#heroPick{ background:rgba(6,20,27,.92); }
+#heroPick .pickSheet{ width:min(640px,100%); text-align:center; }
+#heroPick h2{ font-size:1.6rem; color:#f3dfa0; }
+#heroPick .desc{ margin:4px 0 10px; }
+.pickCards{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.pickCard{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:12px 10px; border-radius:14px; border:1px solid var(--brass); background:rgba(243,236,217,.06); color:var(--ink); font-family:inherit; cursor:pointer; }
+.pickCard:hover, .pickCard:focus-visible{ background:rgba(201,162,74,.18); outline:none; }
+.pickCard .pf{ width:64px; height:64px; display:block; }
+.pickCard .pf svg{ width:100%; height:100%; display:block; }
+.pickCard b{ font-size:1.02rem; }
+.pickCard small{ font-size:.74rem; color:var(--brass); }
+.pickCard .pd{ font-size:.8rem; line-height:1.5; opacity:.9; word-break:keep-all; }
+.pickCard em{ font-style:normal; font-size:.72rem; opacity:.7; }
+.eRow{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px; width:100%; }
+.eRow small{ font-size:.72rem; opacity:.7; min-width:2.6em; }
+@media (max-height:520px){
+  .pickCard{ padding:8px; }
+  .pickCard .pf{ width:44px; height:44px; }
+  #heroPick .desc{ margin:2px 0 6px; }
+  #heroPick h2{ font-size:1.25rem; }
+}
+/* 엔딩 화면: 엔딩 모음이 두 줄(주앙·블롬)이 되어 가로 화면에서 더 촘촘하게 */
+@media (max-height:520px){
+  #ending .sheet{ padding:10px 14px; }
+  .eKicker{ font-size:.7rem; }
+  .endSheet h2{ margin:0 0 2px; }
+  .eDesc{ margin-bottom:6px; font-size:.8rem; line-height:1.45; }
+  .eStats{ gap:6px; margin-bottom:6px; }
+  .eStats div{ padding:4px; }
+  .eCount{ margin-bottom:4px; font-size:.76rem; }
+  .eFound{ gap:4px; margin-bottom:6px; }
+  .eChip{ padding:2px 8px; font-size:.72rem; }
+  .eBtns button, .eBtns button:not(.primary){ margin-top:4px; padding:9px 12px; }
+}
