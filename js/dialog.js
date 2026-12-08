@@ -21,6 +21,14 @@ function portrait(c){
     joseon: `<path d="M33 38 Q33 26 50 25 Q67 26 67 38 Q58 33 50 33 Q42 33 33 38 Z" fill="#1a1a1a"/><ellipse cx="50" cy="20" rx="7" ry="6" fill="#1a1a1a"/><rect x="46" y="12" width="8" height="5" rx="2" fill="#c9a24a"/>`,
     // 구자라트 상인: 둥근 터번 + 흰 수염
     raju: `<path d="M27 38 Q24 16 50 13 Q76 16 73 38 Q66 30 50 30 Q34 30 27 38 Z" fill="#d9a441"/><path d="M30 30 Q50 18 70 30" stroke="#a8642a" stroke-width="3" fill="none"/><path d="M35 54 Q50 76 65 54 Q61 68 50 70 Q39 68 35 54 Z" fill="#e8e4da"/>`,
+    // 해녀: 흰 물수건
+    haenyeo: `<path d="M30 46 Q28 22 50 20 Q72 22 70 46 Q66 34 50 33 Q34 34 30 46 Z" fill="#f3ecd9"/><path d="M66 36 L76 44 L68 44 Z" fill="#f3ecd9"/>`,
+    // 갓: 넓은 챙 + 높은 대우
+    gat: `<ellipse cx="50" cy="34" rx="31" ry="5" fill="${ink}" opacity=".85"/><rect x="40" y="14" width="20" height="20" rx="3" fill="${ink}"/><path d="M36 55 Q50 72 64 55 Q60 66 50 68 Q40 66 36 55 Z" fill="#d9d4c8"/>`,
+    // 사모: 관리 모자 + 양 날개
+    samo: `<path d="M35 34 Q35 18 50 16 Q65 18 65 34 Z" fill="${ink}"/><ellipse cx="25" cy="28" rx="9" ry="4" fill="${ink}"/><ellipse cx="75" cy="28" rx="9" ry="4" fill="${ink}"/><rect x="33" y="30" width="34" height="5" rx="2" fill="#3a2a1a"/><ellipse cx="50" cy="73" rx="22" ry="5" fill="#8a2f2f"/>`,
+    // 할망: 쪽 찐 머리 + 흰 수건
+    halmang: `<ellipse cx="50" cy="26" rx="15" ry="9" fill="#d9d4c8"/><circle cx="50" cy="17" r="5" fill="#bdb6a8"/><path d="M33 40 Q50 30 67 40" stroke="#f3ecd9" stroke-width="4" fill="none"/>`,
     // 터번 + 수염
     corsair: `<path d="M28 36 Q26 14 50 12 Q74 14 72 36 Q62 28 50 28 Q38 28 28 36 Z" fill="#e8e0cc"/><path d="M34 26 Q50 20 66 26" stroke="#c9533b" stroke-width="3" fill="none"/><path d="M36 54 Q50 74 64 54 Q60 66 50 68 Q40 66 36 54 Z" fill="#1a1410"/>`,
   };

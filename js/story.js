@@ -10,7 +10,7 @@ const CHARS = {
   narr:    { nm:'' },
   sys:     { nm:'' },
   hero:    { nm:() => HERO(), look:'hero',     bg:'#3d6b7d' },
-  father:  { nm:'페르낭 (편지)', look:'hero', bg:'#7a6440', old:true },
+  father:  { nm:'페르낭의 글', look:'hero', bg:'#7a6440', old:true },
   manuel:  { nm:'마누엘',        look:'sailor',   bg:'#5c4a3a' },
   rodrigo: { nm:'세관원 로드리고', look:'official', bg:'#6b3a3a' },
   beatriz: { nm:'상인 베아트리스', look:'merchant', bg:'#5d6b45' },
@@ -26,6 +26,10 @@ const CHARS = {
   mcap:    { nm:'말라카 요새 사령관', look:'officer', bg:'#4a4a5a' },
   tiago:   { nm:'티아구 노인',     look:'sailor',   bg:'#5a5a4a', old:true },
   rodrigues:{ nm:'로드리게스 신부', look:'priest',   bg:'#2e3a4a' },
+  sundeok: { nm:'해녀 순덕',      look:'haenyeo',  bg:'#3d6b6b' },
+  kim:     { nm:'김 역관',        look:'gat',      bg:'#5a5a6b' },
+  moksa:   { nm:'제주 목사',      look:'samo',     bg:'#6b3a3a' },
+  halmang: { nm:'순덕의 할망',    look:'halmang',  bg:'#6b5a3a', old:true },
   title:   { nm:'' },
 };
 
@@ -315,7 +319,21 @@ const SCENES = {
     ['manuel', '이 늙은이 뼈마디가 쑤십니다. 큰 폭풍이 올 징조지요… 그래도 가시겠다면, 따르겠습니다.'],
     ['narr', '제4장 · 은과 비단 — 끝'],
     ['title', '제5장 · 탐라 표류'],
-    ['sys', '5장은 다음 업데이트에서 열려요. 그동안 자유롭게 교역하고 배를 키우세요.'],
+    ['manuel', '제주는 나가사키에서 서쪽입니다. 밤을 틈타 남쪽 바다로 다가가시지요.'],
+  ],
+
+  // ===== 5장 · 탐라 표류 (마을 대화는 village.js) =====
+  c5_storm: [
+    ['narr', '제주 남쪽 바다. 섬의 검은 그림자가 보일 무렵, 바람이 갑자기 방향을 바꾼다.'],
+    ['manuel', '도련님, 바람이 심상치 않습니다! 돛을 내려야…!'],
+    ['narr', '하늘이 찢어지는 듯한 번개와 함께, 집채만 한 파도가 갑판을 덮친다.'],
+    ['narr', '배가 바위에 부딪히는 소리. 누군가 외치는 소리. 그리고 어둠.'],
+    ['sys', '배가 부서졌다. 선원 절반과 짐 절반을 잃었다.'],
+    ['narr', '…'],
+    ['narr', '눈을 뜨자, 햇볕에 그을린 얼굴의 처녀가 들여다보고 있다.'],
+    ['sundeok', '정신 들었수꽈? 바당에서 겨우 건져 올렸수다.'],
+    ['antonio', '\'바다에서 건져 올렸다\'는 뜻입니다. 이곳 말은 육지 말과 조금 다르군요… 선장님, 무사하셔서 다행입니다.'],
+    ['narr', '그러나 곧 창을 든 관원들이 몰려와 일행을 에워쌌다.'],
   ],
 };
 
@@ -403,9 +421,15 @@ const STEPS = {
     onBoss:{ blom2:{ piece:5, scene:'c4_blom_down', next:'c4_back' } } },
 
   c4_back: { chap:4, goal:'나가사키로 돌아가기', target:{ port:'nagasaki' },
-    onPort:{ nagasaki:{ scene:'c4_end', next:'c5_wait' } } },
+    onPort:{ nagasaki:{ scene:'c4_end', next:'c5_sail' } } },
 
-  c5_wait: { chap:5, goal:'5장 준비 중 · 제주 이야기는 다음 업데이트에서', target:{ pt:{ lon:126.55, lat:32.9, nm:'탐라(제주)' } } },
+  c5_sail: { chap:5, goal:'밤을 틈타 제주 남쪽 바다로 다가가기', target:{ pt:{ lon:126.55, lat:32.9, nm:'탐라(제주) 남쪽 바다' } },
+    reach:{ lon:126.55, lat:32.9, r:160, run:'shipwreck', scene:'c5_storm', next:'c5_village', after:'openVillage' } },
+
+  // 제주 마을: 바다 대신 마을 화면에서 진행 (village.js)
+  c5_village: { chap:5, goal:() => Village.goalText(), target:null, village:true },
+
+  c6_wait: { chap:6, goal:'6장 준비 중 · 아버지의 일지를 따라 동쪽 바다로', target:{ pt:{ lon:142, lat:35, nm:'북위 35° 동쪽 바다' } } },
 };
 
 // 이야기 속 동작
@@ -419,4 +443,6 @@ const STORY_RUN = {
   wreckGold(){ addGold(150); },
   malaccaReward(){ addGold(300); },
   deliverSilk(){ removeCargo('silk', 15); addGold(1300); },
+  shipwreck(){ Village.wreck(); },
+  openVillage(){ Village.open(); },
 };

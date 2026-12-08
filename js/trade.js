@@ -44,6 +44,8 @@ const GOODS = [
   { id:'copper',    nm:'구리',   base:12, from:['sakai','nagasaki'] },
   { id:'katana',    nm:'일본도', base:40, from:['sakai'] },
   { id:'lacquer',   nm:'칠기',   base:28, from:['nagasaki','sakai'] },
+  // 조선 인삼: 어느 항구에서도 살 수 없음 (5장 이야기 보상) · fixedFar: 산지 거리 대신 쓰는 값
+  { id:'ginseng',   nm:'조선 인삼', base:60, from:[], fixedFar:0.6 },
 ];
 const GOOD = Object.fromEntries(GOODS.map(g => [g.id, g]));
 
@@ -77,17 +79,18 @@ const DEMAND = {
   brunei:    { porcelain:1.4, cotton:1.3 },
   ternate:   { rice:1.8, cotton:1.6, cloth:1.4 },
   banda:     { rice:1.8, cotton:1.6, cloth:1.4 },
-  macau:     { silver:1.6, pepper:1.3, clove:1.2, sulfur:1.3 },
-  yuegang:   { silver:1.7, pepper:1.4, sappan:1.5, sulfur:1.6, camphor:1.4 },
+  macau:     { ginseng:1.6, silver:1.6, pepper:1.3, clove:1.2, sulfur:1.3 },
+  yuegang:   { ginseng:1.7, silver:1.7, pepper:1.4, sappan:1.5, sulfur:1.6, camphor:1.4 },
   manila:    { silk:1.5, porcelain:1.4, tea:1.2 },
   ryukyu:    { silk:1.3, sappan:1.3 },
-  nagasaki:  { silk:1.7, porcelain:1.3, wine:1.3, deerskin:1.8, sappan:1.5, arms:1.5 },
-  sakai:     { silk:1.6, deerskin:1.7, arms:1.6, porcelain:1.3, sappan:1.3 },
+  nagasaki:  { ginseng:1.8, silk:1.7, porcelain:1.3, wine:1.3, deerskin:1.8, sappan:1.5, arms:1.5 },
+  sakai:     { ginseng:1.8, silk:1.6, deerskin:1.7, arms:1.6, porcelain:1.3, sappan:1.3 },
 };
 
 // 멀리 가져갈수록 비싸게: 산지에서 가장 가까운 바닷길 거리 기준 (routes.js)
 const FAR_REF = seaDist('lisbon', 'nagasaki');
 function farFrom(g, portId){
+  if(!g.from.length) return g.fixedFar || 0.5;
   const d = Math.min(...g.from.map(o => seaDist(portId, o)));
   return Math.min(1.2, d / FAR_REF);
 }

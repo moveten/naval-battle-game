@@ -125,6 +125,32 @@
   </div>
 </div>
 
+<!-- 5장 제주 마을 -->
+<div class="overlay" id="village" hidden>
+  <div class="vSheet">
+    <svg class="vArt" viewBox="0 0 760 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="vSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc7d6"/><stop offset="1" stop-color="#e9dfc4"/></linearGradient></defs>
+      <rect width="760" height="150" fill="url(#vSky)"/>
+      <path d="M0 108 Q180 92 300 70 Q380 34 430 30 Q480 34 560 70 Q680 92 760 104 L760 150 L0 150 Z" fill="#5d7a5a"/>
+      <path d="M408 34 Q430 26 452 34 Q440 40 430 38 Q420 40 408 34 Z" fill="#eef2ee" opacity=".8"/>
+      <ellipse cx="150" cy="104" rx="46" ry="16" fill="#6f8c63"/><ellipse cx="640" cy="100" rx="38" ry="14" fill="#6f8c63"/><ellipse cx="560" cy="108" rx="24" ry="9" fill="#7a9668"/>
+      <rect x="0" y="112" width="760" height="38" fill="#2f5d6b"/>
+      <path d="M0 118 Q40 114 80 118 T160 118 T240 118 T320 118 T400 118 T480 118 T560 118 T640 118 T720 118 T800 118" stroke="#cfe3e6" stroke-width="1.5" fill="none" opacity=".6"/>
+      <g fill="#2b2b2b"><rect x="40" y="100" width="210" height="9" rx="4"/><rect x="520" y="98" width="200" height="9" rx="4"/></g>
+      <g fill="#c9a96a" stroke="#7a5a2a" stroke-width="1.5"><path d="M70 100 Q100 78 130 100 Z"/><path d="M150 100 Q182 76 214 100 Z"/><path d="M560 98 Q590 76 620 98 Z"/><path d="M640 98 Q668 80 696 98 Z"/></g>
+      <g fill="#e9e2cf"><rect x="78" y="99" width="44" height="6"/><rect x="158" y="99" width="48" height="6"/><rect x="568" y="97" width="44" height="6"/><rect x="648" y="97" width="40" height="6"/></g>
+      <circle cx="330" cy="128" r="6" fill="#e07b1f"/><circle cx="372" cy="133" r="5" fill="#e07b1f"/><circle cx="410" cy="126" r="5" fill="#e07b1f"/>
+      <path d="M455 124 L500 124 L494 132 L461 132 Z" fill="#4a2a14"/><path d="M477 124 L477 104" stroke="#4a2a14" stroke-width="2"/><path d="M478 106 L492 118 L478 118 Z" fill="#f3ecd9" opacity=".7"/>
+    </svg>
+    <div class="vBody">
+      <div class="vHead"><div><p class="region">탐라 · 제주</p><h2>제주 마을</h2></div><span id="vDate"></span></div>
+      <p class="vGoal">할 일 · <b id="vGoal"></b></p>
+      <div class="vTrust"><span>마을의 신뢰</span><div class="vBar"><i id="vTrust"></i><em style="left:25%"></em><em style="left:60%"></em></div><b id="vTrustN">0</b></div>
+      <div class="vPlaces" id="vPlaces"></div>
+    </div>
+  </div>
+</div>
+
 <!-- 세계 지도 -->
 <div class="overlay" id="map" hidden>
   <div class="mapHead"><b>세계 지도</b><span id="mapInfo"></span></div>
@@ -140,6 +166,7 @@
 <script src="js/trade.js"></script>
 <script src="js/story.js"></script>
 <script src="js/dialog.js"></script>
+<script src="js/village.js"></script>
 <script src="js/quest.js"></script>
 <script src="js/events.js"></script>
 <script src="js/calendar.js"></script>

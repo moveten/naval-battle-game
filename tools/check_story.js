@@ -1,6 +1,6 @@
 // 이야기 단계·장면·보스 연결 검사
 const fs = require('fs'), vm = require('vm');
-const root = process.argv[2] || require('path').join(__dirname, '..');
+const root = process.argv[2] || '/mnt/user-data/outputs/naval-game';
 const ctx = { save:{ heroName:null, story:{} }, cargoQ:()=>0, addGold:()=>{}, removeCargo:()=>{}, PI:Math.PI, console };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(root + '/js/story.js', 'utf8') + '\n;this.S={STEPS,SCENES,BOSSES,STORY_RUN,PIECES,CHARS};', ctx);
@@ -9,6 +9,7 @@ let bad = 0; const err = m => { console.log('ERR', m); bad++; };
 const evs = (id, st) => [...Object.values(st.onPort || {}), ...Object.values(st.onBoss || {}), st.action, st.storm, st.reach, st.seaEvent].filter(Boolean);
 for(const [id, st] of Object.entries(STEPS)){
   for(const ev of evs(id, st)){
+    if(ev.after && !STORY_RUN[ev.after]) err(`${id}: after '${ev.after}' 없음`);
     if(ev.next && !STEPS[ev.next]) err(`${id}: next '${ev.next}' 없음`);
     if(ev.scene && !SCENES[ev.scene]) err(`${id}: scene '${ev.scene}' 없음`);
     if(ev.start && !SCENES[ev.start]) err(`${id}: start '${ev.start}' 없음`);

@@ -182,8 +182,9 @@ const EVENTS = {
     lines:c => {
       // 멀리서 온 물건을 바다 위에서 조금 비싸게 팖
       const here = c.near.id;
-      const far = GOODS.filter(g => g.from.every(o => seaDist(here, o) > 6000));
-      const g = pick(far.length ? far : GOODS);
+      const sold = GOODS.filter(g => g.from.length); // 산지가 없는 물건(인삼)은 팔지 않음
+      const far = sold.filter(g => g.from.every(o => seaDist(here, o) > 6000));
+      const g = pick(far.length ? far : sold);
       const price = Math.round(g.base * 1.6);
       const q = Math.min(10, cargoSpace(), Math.floor(save.gold / price));
       const rumor = marketRumor(here) || '요즘 바다가 조용하니 장사하기 좋은 때요.';

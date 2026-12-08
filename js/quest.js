@@ -7,6 +7,7 @@ if(!save.story){
 if(save.story.step === 'c2_wait'){ save.story.step = 'c2_elmina'; persist(); } // 2장 준비 중이던 저장 이어받기
 if(save.story.step === 'c3_wait'){ save.story.step = 'c3_goa'; persist(); }    // 3장 준비 중이던 저장 이어받기
 if(save.story.step === 'c4_wait'){ save.story.step = 'c4_macau'; persist(); }   // 4장 준비 중이던 저장 이어받기
+if(save.story.step === 'c5_wait'){ save.story.step = 'c5_sail'; persist(); }    // 5장 준비 중이던 저장 이어받기
 
 const Story = {
   // 없는 단계면 1장으로 돌아가지 않고 '자유 항해'로 둠
@@ -58,6 +59,7 @@ const Story = {
     if(ev.piece) this.addPiece(ev.piece);
     Dialog.play(ev.scene, () => {
       if(ev.next) this.setStep(ev.next);
+      if(ev.after && STORY_RUN[ev.after]) STORY_RUN[ev.after](); // 장면이 끝난 뒤 할 일 (예: 마을 화면 열기)
       if(done) done();
     });
   },

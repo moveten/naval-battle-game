@@ -142,7 +142,8 @@ class Sea extends Phaser.Scene {
     this.scale.on('resize', this.onResize);
     this.events.once('shutdown', () => this.scale.off('resize', this.onResize));
 
-    this.time.delayedCall(10, () => openPort(this, start)); // 항구에 정박한 채로 시작
+    // 항구에 정박한 채로 시작 (제주 마을 이야기 중이면 마을 화면으로)
+    this.time.delayedCall(10, () => Story.step().village ? Village.open() : openPort(this, start));
   }
 
   // 항구에서 가장 탁 트인 바다 방향
@@ -518,7 +519,7 @@ class Sea extends Phaser.Scene {
   }
 
   update(time, delta){
-    if(this.inPort || this.mapOpen || Dialog.open()) return; // 항구·지도·대화 화면에선 멈춤
+    if(this.inPort || this.mapOpen || this.inVillage || Dialog.open()) return; // 항구·지도·마을·대화 화면에선 멈춤
     const dt = Math.min(delta/1000, 0.05);
     const pl = this.player, s = pl.st, k = this.keys, w = this.wasd, cam = this.cameras.main;
     this.shakeCool -= dt;
