@@ -41,7 +41,7 @@ if(PICK){
   store.set('naval-active', ACTIVE);
   if(PICK.a !== 'go'){ store.del(SAVE_KEY); if(ACTIVE === 'joao') store.del('naval-save-v1'); } // 새로 시작 · 지우기
 }
-let save = { gold:0, best:0, up:{ cannon:0, reload:0, range:0, sail:0, hull:0, crew:0, hold:0 }, found:{ lisbon:true }, lastPort:'lisbon', introSeen:false, cargo:{}, market:{}, ship:'barca' }; // 새 게임은 작은 바르카로 시작
+let save = { gold:0, best:0, up:{ cannon:0, reload:0, range:0, sail:0, hull:0 }, found:{ lisbon:true }, lastPort:'lisbon', introSeen:false, cargo:{}, market:{}, ship:'barca' }; // 새 게임은 작은 바르카로 시작
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
   if(s && s.up){
@@ -106,8 +106,51 @@ const SHIP = () => SHIPS[save.ship];
 // 강화 단계는 배를 바꿔도 그대로 옮겨 가요.
 const MAX_LV = 5, COSTS = [120, 300, 650, 1200, 2000], cost = lv => COSTS[lv] || COSTS[COSTS.length - 1];
 const shipHull = (sh, lv) => Math.round(sh.hull * (1 + 0.2*lv));
-const shipCrew = (sh, lv) => sh.crew + Math.round(sh.crew * 0.15 * lv);
-const shipHold = (sh, lv) => Math.round(sh.hold * (1 + 0.3*lv));
+
+// ================= 배 안 공간: 선원 · 보급 · 짐 =================
+// 배마다 안쪽 공간(칸)이 정해져 있고, 선원 자리 · 식량과 물 · 교역 짐이 그 공간을 나눠 써요.
+// 하나를 늘리면 다른 것이 줄어요. 조선소의 '공간 나누기'에서 바꿈 (항구에서만)
+// · 선원 1명 = 1칸 (해먹과 보따리)
+// · 보급 1칸 = 식량 2 + 물 2 = 선원 10명이 이틀 먹고 마실 양
+// · 남는 칸이 교역 짐칸 (0칸도 됨)
+// 배마다 최소 선원(이보다 적으면 배를 못 몲)과 최소 보급 칸이 정해져 있어요.
+// 선창 개조는 큰 배만, 두 단계까지 (작은 배는 넓힐 곳이 없음). 개조는 그 배에만 남아요.
+const SUP_PER = 2, ROOM_COSTS = [1500, 3000];
+const ROOM = { //   칸  최소선원 최대선원 최소보급 개조단계
+  jacht:   [ 36,  6, 16,  3, 0 ],
+  barca:   [ 38,  6, 16,  3, 0 ],
+  caravel: [ 74, 10, 28,  5, 0 ],
+  dhow:    [ 68,  8, 22,  4, 0 ],
+  carrack: [160, 16, 44,  8, 2 ],
+  junk:    [146, 13, 36,  7, 2 ],
+  fluyt:   [144, 10, 24,  5, 2 ],
+  galleon: [170, 22, 60, 11, 2 ],
+};
+for(const [id, r] of Object.entries(ROOM)) Object.assign(SHIPS[id], { room:r[0], minCrew:r[1], maxCrew:r[2], minSup:r[3], roomMax:r[4] });
+const roomOf = (sh, lv) => Math.round(sh.room * (1 + 0.05 * (lv || 0)));
+const Space = {
+  room: () => roomOf(SHIP(), save.roomLv),
+  hold: () => Math.max(0, Space.room() - save.lay.crew - save.lay.sup),
+  used: () => Object.values(save.cargo || {}).reduce((a, c) => a + c.q, 0),
+  // 새 배의 처음 나누기: 배가 만들어진 대로 + 실은 짐이 들어가게 (보급, 그다음 선원 자리를 줄임)
+  fitLay(sh, lv, used){
+    let crew = sh.crew, sup = Math.ceil(sh.crew * sh.sup / 20), over = crew + sup + used - roomOf(sh, lv);
+    if(over > 0){ const k = Math.min(over, sup - sh.minSup); sup -= k; over -= k; }
+    if(over > 0){ const k = Math.min(over, crew - sh.minCrew); crew -= k; over -= k; }
+    return { crew, sup };
+  },
+  // 이 배에 지금 짐을 실은 채로 탈 수 있나
+  fits: (sh, used) => used <= roomOf(sh, 0) - sh.minCrew - sh.minSup,
+};
+if(!save.lay){
+  // 예전에는 선원·짐칸을 조선소에서 강화했어요. 이제는 공간을 나눠 쓰니, 쓴 금화를 돌려줌
+  const back = ['crew', 'hold'].reduce((a, k) => a + COSTS.slice(0, save.up[k] || 0).reduce((x, y) => x + y, 0), 0);
+  if(back) save.gold += back;
+  if(save.introSeen) save.spaceNote = back; // 하던 게임이면 항구에서 한 번 알려 줌 (ui.js)
+  save.roomLv = 0;
+  save.lay = Space.fitLay(SHIP(), 0, Space.used());
+}
+delete save.up.crew; delete save.up.hold;
 // 자리에 앉은 동료의 능력치 (crew.js)
 const seatVal = id => (typeof Crew !== 'undefined' ? Crew.val(id) : 0);
 // 장착한 장비의 효과 (items.js)
@@ -120,8 +163,8 @@ const stat = {
   turn:    () => SHIP().turn * (1 + 0.03*seatVal('nav')),
   guns:    () => SHIP().guns,
   hull:    () => shipHull(SHIP(), save.up.hull),
-  crew:    () => shipCrew(SHIP(), save.up.crew),
-  hold:    () => shipHold(SHIP(), save.up.hold),
+  crew:    () => save.lay.crew,   // 선원 자리 (공간 나누기)
+  hold:    () => Space.hold(),    // 남는 칸 = 교역 짐칸
 };
 const UPG = [
   { k:'cannon', nm:'대포',   ds:lv => `포탄 피해 ${8 + 2*lv}` },
@@ -129,8 +172,6 @@ const UPG = [
   { k:'range',  nm:'사거리', ds:lv => `사거리 ${RANGE + 30*lv}` },
   { k:'sail',   nm:'돛',     ds:lv => `최고 속도 +${lv*8}%` },
   { k:'hull',   nm:'선체',   ds:lv => `내구도 ${shipHull(SHIP(), lv)}` },
-  { k:'crew',   nm:'선원',   ds:lv => `최대 선원 ${shipCrew(SHIP(), lv)}명` },
-  { k:'hold',   nm:'짐칸',   ds:lv => `짐칸 ${shipHold(SHIP(), lv)}개` },
 ];
 
 // ================= 화면 도우미 =================
@@ -140,6 +181,17 @@ const $spd=$('spd'), $state=$('state'), $needle=$('needle'), $hint=$('hint'), $h
 let hintShown = true, kills = 0, toastTimer = null;
 function hideHint(){ if(hintShown){ hintShown = false; $hint.style.opacity = 0; } }
 function toast(t){ $toast.textContent = t; $toast.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(()=>$toast.style.opacity = 0, 1900); }
+// 왼쪽 위 계기판: 모두 막대 + 숫자 (보급은 supply.js의 Supply.hud)
+function hudBars(pl){
+  if(!pl) return;
+  const w = (el, v) => { $(el).style.width = Math.max(0, Math.min(100, v * 100)) + '%'; };
+  const hold = stat.hold(), used = cargoUsed();
+  w('hullF', pl.hull / pl.maxHull); $('hullN').textContent = `${Math.max(0, Math.ceil(pl.hull))}/${pl.maxHull}`;
+  w('sailF', pl.sail / 100);         $('sailN').textContent = `${Math.max(0, Math.ceil(pl.sail))}%`;
+  w('crewF', pl.crew / pl.maxCrew);  $crew.textContent = `${pl.crew}/${pl.maxCrew}`;
+  w('cargoF', hold ? used / hold : 0); $('cargoN').textContent = `${used}/${hold}`;
+  $('cargoF').classList.toggle('full', used >= hold);
+}
 function showGold(){ $('goldShop').textContent = save.gold; }
 function addGold(n){ save.gold += n; persist(); showGold(); }
 

@@ -831,10 +831,7 @@ class Sea extends Phaser.Scene {
     $state.textContent = throttle > 0 ? '전속' : '정지';
     $needle.style.transform = `rotate(${s.heading*180/PI + 90}deg)`;
     $('windArrow').style.transform = `rotate(${this.wind.a*180/PI + 90}deg)`;
-    $hull.style.width = Math.max(0, pl.hull/pl.maxHull*100) + '%';
-    $sail.style.width = Math.max(0, pl.sail) + '%';
-    $crew.textContent = `${pl.crew}/${pl.maxCrew}`;
-    $('cargoN').textContent = `${cargoUsed()}/${stat.hold()}`;
+    hudBars(pl);
     this.posT -= dt;
     if(this.posT <= 0){
       this.posT = 0.3;

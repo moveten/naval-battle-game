@@ -16,10 +16,10 @@
 <!-- 바다 계기판 -->
 <div class="hud" id="left">
   <div class="row"><span class="speed" id="spd">0</span><span class="unit">노트</span><span class="state" id="state">정지</span></div>
-  <div class="stat"><span>선체</span><div class="bar"><i id="hullF"></i></div></div>
-  <div class="stat"><span>돛</span><div class="bar"><i id="sailF"></i></div></div>
-  <div class="stat"><span>선원</span><b id="crew">20</b></div>
-  <div class="stat"><span>짐</span><b id="cargoN">0/40</b></div>
+  <div class="stat"><span>선체</span><div class="bar"><i id="hullF"></i></div><b id="hullN">-</b></div>
+  <div class="stat"><span>돛</span><div class="bar"><i id="sailF"></i></div><b id="sailN">-</b></div>
+  <div class="stat"><span>선원</span><div class="bar"><i id="crewF"></i></div><b id="crew">-</b></div>
+  <div class="stat"><span>짐</span><div class="bar"><i id="cargoF"></i></div><b id="cargoN">-</b></div>
   <div class="stat"><span>보급</span><div class="bar sup"><i id="supF"></i></div><b id="supD">-</b></div>
   <div class="stat pos" id="pos">북위 38.6° · 서경 9.7°</div>
   <div class="stat date" id="date">1600년 3월 1일</div>
@@ -90,6 +90,7 @@
       <button id="pShip">조선소 · 배와 강화</button>
       <button id="pTavern">주점 · 소문</button>
       <button id="pTrade">교역소 · 사고팔기</button>
+      <button id="pMap">🗺 세계 지도</button>
       <button id="pShop">🧰 잡화점 · 아이템</button>
       <button class="leave" id="pLeave">⛵ 출항</button>
     </div>
@@ -101,9 +102,22 @@
 <div class="overlay" id="trade" hidden>
   <div class="sheet trade">
     <div class="tHead"><h2>교역소</h2><span id="tInfo"></span></div>
-    <div class="chips" id="tQty">한 번에 <button data-q="1">1개</button><button data-q="5">5개</button><button data-q="max">최대</button></div>
     <div id="tList"></div>
     <button class="primary" id="tClose">항구로 돌아가기</button>
+  </div>
+</div>
+<!-- 교역: 몇 개를 거래할지 정하는 창 -->
+<div class="overlay" id="qty" hidden>
+  <div class="sheet qtySheet">
+    <div class="qHead" id="qHead"></div>
+    <div class="qCtl">
+      <button data-n="-10">−10</button><button data-n="-1">−1</button>
+      <input id="qNum" type="number" inputmode="numeric" min="0" value="1">
+      <button data-n="1">+1</button><button data-n="10">+10</button>
+    </div>
+    <div class="qRangeRow"><button data-n="min">1개</button><input type="range" id="qRange" min="1" max="1" value="1"><button data-n="max">최대</button></div>
+    <div class="qSum" id="qSum"></div>
+    <div class="qBtns"><button id="qCancel">취소</button><button class="primary" id="qOk">사기</button></div>
   </div>
 </div>
 
@@ -111,14 +125,21 @@
 <div class="overlay" id="shop" hidden>
   <div class="sheet">
     <div class="tHead"><h2>조선소</h2><span>보유 금화 <b id="goldShop">0</b></span></div>
-    <div class="chips" id="shopTabs"><button data-t="ships">배 사고팔기</button><button data-t="up">강화</button></div>
+    <div class="chips" id="shopTabs"><button data-t="ships">배 사고팔기</button><button data-t="lay">🛏 공간 나누기</button><button data-t="up">강화</button></div>
     <div id="shipPane">
       <p class="gold" id="shipNow"></p>
       <div id="shipList"></div>
     </div>
     <div id="upPane">
-      <p class="gold">강화는 침몰해도, 배를 바꿔도 그대로 남아요</p>
+      <p class="gold">강화는 침몰해도, 배를 바꿔도 그대로 남아요 (선창 개조만 그 배에 남아요)</p>
       <div id="upList"></div>
+    </div>
+    <div id="layPane">
+      <p class="gold" id="layInfo"></p>
+      <div class="layBar" id="layBar"></div>
+      <div id="layRows"></div>
+      <p class="layWarn" id="layWarn"></p>
+      <div class="layBtns"><button id="layReset">처음 배 모습대로</button><button class="primary" id="layApply">이대로 바꾸기</button></div>
     </div>
     <button class="primary" id="closeShop">항구로 돌아가기</button>
   </div>
@@ -235,7 +256,7 @@
   <div class="mapHead"><b>세계 지도</b><span id="mapInfo"></span></div>
   <p class="mapSeason" id="mapSeason"></p>
   <canvas id="mapCanvas"></canvas>
-  <div class="mapBtns"><button class="primary" id="mapClose">닫기</button><button class="reset" id="piecesBtn">📜 해도 조각</button><button class="reset" id="resetBtn">처음부터 다시</button></div>
+  <div class="mapBtns"><button class="primary" id="mapClose">닫기</button><button class="reset" id="piecesBtn">📜 해도 조각</button><button class="reset" id="titleBtn">🏠 주인공 바꾸기</button><button class="reset" id="resetBtn">처음부터 다시</button></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>

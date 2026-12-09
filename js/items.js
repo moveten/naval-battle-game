@@ -62,7 +62,6 @@ const ITEMS = {
   thomas:    { nm:'성 토마스의 십자가', slot:'chm', g:'l', fx:{ luck:.30, hp:30 }, nosell:true, ds:'사도 토마스가 인도로 가는 길에 소코트라에 남겼다고 전해지는 십자가.' },
   // ---- 소모품 ----
   repair:    { nm:'수리 자재', use:'repair', g:'c', price:60, shop:ALL, ds:'선체를 30% 고친다.' },
-  ration:    { nm:'비상 식량', use:'ration', g:'c', price:45, shop:ALL, ds:'식량과 물을 7일치 더한다.' },
   medicine:  { nm:'약 상자', use:'medicine', g:'u', price:150, shop:['eu', 'in', 'cn'], ds:'다친 선원 3명을 다시 일하게 한다.' },
 };
 const FX_NM = { atk:'공격', hp:'체력', speed:'속도', find:'탐험', sup:'식량·물 절약', luck:'행운', trade:'교역' };
@@ -74,6 +73,8 @@ const Items = {
     if(!save.inv || typeof save.inv !== 'object') save.inv = {};
     if(!save.eq) save.eq = { ...HEROES[HERO_ID()].eq };
     if(!save.sites) save.sites = {};
+    // 비상 식량은 없어졌어요 (선원 수십 명의 며칠치 식량은 주머니에 안 들어가요): 산 값을 돌려줌
+    if(save.inv.ration){ save.rationBack = save.inv.ration * 45; save.gold += save.rationBack; delete save.inv.ration; } // ui.js spaceNote가 알려 줌
   },
   count: id => save.inv[id] || 0,
   add(id, n = 1){ save.inv[id] = (save.inv[id] || 0) + n; persist(); },
@@ -93,11 +94,6 @@ const Items = {
     if(it.use === 'repair'){
       if(pl.hull >= pl.maxHull){ toast('선체가 이미 멀쩡해요'); return; }
       pl.hull = Math.min(pl.maxHull, pl.hull + pl.maxHull * 0.3); toast('수리 자재로 선체를 고쳤어요');
-    }
-    if(it.use === 'ration'){
-      const n = Math.ceil(7 * pl.crew / 10);
-      if(save.sup.food >= Supply.cap() && save.sup.water >= Supply.cap()){ toast('식량 창고가 가득 찼어요'); return; }
-      Supply.add('food', n); Supply.add('water', n); toast(`식량·물 +${n}`);
     }
     if(it.use === 'medicine'){
       if(pl.crew >= pl.maxCrew){ toast('선원이 모두 멀쩡해요'); return; }

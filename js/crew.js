@@ -53,7 +53,7 @@ const MATES = {
     yes:[['marco', '이 정도면 됐어요. 당신 배에서 세상 끝까지 지도를 그리고 싶어요.']] },
   ibrahim: { ch:'ibrahim', from:'몸바사', port:'mombasa', fee:400, best:'nav', sk:{ nav:4, bat:2, gun:1, sur:3, trd:1, ck:1 },
     ds:'스와힐리 해안의 항해사 집안. 인도양 계절풍을 잘 안다.',
-    cond:{ t:'보급 30일 이상 가는 배', ok:() => SHIP().sup >= 30 },
+    cond:{ t:'식량·물을 30일치 이상 싣는 배 (선원 가득 기준 · 조선소 공간 나누기)', ok:() => Supply.cap() / (stat.crew() / 10) >= 30 },
     meet:[
       ['narr', '몸바사 부두. 흰 모자를 쓴 노련한 뱃사람이 바다를 가리킨다.'],
       ['ibrahim', '우리 할아버지는 백 년 전, 포르투갈 배를 인도까지 이끈 항해사였소.'],

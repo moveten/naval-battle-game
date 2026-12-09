@@ -141,15 +141,14 @@ function removeCargo(gid, q){
 const eul = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c % 28 ? '을' : '를'; };
 
 // ---------- 교역소 화면 ----------
-let tradeQty = 5;
+// 물건의 '사기'/'팔기'를 누르면 몇 개를 거래할지 정하는 창이 열려요 (−/+ 버튼, 끌기 막대, 숫자 직접 입력)
 const $trade = $('trade');
 
 function renderTrade(){
   const p = seaScene().inPort; if(!p) return;
-  $('cargoN').textContent = `${cargoUsed()}/${stat.hold()}`;
+  hudBars(seaScene().player);
   Story.refreshGoal(); // 짐이 바뀌면 목표 숫자도 바로 바뀌게
   $('tInfo').innerHTML = `짐칸 <b>${cargoUsed()}/${stat.hold()}</b> · 금화 <b>${save.gold}</b>`;
-  document.querySelectorAll('#tQty button').forEach(b => b.classList.toggle('on', String(tradeQty) === b.dataset.q));
   const local = GOODS.filter(g => isLocal(g, p.id));
   const held = GOODS.filter(g => !isLocal(g, p.id) && ((save.cargo[g.id] && save.cargo[g.id].q > 0) || newsMul(p.id, g.id) !== 1));
   const row = g => {
@@ -173,10 +172,9 @@ function renderTrade(){
 }
 
 // 거래는 화면에 보이는 값 그대로 한 번에 하고, 시세는 거래가 끝난 뒤에 바뀜
-function doBuy(gid){
+function doBuy(gid, want){
   const p = seaScene().inPort, g = GOOD[gid];
   const price = buyPrice(g, p.id);                       // 이번 거래 내내 이 값
-  const want = tradeQty === 'max' ? Infinity : tradeQty;
   const n = Math.min(want, cargoSpace(), Math.floor(save.gold / price));
   if(n > 0){
     const spent = price * n;
@@ -186,11 +184,11 @@ function doBuy(gid){
   }
   renderTrade();
 }
-function doSell(gid){
+function doSell(gid, want){
   const p = seaScene().inPort, g = GOOD[gid], c = save.cargo[gid];
   if(!c || !c.q) return;
   const price = sellPrice(g, p.id);                      // 이번 거래 내내 이 값
-  const n = tradeQty === 'max' ? c.q : Math.min(tradeQty, c.q);
+  const n = Math.min(want, c.q);
   const earned = price * n, cost = c.c / c.q * n;
   save.gold += earned; c.q -= n; c.c -= cost;
   if(c.q <= 0) delete save.cargo[gid];
@@ -203,13 +201,45 @@ function doSell(gid){
 
 $('tList').addEventListener('click', e => {
   const b = e.target.closest('button[data-g]'); if(!b || b.disabled) return;
-  if(b.classList.contains('buy')) doBuy(b.dataset.g); else doSell(b.dataset.g);
+  Qty.open(b.classList.contains('buy') ? 'buy' : 'sell', b.dataset.g);
 });
-$('tQty').addEventListener('click', e => {
-  const b = e.target.closest('button[data-q]'); if(!b) return;
-  tradeQty = b.dataset.q === 'max' ? 'max' : Number(b.dataset.q);
-  renderTrade();
-});
+
+// ---------- 몇 개 거래할지 ----------
+const Qty = {
+  open(kind, gid){
+    const p = seaScene().inPort, g = GOOD[gid], c = save.cargo[gid];
+    const price = kind === 'buy' ? buyPrice(g, p.id) : sellPrice(g, p.id);
+    const max = kind === 'buy' ? Math.min(cargoSpace(), Math.floor(save.gold / price)) : (c ? c.q : 0);
+    if(max <= 0) return;
+    this.s = { kind, gid, g, price, max, n:max, avg:c && c.q ? c.c / c.q : 0 };
+    $('qHead').innerHTML = `${g.nm} <b>${kind === 'buy' ? '사기' : '팔기'}</b> · 개당 <b>${price}</b> 금화`;
+    $('qOk').textContent = kind === 'buy' ? '사기' : '팔기';
+    $('qRange').max = max; $('qNum').max = max;
+    this.set(max); $('qty').hidden = false;
+  },
+  set(n){
+    const s = this.s; s.n = Math.max(1, Math.min(s.max, Math.round(Number(n) || 0)));
+    $('qNum').value = s.n; $('qRange').value = s.n;
+    const total = s.price * s.n;
+    if(s.kind === 'buy'){
+      $('qSum').innerHTML = `<b>${s.n}개</b> · 금화 <b>${total}</b> 내기 · 남는 금화 ${save.gold - total} · 남는 짐칸 ${cargoSpace() - s.n}`;
+    } else {
+      const profit = Math.round(total - s.avg * s.n);
+      $('qSum').innerHTML = `<b>${s.n}개</b> · 금화 <b>+${total}</b> · 이익 <b class="${profit >= 0 ? 'gain' : 'loss'}">${profit >= 0 ? '+' : ''}${profit}</b> · 남는 짐 ${(save.cargo[s.gid] ? save.cargo[s.gid].q : 0) - s.n}개`;
+    }
+  },
+  close(){ $('qty').hidden = true; },
+  ok(){ const s = this.s; this.close(); s.kind === 'buy' ? doBuy(s.gid, s.n) : doSell(s.gid, s.n); },
+};
+$('qty').querySelectorAll('button[data-n]').forEach(b => b.addEventListener('click', () => {
+  const v = b.dataset.n, s = Qty.s;
+  Qty.set(v === 'max' ? s.max : v === 'min' ? 1 : s.n + Number(v));
+}));
+$('qRange').addEventListener('input', e => Qty.set(e.target.value));
+$('qNum').addEventListener('change', e => Qty.set(e.target.value));
+$('qNum').addEventListener('focus', e => e.target.select());
+$('qCancel').addEventListener('click', () => Qty.close());
+$('qOk').addEventListener('click', () => { Qty.set($('qNum').value); Qty.ok(); });
 
 // 주점 소문: 어디서 무엇이 비싸게 팔리는지
 function marketRumor(here){

@@ -24,7 +24,7 @@ const SIDE = {
       ['manuel', '(목이 메어) …이 녀석 이름이 뭐냐?'],
       ['narr', '"마누엘이에요. 할아버지 이름을 따서요."'],
     ] }],
-    reward:{ skill:['manuel', 'nav'], items:{ ration:3 } } },
+    reward:{ skill:['manuel', 'nav'], items:{ repair:2 } } },
 
   antonio: { nm:'고려 마을의 사람들', mate:'antonio', hero:'joao', start:'nagasaki',
     intro:[
@@ -58,7 +58,7 @@ const SIDE = {
       ['yasube', '어머니, 저 왔습니다. 서양 배를 타고요.'],
       ['narr', '노파는 아들의 얼굴을 쓰다듬고, 말린 생선 꾸러미를 배에 실어 주었다.'],
     ] }],
-    reward:{ skill:['yasube', 'ck'], items:{ ration:3 } } },
+    reward:{ skill:['yasube', 'ck'], items:{ medicine:1 } } },
 
   ines: { nm:'이네스의 잔치', mate:'ines', start:'any',
     intro:[
@@ -71,7 +71,7 @@ const SIDE = {
       ['ines', '자, 마데이라식 고기 스튜예요! 배불리들 먹어요!'],
       ['manuel', '(웃으며) 이런 음식이라면 지구 끝까지라도 가겠습니다!'],
     ] }],
-    reward:{ skill:['ines', 'ck'], items:{ ration:3 } } },
+    reward:{ skill:['ines', 'ck'], items:{ medicine:1 } } },
 
   horhe: { nm:'아일랜드의 무적함대', mate:'horhe', start:'any',
     intro:[

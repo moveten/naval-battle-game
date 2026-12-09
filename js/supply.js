@@ -3,19 +3,31 @@
 // · 더운 바다(남·북위 23.5° 안)에서는 물을 1.5배 마심
 // · 항구의 '보급' 버튼으로 채움 (식량 1개 1금화, 물 2개 1금화)
 // · 하나라도 떨어지면 배가 느려지고 선원이 줄어듦 (하나면 이틀에 1명, 둘 다면 하루에 1명)
-// · 배마다 실을 수 있는 양이 다름: SHIPS의 sup = 선원이 가득일 때 버티는 날 수
+// · 실을 수 있는 양 = 배 안 공간 중 '보급' 칸 × 2 (config.js의 Space · 조선소 '공간 나누기')
 
 const FOOD_PRICE = 1, WATER_PRICE = 0.5, MIN_CREW = 3;
 
 const Supply = {
   // 식량·물 각각의 최대치
-  cap(){ return Math.max(10, Math.round(SHIP().sup * stat.crew() / 10)); },
+  cap(){ return save.lay.sup * SUP_PER; },
   init(){
     if(!save.sup || typeof save.sup.food !== 'number'){ const c = this.cap(); save.sup = { food:c, water:c, w:0, h:0 }; }
     this.clamp();
   },
   clamp(){ const c = this.cap(), s = save.sup; s.food = Math.min(s.food, c); s.water = Math.min(s.water, c); },
   add(kind, n){ save.sup[kind] = Math.min(this.cap(), save.sup[kind] + n); save.sup.w = 0; persist(); },
+
+  // 공간을 다시 나눔 (항구에서만): 선원 자리가 줄면 넘치는 선원은 내리고, 보급 칸이 줄면 넘치는 식량·물은 항구에 팖
+  relay(crew, sup){
+    const pl = seaScene().player, s = save.sup;
+    save.lay = { crew, sup };
+    const left = Math.max(0, pl.crew - crew), c = this.cap();
+    const back = Math.floor(Math.max(0, s.food - c) * FOOD_PRICE + Math.max(0, s.water - c) * WATER_PRICE);
+    this.clamp(); if(back) save.gold += back;
+    seaScene().applyUpgrades(); pl.crew = Math.min(pl.crew, pl.maxCrew);
+    persist();
+    return { left, back };
+  },
 
   hot: lat => Math.abs(lat) < 23.5,
   use(crew, lat){ const k = crew / 10 * (1 - 0.06*seatVal('cook')) * (1 - itemFx('sup')); // 요리사가 있으면 덜 먹음

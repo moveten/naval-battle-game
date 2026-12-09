@@ -21,10 +21,11 @@ button{ font-family:inherit; }
 .state{ font-size:.82rem; padding-left:8px; border-left:1px solid var(--line); }
 .stat{ display:flex; align-items:center; gap:6px; font-size:.76rem; }
 .stat > span{ width:2.4em; opacity:.85; }
-.bar{ height:6px; width:96px; background:rgba(0,0,0,.35); border-radius:3px; overflow:hidden; }
+.bar{ height:6px; width:62px; background:rgba(0,0,0,.35); border-radius:3px; overflow:hidden; }
 .bar i{ display:block; height:100%; width:100%; transition:width .15s; }
 #hullF{ background:var(--brass); } #sailF{ background:var(--ink); }
-.stat b{ color:var(--brass); }
+.stat b{ color:var(--brass); min-width:3.6em; font-variant-numeric:tabular-nums; }
+#crewF{ background:#6f9fc9; } #cargoF{ background:#c98f4a; } #cargoF.full{ background:#e0b85a; }
 #goal{ left:50%; transform:translateX(-50%); font-size:.95rem; white-space:nowrap; }
 #right{ right:calc(env(safe-area-inset-right,0px) + 12px); padding:6px; border-radius:50%; }
 #compass{ width:48px; height:48px; display:block; }
@@ -215,7 +216,7 @@ body.duel #bhud{ display:none; }
 
 /* ===== 조선소: 배 사고팔기 ===== */
 #shop .sheet{ width:min(620px,100%); }
-#shipPane[hidden], #upPane[hidden]{ display:none; }
+#shipPane[hidden], #upPane[hidden], #layPane[hidden]{ display:none; }
 #shipNow b{ color:var(--brass); }
 .shipRow{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
 .shipRow.mine{ background:rgba(201,162,74,.08); border-radius:8px; padding:10px 8px; }
@@ -308,7 +309,7 @@ body.boarding #hint, body.duel #hint, body.boarding #mapBtn, body.duel #mapBtn, 
 .bar.sup{ width:62px; }
 #supF{ background:linear-gradient(90deg, #7fae6a, #a9cf86); }
 #supF.low{ background:#c9533b; }
-#supD{ min-width:2.6em; }
+
 #supD.low{ color:#ff9b85; }
 #port .menu button.hot{ border-color:var(--brass); background:rgba(201,162,74,.2); }
 #pLeave.armed{ background:#8a3a2a; color:#fff; }
@@ -449,3 +450,44 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
   .pickCards{ grid-template-columns:1fr; }
   .pickCard .pBtns button{ white-space:nowrap; }
 }
+
+/* ===== 공간 나누기 (조선소) ===== */
+.layBar{ display:flex; height:14px; border-radius:7px; overflow:hidden; background:rgba(0,0,0,.35); margin:4px 0 8px; }
+.layBar i{ display:block; height:100%; transition:width .15s; position:relative; }
+.layBar i.crew, .dot.crew{ background:#6f9fc9; }
+.layBar i.sup, .dot.sup{ background:#7fae6a; }
+.layBar i.hold, .dot.hold{ background:var(--brass); }
+.layBar i.hold em{ position:absolute; left:0; top:0; bottom:0; background:repeating-linear-gradient(45deg, rgba(0,0,0,.35) 0 4px, transparent 4px 8px); }
+.layRow{ display:grid; grid-template-columns:7.5em 1fr; gap:2px 8px; align-items:center; padding:8px 0; border-top:1px solid var(--line); }
+.lName{ font-weight:700; font-size:.9rem; display:flex; align-items:center; gap:6px; }
+.dot{ width:10px; height:10px; border-radius:3px; display:inline-block; flex:none; }
+.lCtl{ display:flex; align-items:center; gap:4px; justify-content:flex-end; }
+.lCtl button{ min-width:38px; padding:7px 0; border-radius:8px; border:1px solid var(--line); background:rgba(243,236,217,.08); color:var(--ink); font-weight:700; }
+.lCtl button:disabled{ opacity:.35; }
+.lNum{ min-width:3.6em; text-align:center; font-weight:700; color:var(--brass); }
+.lNote{ grid-column:1 / -1; font-size:.76rem; opacity:.8; }
+.layWarn{ min-height:1.2em; font-size:.8rem; color:#ffcf85; margin:6px 0; }
+.layBtns{ display:flex; gap:8px; }
+.layBtns button{ flex:1; padding:10px; border-radius:10px; border:1px solid var(--line); background:rgba(243,236,217,.08); color:var(--ink); font-weight:700; }
+.layBtns button.primary{ background:var(--brass); color:#2a1a0c; border-color:var(--brass); }
+.layBtns button:disabled{ opacity:.4; }
+
+/* ===== 교역: 몇 개 거래할지 ===== */
+#qty{ z-index:60; justify-content:flex-end; }
+.qtySheet{ width:min(460px,100%); }
+.qHead{ font-size:1rem; margin-bottom:8px; } .qHead b{ color:var(--brass); }
+.qCtl{ display:flex; gap:6px; align-items:center; justify-content:center; }
+.qCtl button, .qRangeRow button{ min-width:46px; padding:9px 0; border-radius:9px; border:1px solid var(--line); background:rgba(243,236,217,.08); color:var(--ink); font-weight:700; font-family:inherit; }
+#qNum{ width:5em; padding:8px 4px; text-align:center; font:700 1.2rem "Gowun Batang",serif; color:var(--brass); background:rgba(0,0,0,.3); border:1px solid var(--brass); border-radius:9px; }
+.qRangeRow{ display:flex; gap:8px; align-items:center; margin:10px 0 6px; }
+.qRangeRow input{ flex:1; accent-color:#c9a24a; }
+.qSum{ font-size:.85rem; min-height:1.3em; margin:4px 0 10px; text-align:center; } .qSum b{ color:var(--brass); }
+.qSum b.gain{ color:#8fd18f; } .qSum b.loss{ color:#ff9a85; }
+.qBtns{ display:flex; gap:8px; }
+.qBtns button{ flex:1; padding:11px; border-radius:10px; border:1px solid var(--line); background:rgba(243,236,217,.08); color:var(--ink); font:700 .95rem "Gowun Batang",serif; }
+.qBtns button.primary{ background:var(--brass); color:#2a1a0c; border-color:var(--brass); }
+
+/* 지도 아래 버튼: 좁은 화면에서는 줄을 바꿔 놓음 */
+.mapBtns{ flex-wrap:wrap; justify-content:center; }
+.mapBtns button{ white-space:nowrap; }
+.qBtns button, .layBtns button{ margin:0; }
