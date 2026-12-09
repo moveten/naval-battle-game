@@ -3,16 +3,19 @@
 // · 자리 6종, 앉은 동료의 능력치만큼 효과가 남
 // · 동료는 항구 주점에서 만나 고용 (조건이 있는 동료도 있음)
 
-const SKILLS = { nav:'항해', bat:'전투', gun:'포술', sur:'측량', trd:'교역', ck:'요리' };
+const SKILLS = { nav:'항해', bat:'전투', gun:'포술', sur:'측량', eye:'관측', trd:'교역', ck:'요리' };
 const SEATS = [
   { id:'nav',  nm:'항해사', sk:'nav', ds:n => `속도·회전 +${3*n}%` },
   { id:'bos',  nm:'갑판장', sk:'bat', ds:n => `백병전 아군 +${n}명` },
   { id:'gun',  nm:'포술장', sk:'gun', ds:n => `포탄 피해 +${5*n}% · 장전 ${4*n}% 빠르게` },
-  { id:'sur',  nm:'측량사', sk:'sur', ds:n => `항구 찾는 거리 +${10*n}% · 발견 보상 +${25*n}%` },
+  { id:'sur',  nm:'측량사', sk:'sur', ds:n => `배 위치를 ${surStep(n)}° 단위로 앎 · 탐험 성공 +${5*n}%` },
+  { id:'look', nm:'파수꾼', sk:'eye', ds:n => `항구·탐험지 찾는 거리 +${10*n}% · 발견 보상 +${25*n}%` },
   { id:'pur',  nm:'주계장', sk:'trd', ds:n => `살 때 ${2*n}% 싸게 · 팔 때 ${2*n}% 비싸게` },
   { id:'cook', nm:'요리사', sk:'ck',  ds:n => `식량·물 ${6*n}% 덜 먹음` },
 ];
 const SEAT = Object.fromEntries(SEATS.map(s => [s.id, s]));
+// 측량사 능력이 높을수록 위치를 촘촘히 앎: 측량 n이면 (11-n)/2도 단위 (측량사가 없으면 ???)
+const surStep = n => (11 - Math.min(10, Math.max(1, n))) / 2;
 // 동료 능력치 = 기본 + 곁가지 이야기 보상으로 오른 만큼 (side.js)
 const mateSk = (id, k) => (MATES[id].sk[k] || 0) + (((save.mateUp || {})[id] || {})[k] || 0);
 
@@ -99,6 +102,9 @@ const MATES = {
     yes:() => [['linmei', `${save.hero === 'blom' ? '주앙' : '블롬'}을 이겼다고? 좋아, 당신 배라면 타 줄게. 동쪽 바다는 내가 안내하지.`]] },
 };
 
+// 관측(파수꾼): 먼 수평선의 돛과 해안을 먼저 알아보는 눈
+const EYE = { manuel:3, cornelis:3, yasube:4, antonio:1, ines:1, horhe:2, marco:2, ibrahim:3, farhad:1, aman:4, shinsuke:3, linmei:3 };
+for(const [id, v] of Object.entries(EYE)) if(MATES[id]) MATES[id].sk.eye = v;
 const Crew = {
   init(){
     const H = HEROES[HERO_ID()];

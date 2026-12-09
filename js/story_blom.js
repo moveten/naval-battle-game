@@ -291,7 +291,7 @@ Object.assign(BOSSES, {
 Object.assign(STEPS, {
   b1_intro: { chap:1, goal:'암스테르담에서 이야기가 시작돼요', target:{ port:'amsterdam' },
     onPort:{ any:{ scene:'b1_intro', next:'b1_herring' } } },
-  b1_herring: { chap:1, goal:() => `절인 청어 12통을 런던으로 (실은 청어 ${cargoQ('herring')}/12)`,
+  b1_herring: { chap:1, goal:() => `절인 청어 12통을 런던으로 (${need('herring', 12)})`,
     target:() => ({ port: cargoQ('herring') >= 12 ? 'london' : 'amsterdam' }),
     onPort:{ london:{ when:() => cargoQ('herring') >= 12, run:'deliverHerring', scene:'b1_london', next:'b1_dunkirk' } } },
   b1_dunkirk: { chap:1, goal:'됭케르크 사략선 \'검은 독수리호\' 처치', target:{ boss:'dunkirk' }, boss:'dunkirk',

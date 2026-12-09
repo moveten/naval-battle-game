@@ -17,7 +17,7 @@ const SIDE = {
       ['manuel', '20년 전 바다로 나가면서 버려두다시피 했지요. 그 아이가 고아의 병사에게 시집갔다는 편지가 왔습니다.'],
       ['manuel', '고아에 들르면 리스본 포도주 몇 통이라도 전해 주고 싶습니다. 그 아이 어미가 좋아하던 술이라서요.'],
     ],
-    steps:[{ goal:'포도주 3통을 싣고 고아로', port:'goa', when:() => cargoQ('wine') >= 3, run:() => removeCargo('wine', 3), scene:[
+    steps:[{ goal:() => `포도주 3통을 싣고 고아로 (${need('wine', 3)})`, port:'goa', when:() => cargoQ('wine') >= 3, run:() => removeCargo('wine', 3), scene:[
       ['narr', '고아 성벽 아래 작은 집. 아이를 안은 젊은 여인이 문을 연다.'],
       ['manuel', '…레오노르.'],
       ['narr', '여인은 한참을 말없이 서 있다가, 아이를 마누엘의 품에 안겨 주었다.'],
@@ -65,7 +65,7 @@ const SIDE = {
       ['ines', '선장, 동방에 가면 꼭 써 보고 싶은 향신료가 있어요. 후추와 계피!'],
       ['ines', '다섯 자루씩만 구해 주면, 선원들한테 평생 못 잊을 잔치를 차려 줄게요.'],
     ],
-    steps:[{ goal:() => `후추 5개와 계피 5개를 싣고 아무 항구에 (후추 ${cargoQ('pepper')}/5 · 계피 ${cargoQ('cinnamon')}/5)`, port:'any',
+    steps:[{ goal:() => `후추 5개와 계피 5개를 싣고 아무 항구에 (${need('pepper', 5)} / ${need('cinnamon', 5)})`, port:'any',
       when:() => cargoQ('pepper') >= 5 && cargoQ('cinnamon') >= 5, run:() => { removeCargo('pepper', 5); removeCargo('cinnamon', 5); }, scene:[
       ['narr', '그날 밤 갑판 위에 큰 솥이 걸렸다. 후추와 계피 향이 바다 위로 퍼진다.'],
       ['ines', '자, 마데이라식 고기 스튜예요! 배불리들 먹어요!'],
@@ -108,7 +108,7 @@ const SIDE = {
 
   farhad: { nm:'진주 상인의 장부', mate:'farhad', start:'any',
     intro:[['farhad', '선장, 호르무즈의 경쟁 상인이 내 진주 거래를 가로채려 하오. 인도 면직물 15개면 진주 상인들을 내 편으로 만들 수 있소.']],
-    steps:[{ goal:() => `면직물 15개를 싣고 호르무즈로 (${cargoQ('cotton')}/15)`, port:'hormuz', when:() => cargoQ('cotton') >= 15, run:() => removeCargo('cotton', 15), scene:[
+    steps:[{ goal:() => `면직물 15개를 싣고 호르무즈로 (${need('cotton', 15)})`, port:'hormuz', when:() => cargoQ('cotton') >= 15, run:() => removeCargo('cotton', 15), scene:[
       ['narr', '진주 상인들이 면직물 더미를 보고 고개를 끄덕인다.'],
       ['farhad', '하하, 이제 호르무즈의 진주는 내 장부를 거쳐 가오. 이건 고마움의 표시요.'],
     ] }],
@@ -189,7 +189,7 @@ const SIDE = {
       ['narr', '리알토 다리 옆 상점. 베네치아 상인이 빈 자루를 흔든다.'],
       ['narr', '"아덴에서 왔다는 검은 콩, 끓여 마시면 잠이 안 온다더군. 열 자루만 구해 주면 값을 두둑이 쳐 주겠소."'],
     ],
-    steps:[{ goal:() => `커피 10개를 싣고 베네치아로 (${cargoQ('coffee')}/10)`, port:'venice', when:() => cargoQ('coffee') >= 10, run:() => removeCargo('coffee', 10), scene:[
+    steps:[{ goal:() => `커피 10개를 싣고 베네치아로 (${need('coffee', 10)})`, port:'venice', when:() => cargoQ('coffee') >= 10, run:() => removeCargo('coffee', 10), scene:[
       ['narr', '상인이 커피를 끓여 한 모금 마신다. "쓰군! 하지만… 이상하게 또 마시고 싶어."'],
     ] }],
     reward:{ gold:900 } },
@@ -209,7 +209,7 @@ const SIDE = {
       ['narr', '아유타야의 일본인 마을. 일본 상인이 사슴 가죽 더미를 가리킨다.'],
       ['narr', '"일본에선 무사들 갑옷과 신발에 사슴 가죽을 쓰지요. 열다섯 장을 나가사키의 내 동료에게 전해 주시오."'],
     ],
-    steps:[{ goal:() => `사슴가죽 15개를 싣고 나가사키로 (${cargoQ('deerskin')}/15)`, port:'nagasaki', when:() => cargoQ('deerskin') >= 15, run:() => removeCargo('deerskin', 15), scene:[
+    steps:[{ goal:() => `사슴가죽 15개를 싣고 나가사키로 (${need('deerskin', 15)})`, port:'nagasaki', when:() => cargoQ('deerskin') >= 15, run:() => removeCargo('deerskin', 15), scene:[
       ['narr', '나가사키 상인이 가죽을 펼쳐 보고 웃는다. "좋은 가죽이군! 약속한 값이오."'],
     ] }],
     reward:{ gold:900 } },
@@ -219,7 +219,7 @@ const SIDE = {
       ['narr', '사카이의 다실. 차를 달이던 노인이 한숨을 쉰다.'],
       ['narr', '"돌아가신 스승 리큐 님은 소박한 그릇을 좋아하셨지만, 요즘 손님들은 명나라 도자기만 찾는다오. 다섯 점만 구해 주겠소?"'],
     ],
-    steps:[{ goal:() => `도자기 5개를 싣고 사카이로 (${cargoQ('porcelain')}/5)`, port:'sakai', when:() => cargoQ('porcelain') >= 5, run:() => removeCargo('porcelain', 5), scene:[
+    steps:[{ goal:() => `도자기 5개를 싣고 사카이로 (${need('porcelain', 5)})`, port:'sakai', when:() => cargoQ('porcelain') >= 5, run:() => removeCargo('porcelain', 5), scene:[
       ['narr', '노인은 도자기를 하나하나 살피더니, 벽에 걸린 칼 한 자루를 내렸다.'],
       ['narr', '"차를 아는 무사가 쓰던 칼이오. 바다에서 쓰시구려."'],
     ] }],
@@ -230,7 +230,7 @@ const SIDE = {
       ['narr', '마닐라 부두. 거대한 갤리온이 멕시코 아카풀코로 떠날 준비를 한다.'],
       ['narr', '"비단이 모자라 배를 다 못 채웠소! 열 개만 구해 오면 멕시코 은으로 쳐 주겠소."'],
     ],
-    steps:[{ goal:() => `비단 10개를 싣고 마닐라로 (${cargoQ('silk')}/10)`, port:'manila', when:() => cargoQ('silk') >= 10, run:() => removeCargo('silk', 10), scene:[
+    steps:[{ goal:() => `비단 10개를 싣고 마닐라로 (${need('silk', 10)})`, port:'manila', when:() => cargoQ('silk') >= 10, run:() => removeCargo('silk', 10), scene:[
       ['narr', '갤리온 선창에 비단이 실리고, 스페인 상인이 은화 자루를 내민다.'],
     ] }],
     reward:{ gold:1200 } },
@@ -240,7 +240,7 @@ const SIDE = {
       ['narr', '소팔라 강가의 시장. 내륙 모노모타파 왕국에서 온 상인들이 금가루 주머니를 보여 준다.'],
       ['narr', '"인도 면직물 열 개면 이 금을 넘기겠소."'],
     ],
-    steps:[{ goal:() => `면직물 10개를 싣고 소팔라로 (${cargoQ('cotton')}/10)`, port:'sofala', when:() => cargoQ('cotton') >= 10, run:() => removeCargo('cotton', 10), scene:[
+    steps:[{ goal:() => `면직물 10개를 싣고 소팔라로 (${need('cotton', 10)})`, port:'sofala', when:() => cargoQ('cotton') >= 10, run:() => removeCargo('cotton', 10), scene:[
       ['narr', '상인들이 면직물을 받아 들고 금가루 주머니와 상어 이빨 목걸이를 건넨다.'],
     ] }],
     reward:{ items:{ shark:1 }, fn:() => { const n = Math.min(5, cargoSpace()); if(n > 0) addCargo('gold', n, 0); return n > 0 ? `금 ${n}개` : '(짐칸이 꽉 차 금은 못 실음)'; } } },

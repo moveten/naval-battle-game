@@ -212,7 +212,7 @@ class Sea extends Phaser.Scene {
     if(save.found[p.id]) return;
     save.found[p.id] = true; persist();
     this.drawPorts();
-    const g = Math.round(GOLD_DISCOVER * (1 + 0.25*seatVal('sur'))); // 측량사가 있으면 보상이 커짐
+    const g = Math.round(GOLD_DISCOVER * (1 + 0.25*seatVal('look'))); // 파수꾼이 있으면 보상이 커짐
     addGold(g);
     toast(`새 항구 발견: ${p.nm} +${g} 금화`);
   }
@@ -647,7 +647,7 @@ class Sea extends Phaser.Scene {
     let near = null, nearD = Infinity, portClose = false;
     for(const p of this.ports){
       const d = Math.hypot(p.x - pl.img.x, p.y - pl.img.y);
-      if(d < PORT_FIND_R * (1 + 0.1*seatVal('sur') + itemFx('find'))) this.discover(p);
+      if(d < PORT_FIND_R * (1 + 0.1*seatVal('look') + itemFx('find'))) this.discover(p);
       if(d < 1000) portClose = true;
       if(d < PORT_DOCK_R && d < nearD){ near = p; nearD = d; }
       if(p.id === this.leftPort && d > 320) this.leftPort = null;
@@ -837,7 +837,7 @@ class Sea extends Phaser.Scene {
       this.posT = 0.3;
       Story.refreshGoal();
       const [lon, lat] = toLonLat(pl.img.x, pl.img.y);
-      $pos.textContent = `${lat >= 0 ? '북위' : '남위'} ${Math.abs(lat).toFixed(1)}° · ${lon >= 0 ? '동경' : '서경'} ${Math.abs(lon).toFixed(1)}°`;
+      $pos.textContent = fmtPos(lat, lon);
       $('date').textContent = `${Calendar.fmt()} · 출항 ${Math.floor((this.voyageT || 0) / DAY_SEC)}일째`;
       Supply.hud(pl, lat);
       $('monsoon').hidden = !this.monsoon;

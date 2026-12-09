@@ -248,12 +248,12 @@ const SITES = [
     hint:'이 절에 저주받은 칼이 봉인되어 있다는 이야기가 있습니다. 함부로 손대지 말라고들 하지요.',
     rumor:'사카이 남쪽 구마노 산속 버려진 절에 저주받은 칼이 잠들어 있다더군.' },
 ];
-const SITE_FIND_R = 320, SITE_NEAR = 170, SITE_WAIT = 30, DEEP_DAYS = 3, SAFE_DAYS = 1;
+const SITE_FIND_R = 320, SITE_NEAR = 170, SITE_WAIT = 150, DEEP_DAYS = 3, SAFE_DAYS = 1; // 다시 탐험: 4~6개월 (st.wait)
 for(const s of SITES){ const [x, y] = geo(s.lon, s.lat); s.x = x; s.y = y; }
 
 const Explore = {
   st(id){ return save.sites[id] || (save.sites[id] = {}); },
-  wait(s){ const t = this.st(s.id).last; return t === undefined ? 0 : Math.max(0, SITE_WAIT - (save.day - t)); },
+  wait(s){ const st = this.st(s.id), t = st.last; return t === undefined ? 0 : Math.max(0, (st.wait || SITE_WAIT) - (save.day - t)); },
   chance(deep){ return Math.min(0.95, (deep ? 0.55 : 0.8) + 0.05*seatVal('sur') + Items.fx('find')); },
 
   // 바다 위 표시
@@ -277,7 +277,7 @@ const Explore = {
   },
   // 바다에서 매 프레임: 발견, 탐험 버튼
   update(sea, pl, enemyD){
-    const r = SITE_FIND_R * (1 + 0.1*seatVal('sur') + Items.fx('find'));
+    const r = SITE_FIND_R * (1 + 0.1*seatVal('look') + Items.fx('find')); // 파수꾼
     let near = null, nd = Infinity;
     for(const s of SITES){
       const d = Math.hypot(s.x - pl.img.x, s.y - pl.img.y);
@@ -313,7 +313,7 @@ const Explore = {
   result(sea, s, deep){
     const pl = sea.player, days = deep ? DEEP_DAYS : SAFE_DAYS, st = this.st(s.id);
     Supply.day(days); Calendar.add(days);
-    st.last = save.day; persist(); sea.siteShown = null;
+    st.last = save.day; st.wait = 120 + Math.floor(Math.random() * 61); persist(); sea.siteShown = null; // 4~6개월 뒤 다시
     const ok = Math.random() < this.chance(deep);
     if(!ok){
       if(!deep) return [['narr', '해안을 한참 뒤졌지만 쓸 만한 것은 나오지 않았다.'], ['sys', `${days}일이 지났다`]];

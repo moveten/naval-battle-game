@@ -334,7 +334,7 @@ body.boarding #roomBtn, body.duel #roomBtn{ display:none !important; }
 .rSeat > div{ display:flex; flex-direction:column; min-width:0; }
 .rSeat .sn{ font-size:.7rem; color:var(--brass); }
 .rSeat b{ font-size:.9rem; }
-.rSeat small{ font-size:.7rem; opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rSeat small{ font-size:.7rem; opacity:.75; line-height:1.35; white-space:normal; overflow-wrap:anywhere; } /* 설명이 잘리지 않게 줄을 바꿈 */
 .rSeat.cap{ cursor:default; border-style:dashed; }
 .rSeat.empty b{ opacity:.6; font-weight:400; }
 .rSeat.locked{ opacity:.45; }

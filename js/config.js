@@ -11,7 +11,7 @@ const GRAPPLE_TIME = 1.5;  // 붙어 있어야 백병전
 const GOLD_SINK = 40, GOLD_CAPTURE = 70, GOLD_DISCOVER = 20;
 const PORT_DOCK_R = 200;   // 이 거리 안이면 입항 가능
 const PORT_FIND_R = 400;   // 이 거리 안이면 항구 발견
-const CREW_COST = 4;       // 선원 1명 모집 비용
+const CREW_COST = 12;      // 선원 1명 모집 비용
 
 // ================= 저장 =================
 // 주인공마다 저장 칸이 따로 있어요 (주앙: naval-save-v2, 블롬: naval-save-blom)
@@ -106,6 +106,14 @@ const SHIP = () => SHIPS[save.ship];
 // 강화 단계는 배를 바꿔도 그대로 옮겨 가요.
 const MAX_LV = 5, COSTS = [120, 300, 650, 1200, 2000], cost = lv => COSTS[lv] || COSTS[COSTS.length - 1];
 const shipHull = (sh, lv) => Math.round(sh.hull * (1 + 0.2*lv));
+// 강화 규칙
+//  · 대포·장전·사거리·돛: 값 2배 · 주인공이 시작한 도시의 조선소에서만 주문 · 만드는 데 ORDER_DAYS일 → 그 뒤 다시 들르면 달아 줌
+//                       배를 바꿔도 그대로. 장전·사거리는 그 배의 대포 수(문)만큼의 단계까지만 효과가 남
+//  · 선체: 아무 조선소 · 5일 걸림 · 그 배에만 남음 · 단계마다 최고 속도 -4%
+//  · 선창 개조: 큰 배만 · 10일 걸림 · 그 배에만 남음 (Space)
+const SHOP_UP = ['cannon', 'reload', 'range', 'sail'], ORDER_DAYS = [5, 12, 25, 40, 60], HULL_DAYS = 5, ROOM_DAYS = 10;
+const upCost = (k, lv) => cost(lv) * (SHOP_UP.includes(k) ? 2 : 1);
+const gunLv = k => Math.min(save.up[k], SHIP().guns);
 
 // ================= 배 안 공간: 선원 · 보급 · 짐 =================
 // 배마다 안쪽 공간(칸)이 정해져 있고, 선원 자리 · 식량과 물 · 교역 짐이 그 공간을 나눠 써요.
@@ -157,9 +165,9 @@ const seatVal = id => (typeof Crew !== 'undefined' ? Crew.val(id) : 0);
 const itemFx = k => (typeof Items !== 'undefined' ? Items.fx(k) : 0);
 const stat = {
   dmg:     () => Math.round((8 + 2*save.up.cannon) * (1 + 0.05*seatVal('gun'))),
-  reload:  () => RELOAD_P * (1 - 0.1*save.up.reload) * (1 - 0.04*seatVal('gun')),
-  range:   () => RANGE + 30*save.up.range,
-  speedMul:() => SHIP().speed * (1 + 0.08*save.up.sail) * (1 + 0.03*seatVal('nav')) * (1 + itemFx('speed')),
+  reload:  () => RELOAD_P * (1 - 0.1*gunLv('reload')) * (1 - 0.04*seatVal('gun')),
+  range:   () => RANGE + 30*gunLv('range'),
+  speedMul:() => SHIP().speed * (1 + 0.08*save.up.sail) * (1 - 0.04*save.up.hull) * (1 + 0.03*seatVal('nav')) * (1 + itemFx('speed')),
   turn:    () => SHIP().turn * (1 + 0.03*seatVal('nav')),
   guns:    () => SHIP().guns,
   hull:    () => shipHull(SHIP(), save.up.hull),
@@ -171,7 +179,7 @@ const UPG = [
   { k:'reload', nm:'장전',   ds:lv => `장전 ${(RELOAD_P*(1 - 0.1*lv)).toFixed(2)}초` },
   { k:'range',  nm:'사거리', ds:lv => `사거리 ${RANGE + 30*lv}` },
   { k:'sail',   nm:'돛',     ds:lv => `최고 속도 +${lv*8}%` },
-  { k:'hull',   nm:'선체',   ds:lv => `내구도 ${shipHull(SHIP(), lv)}` },
+  { k:'hull',   nm:'선체',   ds:lv => `내구도 ${shipHull(SHIP(), lv)}${lv ? ` · 속도 −${4*lv}%` : ''}` },
 ];
 
 // ================= 화면 도우미 =================
@@ -181,6 +189,14 @@ const $spd=$('spd'), $state=$('state'), $needle=$('needle'), $hint=$('hint'), $h
 let hintShown = true, kills = 0, toastTimer = null;
 function hideHint(){ if(hintShown){ hintShown = false; $hint.style.opacity = 0; } }
 function toast(t){ $toast.textContent = t; $toast.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(()=>$toast.style.opacity = 0, 1900); }
+// 배 위치: 측량사의 측량 능력만큼만 정확함. 측량 n → (11-n)/2도 단위로 반올림. 측량사가 없으면 ???
+function fmtPos(lat, lon){
+  const n = Math.min(10, seatVal('sur'));
+  if(n <= 0) return '위도 ??? · 경도 ???';
+  const w = 11 - n, r = c => Math.floor(2 * c / w + 0.5) * w / 2, f = v => String(Math.round(Math.abs(v) * 10) / 10);
+  const a = r(lat), o = r(lon);
+  return `${a >= 0 ? '북위' : '남위'} ${f(a)}° · ${o >= 0 ? '동경' : '서경'} ${f(o)}°`;
+}
 // 왼쪽 위 계기판: 모두 막대 + 숫자 (보급은 supply.js의 Supply.hud)
 function hudBars(pl){
   if(!pl) return;

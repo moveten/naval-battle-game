@@ -5,7 +5,7 @@
 // · 하나라도 떨어지면 배가 느려지고 선원이 줄어듦 (하나면 이틀에 1명, 둘 다면 하루에 1명)
 // · 실을 수 있는 양 = 배 안 공간 중 '보급' 칸 × 2 (config.js의 Space · 조선소 '공간 나누기')
 
-const FOOD_PRICE = 1, WATER_PRICE = 0.5, MIN_CREW = 3;
+const FOOD_PRICE = 2, WATER_PRICE = 1, MIN_CREW = 3;
 
 const Supply = {
   // 식량·물 각각의 최대치

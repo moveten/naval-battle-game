@@ -438,7 +438,7 @@ const STEPS = {
   c1_madeira: { chap:1, goal:'마데이라에 입항하기', target:{ port:'madeira' },
     onPort:{ madeira:{ scene:'c1_madeira', next:'c1_sugar' } } },
 
-  c1_sugar: { chap:1, goal:() => `설탕 12개를 리스본으로 (실은 설탕 ${cargoQ('sugar')}/12)`, target:{ port:'lisbon' },
+  c1_sugar: { chap:1, goal:() => `설탕 12개를 리스본으로 (${need('sugar', 12)})`, target:{ port:'lisbon' },
     onPort:{ lisbon:{ when:() => cargoQ('sugar') >= 12, run:'deliverSugar', scene:'c1_sugar_done', next:'c1_capeverde' } } },
 
   c1_capeverde: { chap:1, goal:'카보베르데에 입항하기', target:{ port:'capeverde' },
@@ -467,7 +467,7 @@ const STEPS = {
   c3_goa: { chap:3, goal:'고아에 입항하기', target:{ port:'goa' },
     onPort:{ goa:{ scene:'c3_goa', next:'c3_pepper' } } },
 
-  c3_pepper: { chap:3, goal:() => `후추 20개를 호르무즈의 라주 상회로 (실은 후추 ${cargoQ('pepper')}/20)`,
+  c3_pepper: { chap:3, goal:() => `후추 20개를 호르무즈의 라주 상회로 (${need('pepper', 20)})`,
     target:() => ({ port: cargoQ('pepper') >= 20 ? 'hormuz' : 'goa' }),
     onPort:{ hormuz:{ when:() => cargoQ('pepper') >= 20, run:'deliverPepper', scene:'c3_hormuz', next:'c3_raju' } } },
 
@@ -486,7 +486,7 @@ const STEPS = {
   c4_macau: { chap:4, goal:'마카오에 입항하기', target:{ port:'macau' },
     onPort:{ macau:{ scene:'c4_tiago', next:'c4_silk' } } },
 
-  c4_silk: { chap:4, goal:() => `비단 15개를 나가사키의 로드리게스 신부에게 (실은 비단 ${cargoQ('silk')}/15)`,
+  c4_silk: { chap:4, goal:() => `비단 15개를 나가사키의 로드리게스 신부에게 (${need('silk', 15)})`,
     target:() => ({ port: cargoQ('silk') >= 15 ? 'nagasaki' : 'macau' }),
     onPort:{ nagasaki:{ when:() => cargoQ('silk') >= 15, run:'deliverSilk', scene:'c4_rodrigues', next:'c4_blom' } } },
 

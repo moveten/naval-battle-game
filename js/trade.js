@@ -115,12 +115,17 @@ function buyPrice(g, portId){
 }
 function sellPrice(g, portId){
   const e = mkt(portId, g.id);
+  // 산지에 되팔면 그곳에서 사는 값(값이 오르기 전)의 85%까지만: 주계장·장비 효과가 커도 사고팔기만으로 돈이 불지 않게
+  if(isLocal(g, portId)) return Math.max(1, Math.floor(g.base * newsMul(portId, g.id) * (1 - 0.02*seatVal('pur') - itemFx('trade')) * 0.85 * (1 - e.glut)));
   const far = farFrom(g, portId);
-  let p = isLocal(g, portId) ? g.base * 0.8 : g.base * (1.15 + 2.6 * far);
+  let p = g.base * (1.15 + 2.6 * far);
   p *= (DEMAND[portId] && DEMAND[portId][g.id]) || 1;
   return Math.max(1, Math.round(p * (1 - e.glut) * newsMul(portId, g.id) * (1 + 0.02*seatVal('pur') + itemFx('trade'))));
 }
 
+// 이야기에서 교역품을 가져오라고 할 때: 그 물건을 파는 항구 (아직 부족할 때만 알려 줌)
+const whereSold = gid => GOOD[gid].from.map(id => (PORTS.find(p => p.id === id) || {}).nm || id).join('·');
+const need = (gid, n) => `${GOOD[gid].nm} ${cargoQ(gid)}/${n}${cargoQ(gid) < n ? ` · 파는 곳: ${whereSold(gid)}` : ''}`;
 const cargoUsed = () => Object.values(save.cargo).reduce((a, c) => a + c.q, 0);
 const cargoSpace = () => stat.hold() - cargoUsed();
 function addCargo(gid, q, totalCost){
@@ -158,7 +163,7 @@ function renderTrade(){
     const canBuy = bp !== null && cargoSpace() > 0 && save.gold >= bp;
     return `<div class="good">
       <div class="gInfo">
-        <div class="gName">${g.nm}${bp !== null ? '<span class="tag">특산</span>' : ''}${newsMul(p.id, g.id) !== 1 ? `<span class="tag news">📰 ${newsMul(p.id, g.id) > 1 ? '값 2배' : '값 절반'}</span>` : ''}</div>
+        <div class="gName">${g.nm}${newsMul(p.id, g.id) !== 1 ? `<span class="tag news">📰 ${newsMul(p.id, g.id) > 1 ? '값 2배' : '값 절반'}</span>` : ''}</div>
         <div class="gPrice">${bp !== null ? `살 때 <b>${bp}</b> · ` : ''}팔 때 <b class="${cls}">${sp}</b></div>
         <div class="gHold">${q ? `보유 ${q} · 평균 ${avg}` : '보유 없음'}</div>
       </div>
