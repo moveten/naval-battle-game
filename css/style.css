@@ -509,3 +509,34 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
 .cBtns{ display:flex; gap:8px; }
 .cBtns button{ flex:1; margin:0; padding:12px 8px; border-radius:10px; font:700 .95rem "Gowun Batang",serif; cursor:pointer; border:1px solid var(--line); background:rgba(243,236,217,.08); color:var(--ink); }
 .cBtns button.cDanger{ background:var(--blood); border-color:var(--blood); color:#fff; }
+
+/* ===== 주점 장면 (tavern.js) ===== */
+.tav{ position:relative; border-radius:14px; overflow:hidden; margin:0 0 10px; height:210px; border:1px solid rgba(201,162,74,.45); }
+.tav[hidden]{ display:none; }
+.tav > svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.tvChip{ position:absolute; left:10px; top:10px; padding:3px 10px; border-radius:999px; background:rgba(10,24,30,.72); color:#f3dfa0; font-size:.8rem; }
+.tvChip b{ color:#fff; }
+.tvSign{ position:absolute; left:73%; top:12px; transform:translateX(-50%); padding:5px 14px 6px; border-radius:6px; background:linear-gradient(#7a4b2a, #5a351c); border:2px solid #c9a24a; box-shadow:0 3px 8px rgba(0,0,0,.45); white-space:nowrap; }
+.tvSign:before, .tvSign:after{ content:''; position:absolute; top:-14px; width:2px; height:14px; background:#c9a24a; }
+.tvSign:before{ left:18%; } .tvSign:after{ right:18%; }
+.tvSign b{ font-size:.92rem; color:#f3dfa0; }
+.tvBubble{ position:absolute; left:12px; top:46px; width:50%; padding:9px 11px; border-radius:12px; background:#f3ecd9; color:#2a1a0c; font-size:.84rem; line-height:1.45; box-shadow:0 4px 14px rgba(0,0,0,.4); }
+.tvBubble:after{ content:''; position:absolute; right:-10px; top:30px; border:7px solid transparent; border-left:12px solid #f3ecd9; }
+.tvBubble.pop{ animation:tvPop .28s ease-out; }
+@keyframes tvPop{ 0%{ transform:scale(.92); opacity:.4; } 100%{ transform:scale(1); opacity:1; } }
+.tvOwner{ position:absolute; left:74%; top:162px; transform:translateX(-50%); white-space:nowrap; font-weight:700; font-size:1.02rem; color:#fff4d6; letter-spacing:.04em; }
+.tvOwner small{ font-size:.78rem; color:#e0bd68; font-weight:700; }
+/* 주인 아이들 모션: 숨쉬기 · 고개 까딱 · 행주질 · 두건 끝 흔들림 · 등불 깜빡임 */
+.tav .kp-body{ transform-box:fill-box; transform-origin:50% 100%; animation:kpBreath 3.4s ease-in-out infinite; }
+@keyframes kpBreath{ 0%,100%{ transform:scaleY(1); } 50%{ transform:scaleY(1.025); } }
+.tav .kp-head{ transform-box:fill-box; transform-origin:50% 100%; animation:kpHead 7s ease-in-out infinite; }
+@keyframes kpHead{ 0%,100%{ transform:translateY(0) rotate(0); } 18%{ transform:translateY(0) rotate(-4deg); } 36%{ transform:translateY(.5px) rotate(3deg); } 50%{ transform:translateY(0) rotate(0); } 64%{ transform:translateY(2px) rotate(0); } 70%{ transform:translateY(0) rotate(0); } 76%{ transform:translateY(2px) rotate(0); } 82%{ transform:translateY(0) rotate(0); } }
+.tav .kp-arm{ animation:kpWipe 5s ease-in-out infinite; }
+@keyframes kpWipe{ 0%{ transform:translateX(0); } 8%{ transform:translateX(-7px); } 16%{ transform:translateX(5px); } 24%{ transform:translateX(-7px); } 32%{ transform:translateX(5px); } 40%,100%{ transform:translateX(0); } }
+.tav .kp-tail{ transform-box:fill-box; transform-origin:0% 60%; animation:kpTail 2.4s ease-in-out infinite; }
+@keyframes kpTail{ 0%,100%{ transform:rotate(-8deg); } 50%{ transform:rotate(10deg); } }
+.tav .tv-lamp{ animation:tvLamp 3.1s steps(1) infinite; }
+@keyframes tvLamp{ 0%{ opacity:1; } 22%{ opacity:.78; } 26%{ opacity:1; } 61%{ opacity:.86; } 64%{ opacity:1; } }
+.tav .tv-glow{ animation:tvGlow 3.1s ease-in-out infinite; }
+@keyframes tvGlow{ 0%,100%{ opacity:1; } 24%{ opacity:.8; } 62%{ opacity:.9; } }
+@media (prefers-reduced-motion: reduce){ .tav *{ animation:none !important; } }

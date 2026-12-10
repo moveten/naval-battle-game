@@ -66,7 +66,7 @@ function openPort(sea, p){
   $('pName').textContent = p.nm;
   $('pOrg').textContent = p.org;
   $('pDesc').textContent = p.desc;
-  $('pRumor').hidden = true;
+  $('pRumor').hidden = true; Tavern.hide();
   $dock.hidden = true; sea.dockShown = null;
   portStatus();
   Story.onPortEnter(p, () => Side.onPort(p, () => { save.introSeen = true; persist(); portStatus(); $port.hidden = false; spaceNote(); Fate.retireAsk(p); Fate.checkTime(); })); // 본편 → 곁가지 이야기 → 항구 (은퇴·1625년)
@@ -117,8 +117,10 @@ $('pTavern').addEventListener('click', () => {
     const s = Calendar.season();
     pick = s === 'sw' ? '지금은 남서 계절풍 철이오. 동쪽이나 북쪽으로 가는 배라면 지금 떠나게.' : s === 'ne' ? '북동 계절풍이 부는 철이라 서쪽으로 돌아가기 좋다네. 동쪽으로 가려면 5월까지 기다리게.' : '바람이 바뀌는 달이오. 한 달만 기다리면 계절풍이 제대로 불 거요.';
   }
-  r.dataset.last = pick; r.textContent = `“${pick}”`; r.hidden = false;
+  r.dataset.last = pick; Tavern.show(p, pick); // 주점 장면: 주인이 말풍선으로 들려줌 (tavern.js)
 });
+// 다른 메뉴를 누르면 원래 항구 화면으로
+$port.querySelector('.menu').addEventListener('click', e => { const b = e.target.closest('button'); if(b && b.id !== 'pTavern') Tavern.hide(); }, true);
 $('pTrade').addEventListener('click', () => { $port.hidden = true; renderTrade(); $trade.hidden = false; });
 $('tClose').addEventListener('click', () => { $trade.hidden = true; portStatus(); $port.hidden = false; });
 $('pShip').addEventListener('click', () => { $port.hidden = true; shopOpen(); $shop.hidden = false; });
