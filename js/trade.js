@@ -49,6 +49,34 @@ const GOODS = [
 ];
 const GOOD = Object.fromEntries(GOODS.map(g => [g.id, g]));
 
+// 교역품 분류: 식품 · 귀중품 · 기타. 많이 사고팔면 같은 분류의 물건 값도 조금 같이 움직임 (다른 분류는 그대로)
+const CAT_NM = { food:'식품', val:'귀중품', etc:'기타' };
+const CAT = {
+  food:['wine', 'olive', 'herring', 'sugar', 'salt', 'coffee', 'pepper', 'ginger', 'cinnamon', 'rice', 'clove', 'nutmeg', 'tea'],
+  val: ['coral', 'glass', 'gold', 'ivory', 'pearl', 'ruby', 'silk', 'porcelain', 'musk', 'silver', 'lacquer', 'ginseng'],
+}; // 나머지는 기타 (모직물·화승총·주석·말·유향·면직물·쪽 염료·사슴가죽·소목·장뇌·유황·구리·일본도)
+for(const g of GOODS) g.cat = CAT.food.includes(g.id) ? 'food' : CAT.val.includes(g.id) ? 'val' : 'etc';
+const SPILL = 0.35; // 같은 분류의 다른 물건에 번지는 정도
+
+// 지역: 유럽 7 · 아프리카 8 · 서아시아(인도까지) 9 · 동남아시아 9 · 동북아시아 5
+const ZONE = {
+  lisbon:'eu', madeira:'eu', seville:'eu', algiers:'eu', venice:'eu', london:'eu', amsterdam:'eu',
+  capeverde:'af', elmina:'af', saotome:'af', luanda:'af', sofala:'af', mozambique:'af', mombasa:'af', mogadishu:'af',
+  aden:'wa', muscat:'wa', hormuz:'wa', diu:'wa', goa:'wa', cochin:'wa', colombo:'wa', masulipatnam:'wa', bengal:'wa',
+  pegu:'sea', ayutthaya:'sea', aceh:'sea', malacca:'sea', banten:'sea', brunei:'sea', ternate:'sea', banda:'sea', manila:'sea',
+  macau:'nea', yuegang:'nea', ryukyu:'nea', nagasaki:'nea', sakai:'nea',
+};
+// 교역 배율 (기본 1): 사는 값 = 원래 값 × 전세계.buy × 지역.buy, 파는 값 = 원래 값 × 전세계.sell × 지역.sell
+const MARKET = {
+  world:{ nm:'전세계',     buy:1, sell:0.91 },
+  eu:   { nm:'유럽',       buy:1, sell:1 },
+  af:   { nm:'아프리카',   buy:1, sell:1 },
+  wa:   { nm:'서아시아',   buy:1, sell:1 },
+  sea:  { nm:'동남아시아', buy:1, sell:1 },
+  nea:  { nm:'동북아시아', buy:1, sell:1 },
+};
+const mktMul = (portId, k) => MARKET.world[k] * ((MARKET[ZONE[portId]] || {})[k] ?? 1);
+
 // 특별히 비싸게 사 주는 곳 (실제 역사의 교역 흐름)
 const DEMAND = {
   lisbon:    { pepper:1.5, cinnamon:1.4, clove:1.5, nutmeg:1.5, silk:1.2, porcelain:1.3, pearl:1.2, ginger:1.3 },
@@ -109,18 +137,25 @@ function mkt(portId, gid){
   return e;
 }
 const isLocal = (g, portId) => g.from.includes(portId);
+// 시세 변동: 거래한 물건은 그대로, 같은 분류의 다른 물건은 SPILL만큼만 (다른 분류는 안 움직임)
+function moveMarket(portId, gid, key, amt, cap){
+  const cat = GOOD[gid].cat;
+  for(const g of GOODS) if(g.cat === cat){
+    const e = mkt(portId, g.id); e[key] = Math.min(cap, e[key] + amt * (g.id === gid ? 1 : SPILL));
+  }
+}
 function buyPrice(g, portId){
   if(!isLocal(g, portId)) return null;
-  return Math.max(1, Math.round(g.base * (1 + mkt(portId, g.id).scar) * newsMul(portId, g.id) * (1 - 0.02*seatVal('pur') - itemFx('trade'))));
+  return Math.max(1, Math.round(g.base * (1 + mkt(portId, g.id).scar) * newsMul(portId, g.id) * (1 - 0.02*seatVal('pur') - itemFx('trade')) * mktMul(portId, 'buy')));
 }
 function sellPrice(g, portId){
   const e = mkt(portId, g.id);
   // 산지에 되팔면 그곳에서 사는 값(값이 오르기 전)의 85%까지만: 주계장·장비 효과가 커도 사고팔기만으로 돈이 불지 않게
-  if(isLocal(g, portId)) return Math.max(1, Math.floor(g.base * newsMul(portId, g.id) * (1 - 0.02*seatVal('pur') - itemFx('trade')) * 0.85 * (1 - e.glut)));
+  if(isLocal(g, portId)) return Math.max(1, Math.floor(g.base * newsMul(portId, g.id) * (1 - 0.02*seatVal('pur') - itemFx('trade')) * Math.min(mktMul(portId, 'buy'), 1) * 0.85 * Math.min(1, mktMul(portId, 'sell')) * (1 - e.glut)));
   const far = farFrom(g, portId);
   let p = g.base * (1.15 + 2.6 * far);
   p *= (DEMAND[portId] && DEMAND[portId][g.id]) || 1;
-  return Math.max(1, Math.round(p * (1 - e.glut) * newsMul(portId, g.id) * (1 + 0.02*seatVal('pur') + itemFx('trade'))));
+  return Math.max(1, Math.round(p * (1 - e.glut) * newsMul(portId, g.id) * (1 + 0.02*seatVal('pur') + itemFx('trade')) * mktMul(portId, 'sell')));
 }
 
 // 이야기에서 교역품을 가져오라고 할 때: 그 물건을 파는 항구 (아직 부족할 때만 알려 줌)
@@ -163,7 +198,7 @@ function renderTrade(){
     const canBuy = bp !== null && cargoSpace() > 0 && save.gold >= bp;
     return `<div class="good">
       <div class="gInfo">
-        <div class="gName">${g.nm}${newsMul(p.id, g.id) !== 1 ? `<span class="tag news">📰 ${newsMul(p.id, g.id) > 1 ? '값 2배' : '값 절반'}</span>` : ''}</div>
+        <div class="gName">${g.nm}<span class="tag cat ${g.cat}">${CAT_NM[g.cat]}</span>${newsMul(p.id, g.id) !== 1 ? `<span class="tag news">📰 ${newsMul(p.id, g.id) > 1 ? '값 2배' : '값 절반'}</span>` : ''}</div>
         <div class="gPrice">${bp !== null ? `살 때 <b>${bp}</b> · ` : ''}팔 때 <b class="${cls}">${sp}</b></div>
         <div class="gHold">${q ? `보유 ${q} · 평균 ${avg}` : '보유 없음'}</div>
       </div>
@@ -184,7 +219,7 @@ function doBuy(gid, want){
   if(n > 0){
     const spent = price * n;
     save.gold -= spent; addCargo(gid, n, spent);
-    const e = mkt(p.id, gid); e.scar = Math.min(1, e.scar + 0.008 * n); // 거래 뒤 값이 오름
+    moveMarket(p.id, gid, 'scar', 0.008 * n, 1); // 거래 뒤 값이 오름 (같은 분류도 조금)
     persist(); showGold(); toast(`${g.nm} ${n}개 구입 · 개당 ${price} · -${spent} 금화`);
   }
   renderTrade();
@@ -197,7 +232,7 @@ function doSell(gid, want){
   const earned = price * n, cost = c.c / c.q * n;
   save.gold += earned; c.q -= n; c.c -= cost;
   if(c.q <= 0) delete save.cargo[gid];
-  const e = mkt(p.id, gid); e.glut = Math.min(0.6, e.glut + 0.01 * n); // 거래 뒤 값이 떨어짐
+  moveMarket(p.id, gid, 'glut', 0.01 * n, 0.6); // 거래 뒤 값이 떨어짐 (같은 분류도 조금)
   persist(); showGold();
   const profit = Math.round(earned - cost);
   toast(`${g.nm} ${n}개 판매 · 개당 ${price} · +${earned} 금화 (이익 ${profit >= 0 ? '+' : ''}${profit})`);

@@ -30,6 +30,7 @@ function portStatus(){
   const ready = seaScene().inPort && seaScene().inPort.id === homeId() && Object.values(save.orders || {}).some(o => o.ready <= save.day);
   $('pShip').textContent = ready ? '조선소 · 주문한 강화가 다 됐어요!' : '조선소 · 배와 강화'; $('pShip').classList.toggle('hot', ready);
   $('pCrew').disabled = n === 0;
+  $('pCrew').classList.toggle('hot', pl.crew < SHIP().minCrew); // 최소 선원보다 적으면 느리고 둔해짐
   renderStoryBtn();
   renderMeetBtn();
   renderSideBtn();
@@ -250,6 +251,7 @@ $('shipList').addEventListener('click', e => {
   addGold(-net); save.ship = id; save.roomLv = 0; save.up.hull = 0; buyArmed = null; layDraft = null; // 선체 강화·선창 개조는 그 배에만
   const L = Space.fitLay(sh, 0, cargoUsed());
   seaScene().applyShip(); Supply.relay(L.crew, L.sup); // 새 배가 만들어진 대로 나눔 (짐이 들어가게)
+  const pc = seaScene().player.crew; if(pc < sh.minCrew) setTimeout(() => toast(`선원이 ${sh.nm}의 최소 선원 ${sh.minCrew}명보다 적어요. 느리고 둔하니 선원을 모으세요`), 1200);
   const off = Crew.fit(); persist();
   if(off.length) setTimeout(() => toast(`자리가 줄어 ${off.map(m => CHARS[m.ch].nm).join(', ')} 쉬는 중`), 1600);
   toast(`새 배 ${sh.nm}! 선체를 새로 손봤어요`);
@@ -259,19 +261,27 @@ $('shipList').addEventListener('click', e => {
 function renderUps(){
   const p = seaScene().inPort, home = p && p.id === homeId(), hn = portNm(homeId()), sh = SHIP(), orders = save.orders || {};
   $('upInfo').textContent = `대포·장전·사거리·돛은 ${hn} 조선소에서만 주문해요. 며칠 뒤 다시 오면 달아 줘요. 배를 바꿔도 남아요. 선체 강화와 선창 개조는 그 배에만 남아요.`;
+  const used = gunUsed(), go = gunOrder();
+  // 포 강화 5칸: 대포 빨강 · 장전 연두 · 사거리 파랑 (강화한 순서가 아니라 색깔 순서), 주문 중인 칸은 반만 채움
+  const gunDots = GUN_K.map(k => `<i style="color:${GUN_COLOR[k]}">${'●'.repeat(save.up[k])}</i>`).join('')
+    + (go ? `<i style="color:${GUN_COLOR[go]}">◐</i>` : '') + '○'.repeat(Math.max(0, MAX_LV - used));
   $('upList').innerHTML = UPG.map(u => {
-    const lv = save.up[u.k], o = orders[u.k], max = lv >= MAX_LV, c = upCost(u.k, lv), shop = SHOP_UP.includes(u.k);
-    const dots = '●'.repeat(lv) + (o ? '◐' : '') + '○'.repeat(Math.max(0, MAX_LV - lv - (o ? 1 : 0)));
-    let desc = max ? u.ds(lv) : `${u.ds(lv)} → ${u.ds(lv + 1).replace(/^[^\d+−]*/, '')}`, note = '', btn, off;
+    const gun = GUN_K.includes(u.k), lv = save.up[u.k], o = orders[u.k], ulv = upLv(u.k);
+    const max = gun ? used >= MAX_LV : lv >= MAX_LV, c = upCost(u.k, ulv), shop = SHOP_UP.includes(u.k);
+    const dots = gun ? (u.k === 'cannon' ? gunDots : `<i class="gunLv" style="color:${GUN_COLOR[u.k]}">${lv}단계</i>`)
+      : '●'.repeat(lv) + (o ? '◐' : '') + '○'.repeat(Math.max(0, MAX_LV - lv - (o ? 1 : 0)));
+    let desc = lv >= MAX_LV || max ? u.ds(lv) : `${u.ds(lv)} → ${u.ds(lv + 1).replace(/^[^\d+−]*/, '')}`, note = '', btn, off;
+    if(u.k === 'cannon') note = '대포·장전·사거리는 합쳐서 5단계까지 · 한 번에 하나만 주문';
     if((u.k === 'reload' || u.k === 'range') && sh.guns < MAX_LV) note = `${sh.nm}은 대포 ${sh.guns}문이라 ${sh.guns}단계까지만 효과가 있어요`;
     if(shop){
       if(o){ const left = o.ready - save.day; btn = '주문함'; off = true;
         note = left > 0 ? `${o.lv}단계 만드는 중 · ${left}일 뒤 ${hn} 조선소에서 받아요` : `${o.lv}단계가 다 됐어요 · ${hn} 조선소에서 받아요`; }
       else if(max){ btn = '최대'; off = true; }
+      else if(gun && go){ btn = '하나만 주문'; off = true; }
       else if(!home){ btn = `${hn}에서만`; off = true; }
-      else { btn = `${c} 금화 · ${ORDER_DAYS[lv]}일`; off = save.gold < c; }
+      else { btn = `${c} 금화 · ${ORDER_DAYS[ulv]}일`; off = save.gold < c; }
     } else { btn = max ? '최대' : `${c} 금화 · ${HULL_DAYS}일`; off = max || save.gold < c; note = `이 배에만 남아요 · 보강하는 동안 ${HULL_DAYS}일이 지나요`; }
-    return `<div class="up"><div><span class="nm">${u.nm}</span><span class="lv">${dots}</span></div>
+    return `<div class="up${gun ? ' gun' : ''}"><div><span class="nm">${u.nm}</span><span class="lv">${dots}</span></div>
       <div class="ds">${desc}${note ? `<br><small>${note}</small>` : ''}</div>
       <button data-k="${u.k}" ${off ? 'disabled' : ''}>${btn}</button></div>`;
   }).join('') + roomUpRow();
@@ -295,12 +305,12 @@ $('upList').addEventListener('click', e => {
     toast(`선창을 넓혔어요 · 배 안 공간 ${Space.room()}칸 · ${ROOM_DAYS}일이 지났어요`); renderShop(); return;
   }
   const b = e.target.closest('button[data-k]'); if(!b) return;
-  const k = b.dataset.k, lv = save.up[k], c = upCost(k, lv), nm = UPG.find(u => u.k === k).nm;
-  if(lv >= MAX_LV || save.gold < c) return;
-  if(SHOP_UP.includes(k)){ // 주문: 며칠 뒤 시작 도시에서 받음
-    const p = seaScene().inPort; if(!p || p.id !== homeId() || (save.orders || {})[k]) return;
-    save.gold -= c; (save.orders ||= {})[k] = { lv:lv + 1, ready:save.day + ORDER_DAYS[lv] }; persist();
-    toast(`${nm} ${lv + 1}단계를 주문했어요 · ${ORDER_DAYS[lv]}일 뒤에 받으러 오세요`);
+  const k = b.dataset.k, lv = save.up[k], gun = GUN_K.includes(k), ulv = upLv(k), c = upCost(k, ulv), nm = UPG.find(u => u.k === k).nm;
+  if((gun ? gunUsed() : lv) >= MAX_LV || save.gold < c) return;
+  if(SHOP_UP.includes(k)){ // 주문: 며칠 뒤 시작 도시에서 받음 (포 강화는 한 번에 하나)
+    const p = seaScene().inPort; if(!p || p.id !== homeId() || (save.orders || {})[k] || (gun && gunOrder())) return;
+    save.gold -= c; (save.orders ||= {})[k] = { lv:lv + 1, ready:save.day + ORDER_DAYS[ulv] }; persist();
+    toast(`${nm} ${lv + 1}단계를 주문했어요 · ${ORDER_DAYS[ulv]}일 뒤에 받으러 오세요`);
   } else { // 선체: 바로 보강, 5일이 지남
     save.gold -= c; save.up[k]++; passDays(HULL_DAYS); seaScene().applyUpgrades();
     toast(`선체를 보강했어요 · ${HULL_DAYS}일이 지났어요`);

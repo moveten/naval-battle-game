@@ -246,6 +246,36 @@ class Sea extends Phaser.Scene {
     return Math.min(10, Math.floor(kills/2) + Math.floor(Math.hypot(x - lis.x, y - lis.y)/3500));
   }
 
+  // 해적이 자주 나오는 바다: 그 안에서는 해적이 두 배 넘게 자주 나옴
+  pirateZone(){
+    const [lon, lat] = toLonLat(this.player.img.x, this.player.img.y);
+    return PIRATE_ZONES.find(z => Math.hypot(lon - z.lon, lat - z.lat) < z.r) || null;
+  }
+  pirateMul(){ return this.pirateZone() ? 0.4 : 1; }
+  checkPirateZone(){
+    const z = this.pirateZone(), id = z ? z.nm : null;
+    if(id === this.zoneNow) return;
+    this.zoneNow = id;
+    if(z){ toast(`⚠ ${z.nm} · 해적이 자주 나오는 바다예요`); this.enemyT = Math.min(this.enemyT, 15 + Math.random()*10); }
+  }
+
+  // 항구·탐험 등으로 날이 지나면 날씨도 그만큼 흘러감 (calendar.js Calendar.add)
+  skipWeather(n){
+    const wt = this.weather, e = Events.fx(this);
+    if(wt.storm && !this.forceStorm){ wt.t -= n * DAY_SEC; if(wt.t <= 0){ wt.storm = false; wt.t = 80 + Math.random()*40; this.dark.setAlpha(0); } }
+    for(const k of ['calm', 'whale']) e[k] = Math.max(0, e[k] - n * DAY_SEC);
+    if(e.fog > 0){ e.fog = Math.max(0, e.fog - n * DAY_SEC); if(e.fog === 0) Events.fogOff(this); }
+  }
+  // 폭풍 속을 항해하면 하루마다 돛이 5~15 찢김. 부적의 행운만큼 멀쩡한 날도 있음
+  stormDays(n){
+    const pl = this.player; if(!pl || !pl.alive || !this.weather.storm) return;
+    let dmg = 0;
+    for(let i = 0; i < n; i++) if(Math.random() >= itemFx('luck')) dmg += 5 + Math.floor(Math.random() * 11);
+    if(!dmg){ this.floatText(pl.img.x, pl.img.y - 30, '돛이 버텼다!', '#bfe3ff'); return; }
+    pl.sail = Math.max(0, pl.sail - dmg); this.floatText(pl.img.x, pl.img.y - 30, `폭풍 · 돛 -${dmg}`, '#f3ecd9');
+    if(!pl.torn && pl.sail < 50){ pl.torn = true; pl.img.setTexture(pl.key + '_torn'); }
+  }
+
   spawnEnemy(){
     const p = this.player.img;
     for(let t = 0; t < 30; t++){
@@ -266,7 +296,8 @@ class Sea extends Phaser.Scene {
     const s = sh.st, img = sh.img;
     const storm = this.weather.storm;
     const windFx = 1 + (storm ? 0.35 : (this.windK || 0.25)) * Math.cos(s.heading - this.wind.a);
-    const sailPower = (0.45 + 0.55 * sh.sail/100) * (sh.isPlayer ? stat.speedMul() : 1) * windFx * Events.speedMul(this, sh.isPlayer) * (sh.isPlayer ? Supply.speedMul() : 1);
+    const cs = sh.isPlayer ? crewShort(sh.crew) : null; // 선원이 최소보다 모자라면 느리고 둔해짐
+    const sailPower = (0.45 + 0.55 * sh.sail/100) * (sh.isPlayer ? stat.speedMul() * cs.sp : 1) * windFx * Events.speedMul(this, sh.isPlayer) * (sh.isPlayer ? Supply.speedMul() : 1);
     const target = throttle * MAX_SPEED * sailPower;
     let accel;
     if(target > s.speed) accel = s.speed < 100 ? 220 : 70;
@@ -274,7 +305,7 @@ class Sea extends Phaser.Scene {
     s.speed = s.speed < target ? Math.min(target, s.speed + accel*dt) : Math.max(target, s.speed - accel*dt);
 
     const turnFactor = Phaser.Math.Clamp(Math.abs(s.speed)/60, 0.6, 1);
-    const tm = sh.isPlayer ? stat.turn() : 1; // 배 종류마다 도는 빠르기가 다름
+    const tm = sh.isPlayer ? stat.turn() * cs.tn : 1; // 배 종류마다 도는 빠르기가 다름
     s.heading = W(s.heading + (steer * 2.0 * turnFactor + spin * 1.8) * tm * dt);
 
     const f = 1 - Math.exp(-3*dt);
@@ -408,11 +439,13 @@ class Sea extends Phaser.Scene {
     if(t.torn && t.sail >= 50){ t.torn = false; t.img.setTexture(t.key); }
   }
 
+  killGold(base, t, per){ return base + per * (t.lvl || 0); } // 강한 해적일수록 보상이 큼
+
   addKill(gold, msg){
     kills++; if(kills > save.best){ save.best = kills; persist(); }
     save.kills = (save.kills || 0) + 1; // 곁가지 이야기의 '해적선 처치' 수
     addGold(gold); toast(`${msg} +${gold} 금화`);
-    this.enemyT = 50 + Math.random()*40;
+    this.enemyT = (50 + Math.random()*40) * this.pirateMul();
   }
 
   gameOver(title){
@@ -438,7 +471,7 @@ class Sea extends Phaser.Scene {
     if(t.isPlayer) this.time.delayedCall(1800, () => this.gameOver('침몰했습니다'));
     else {
       if(t.bossLabel){ t.bossLabel.destroy(); t.bossLabel = null; }
-      this.addKill(GOLD_SINK, t.bossId ? `${BOSSES[t.bossId].nm} 격침!` : '해적선 격침!'); this.repair(this.player);
+      this.addKill(this.killGold(GOLD_SINK, t, 8), t.bossId ? `${BOSSES[t.bossId].nm} 격침!` : '해적선 격침!'); this.repair(this.player);
       if(t.bossId) Story.onBossDown(t.bossId);
     }
   }
@@ -530,7 +563,7 @@ class Sea extends Phaser.Scene {
       this.floatText(e.img.x, e.img.y - 20, '나포!', '#c9a24a');
       this.tweens.add({ targets:e.img, alpha:0, duration:1200, onComplete:() => { e.img.destroy(); this.enemies = this.enemies.filter(x => x !== e); } });
       if(e.bossLabel){ e.bossLabel.destroy(); e.bossLabel = null; }
-      this.addKill(GOLD_CAPTURE, e.bossId ? `${BOSSES[e.bossId].nm} 나포!` : '나포 성공!');
+      this.addKill(this.killGold(GOLD_CAPTURE, e, 12), e.bossId ? `${BOSSES[e.bossId].nm} 나포!` : '나포 성공!');
       this.repair(pl);
       pl.crew = Math.min(pl.maxCrew, res.survivors + 3);
       this.loot();
@@ -545,7 +578,7 @@ class Sea extends Phaser.Scene {
     const near = this.ports.reduce((a, p) => Math.hypot(p.x - pl.x, p.y - pl.y) < Math.hypot(a.x - pl.x, a.y - pl.y) ? p : a);
     const pool = GOODS.filter(g => g.from.includes(near.id));
     const g = (pool.length ? pool : GOODS)[Math.floor(Math.random() * (pool.length || GOODS.length))];
-    const q = Math.min(cargoSpace(), 4 + Math.floor(Math.random() * 7));
+    const q = Math.min(cargoSpace(), 5 + Math.floor(Math.random() * 8));
     if(q <= 0){ this.time.delayedCall(1800, () => toast('짐칸이 가득 차 전리품을 못 실었다')); return; }
     addCargo(g.id, q, 0); persist();
     this.time.delayedCall(1800, () => toast(`전리품: ${g.nm} ${q}개`));
@@ -582,7 +615,7 @@ class Sea extends Phaser.Scene {
     if(this.forceStorm){ if(!wt.storm) wt.t = 0; else wt.t = Math.max(wt.t, 5); } // 이야기 폭풍: 구간을 벗어날 때까지 계속
     if(wt.t <= 0){
       wt.storm = !wt.storm;
-      wt.t = wt.storm ? 25 : 80 + Math.random()*40;
+      wt.t = wt.storm ? 6 + Math.random()*4 : 80 + Math.random()*40; // 폭풍은 6~10일 (하루마다 돛이 찢기니 짧게)
       this.tweens.add({ targets:this.dark, alpha: wt.storm ? 0.38 : 0, duration:2500 });
       if(wt.storm){ toast('⛈ 폭풍이 몰려온다!'); this.wind.target = this.wind.a + (Math.random() - 0.5)*2; }
       else toast('폭풍이 지나갔다');
@@ -657,7 +690,7 @@ class Sea extends Phaser.Scene {
     for(const sh of [pl, ...this.enemies]){ sh.reload['-1'] = Math.max(0, sh.reload['-1'] - dt); sh.reload['1'] = Math.max(0, sh.reload['1'] - dt); }
     this.enemyT -= dt;
     if(pl.alive && this.enemyT <= 0 && !this.enemies.some(e => e.alive)){
-      if(!portClose && !Story.bossZone(this) && this.spawnEnemy()) this.enemyT = 60 + Math.random()*40;
+      if(!portClose && !Story.bossZone(this) && this.spawnEnemy()) this.enemyT = (60 + Math.random()*40) * this.pirateMul();
       else this.enemyT = 5;
     }
     Story.updateSea(this);
@@ -667,6 +700,7 @@ class Sea extends Phaser.Scene {
     Events.update(this, dt);
     if(Dialog.open()) return;
     Calendar.tick(dt);
+    this.checkPirateZone();
     Calendar.showPending(this);
     if(Dialog.open()) return;
     this.updateNeutrals(dt);

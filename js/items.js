@@ -313,8 +313,9 @@ const Explore = {
   result(sea, s, deep){
     const pl = sea.player, days = deep ? DEEP_DAYS : SAFE_DAYS, st = this.st(s.id);
     Supply.day(days); Calendar.add(days);
-    st.last = save.day; st.wait = 120 + Math.floor(Math.random() * 61); persist(); sea.siteShown = null; // 4~6개월 뒤 다시
     const ok = Math.random() < this.chance(deep);
+    // 다시 탐험: 성공하면 4~6개월, 실패하면 3~4개월 뒤
+    st.last = save.day; st.wait = ok ? 120 + Math.floor(Math.random() * 61) : 90 + Math.floor(Math.random() * 31); persist(); sea.siteShown = null;
     if(!ok){
       if(!deep) return [['narr', '해안을 한참 뒤졌지만 쓸 만한 것은 나오지 않았다.'], ['sys', `${days}일이 지났다`]];
       const lost = Math.min(Math.max(0, pl.crew - 3), 1 + Math.floor(Math.random() * 2));

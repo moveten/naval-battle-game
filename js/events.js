@@ -21,6 +21,13 @@ if(!save.news) save.news = [];
 function activeNews(){ const now = Date.now(); save.news = save.news.filter(n => n.until > now); return save.news; }
 function newsMul(portId, gid){ const n = activeNews().find(n => n.port === portId && n.good === gid); return n ? n.mul : 1; }
 
+function calmer(){
+  const ids = (save.mates || []).filter(id => MATES[id]);
+  const id = (save.seats && save.seats.bos && ids.includes(save.seats.bos)) ? save.seats.bos : ids.slice().sort((a, b) => mateSk(b, 'bat') - mateSk(a, 'bat'))[0];
+  if(!id) return null;
+  const ch = MATES[id].ch;
+  return { id, ch, nm:(CHARS[ch] || {}).nm || id, sk:mateSk(id, 'bat') };
+}
 const Events = {
   // 이벤트가 바다에 남기는 효과 (초)
   fx(sea){ return sea.ev || (sea.ev = { calm:0, whale:0, fog:0 }); },
@@ -280,19 +287,22 @@ const EVENTS = {
       ];
     } },
 
+  // grumble: 선원들을 달래 줄 동료 = 갑판장 자리에 앉은 동료, 없으면 배에 탄 동료 중 전투가 가장 높은 사람
   grumble: { w:6, when:c => save.gold >= 300 && c.pl.crew >= 8,
     lines:c => {
-      const pay = c.pl.crew * 3, loss = 2 + rnd(2);
+      const pay = c.pl.crew * 3, loss = 2 + rnd(2), h = calmer();
       return [
         ['crewrep', '선장님, 짐칸엔 금이 가득한데 우리 급료는 그대로입니다.'],
         ['crewrep', '조금이라도 올려 주지 않으면 다들 생각이 있습니다.'],
         { choice:[
           { t:`급료를 더 준다 (${pay} 금화)`, reply:[{ run:() => { addGold(-pay); return [['crewrep', '역시 우리 선장님이오! 목숨 걸고 따르겠소!'], sys(`-${pay} 금화`)]; } }] },
-          { t:'마누엘과 함께 달랜다', reply:[{ run:() => {
-            if(Math.random() < 0.55) return [['manuel', '이 배의 선원은 돈보다 명예로 사는 법이다! 나으리가 그러셨듯이!'], ['crewrep', '…마누엘 영감 말이라면 믿어 보겠소.']];
+          ...(h ? [{ t:`${h.nm}와 함께 달랜다`, reply:[{ run:() => {
+            if(Math.random() < 0.35 + 0.06 * h.sk) return h.id === 'manuel'
+              ? [['manuel', '이 배의 선원은 돈보다 명예로 사는 법이다! 나으리가 그러셨듯이!'], ['crewrep', '…마누엘 영감 말이라면 믿어 보겠소.']]
+              : [[h.ch, '다들 진정해라. 다음 항구에서 선장님이 섭섭지 않게 해 주실 거다. 내가 보증하지.'], ['crewrep', `…${h.nm} 말이라면 믿어 보겠소.`]];
             c.pl.crew = Math.max(1, c.pl.crew - loss);
             return [['narr', `다음 날 아침, 작은 보트 하나와 함께 선원 ${loss}명이 사라졌다.`], sys(`선원 -${loss}`)];
-          }}]},
+          }}]}] : []),
           { t:'단호하게 거절한다', reply:[{ run:() => {
             c.pl.crew = Math.max(1, c.pl.crew - loss);
             return [['crewrep', '…알겠소.'], ['narr', `그날 밤, 선원 ${loss}명이 보트를 훔쳐 달아났다.`], sys(`선원 -${loss}`)];

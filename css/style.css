@@ -491,3 +491,12 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
 .mapBtns{ flex-wrap:wrap; justify-content:center; }
 .mapBtns button{ white-space:nowrap; }
 .qBtns button, .layBtns button{ margin:0; }
+
+/* 포 강화: 색깔 점 · 선원이 최소보다 적을 때 */
+.up .lv i{ font-style:normal; }
+.up .lv .gunLv{ font-size:.78rem; font-weight:700; letter-spacing:0; }
+#crewF.low{ background:#e8513f; }
+
+/* 교역품 분류 표시 */
+.tag.cat{ background:transparent; border:1px solid currentColor; }
+.tag.cat.food{ color:#8fd18f; } .tag.cat.val{ color:#f0c95a; } .tag.cat.etc{ color:#a9bccb; }

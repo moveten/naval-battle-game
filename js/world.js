@@ -2,6 +2,13 @@
 // 경도·위도를 화면 좌표로 바꿔서 씀 (1도 = 80픽셀)
 const LON0 = -30, LON1 = 150, LAT0 = -40, LAT1 = 60, DEG = 80;
 const WORLD_W = (LON1 - LON0) * DEG, WORLD_H = (LAT1 - LAT0) * DEG;
+// 해적이 자주 나오는 바다 (sea.js pirateZone): 경도·위도와 반지름(도)
+const PIRATE_ZONES = [
+  { nm:'희망봉 앞바다', lon:19, lat:-35.5, r:6 },
+  { nm:'아덴만', lon:47.5, lat:12.5, r:5 },
+  { nm:'말라카 해협', lon:99.5, lat:3.8, r:4.5 },
+  { nm:'펑후 제도', lon:119.6, lat:23.6, r:3.5 },
+];
 const geo = (lon, lat) => [(lon - LON0) * DEG, (LAT1 - lat) * DEG];
 const toLonLat = (x, y) => [x / DEG + LON0, LAT1 - y / DEG];
 

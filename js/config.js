@@ -5,10 +5,10 @@ const BALL_SPEED = 520;    // 포탄 속도
 const RANGE = 400;         // 기본 사거리
 const DMG = 8;             // 적 포탄 기본 피해
 const RELOAD_P = 1.6;      // 내 장전 시간
-const RELOAD_E = 2.6;      // 적 장전 시간
+const RELOAD_E = 2.4;      // 적 장전 시간
 const FRONT_BLIND = 0.45;  // 정면·꼬리 못 쏘는 각도
 const GRAPPLE_TIME = 1.5;  // 붙어 있어야 백병전
-const GOLD_SINK = 40, GOLD_CAPTURE = 70, GOLD_DISCOVER = 20;
+const GOLD_SINK = 55, GOLD_CAPTURE = 90, GOLD_DISCOVER = 20; // 해적선 격침·나포 기본 보상 (해적이 셀수록 더: sea.js killGold)
 const PORT_DOCK_R = 200;   // 이 거리 안이면 입항 가능
 const PORT_FIND_R = 400;   // 이 거리 안이면 항구 발견
 const CREW_COST = 12;      // 선원 1명 모집 비용
@@ -74,28 +74,28 @@ const HERO_ID = () => save.hero || 'joao';
 // speed·turn: 카라벨을 1로 본 비율 · guns: 한쪽 대포 수 · sold: 파는 항구 · price: 금화
 // sup: 선원이 가득일 때 식량·물로 버티는 날 수 (supply.js) · seats: 동료를 앉힐 자리 수 (crew.js)
 const SHIPS = {
-  jacht:   { nm:'야흐트', org:'Jacht', speed:0.98, turn:1.05, hull:75, hold:22, crew:12, guns:2, price:350, sup:20, seats:2,
+  jacht:   { nm:'야흐트', org:'Jacht', speed:1.04, turn:1.18, hull:75, hold:22, crew:12, guns:2, price:350, sup:20, seats:2,
     sold:['amsterdam','london'], look:{ len:64, beam:23, masts:[0.38, 0.62], sail:'square' },
     desc:'네덜란드의 작고 빠른 배. 연락과 정찰에 쓰지만, 짐칸이 작아 먼바다는 버겁다.' },
-  barca:   { nm:'바르카', org:'Barca', speed:0.92, turn:1.10, hull:80, hold:24, crew:12, guns:2, price:300, sup:18, seats:2,
+  barca:   { nm:'바르카', org:'Barca', speed:0.90, turn:1.22, hull:80, hold:24, crew:12, guns:2, price:300, sup:18, seats:2,
     sold:['lisbon','seville','madeira'], look:{ len:62, beam:24, masts:[0.45], sail:'lateen' },
     desc:'돛대 하나짜리 작은 연안선. 싸고 다루기 쉽지만, 짐칸과 식량 창고가 작아 먼바다는 버겁다.' },
-  caravel: { nm:'카라벨', org:'Caravela', speed:1.00, turn:1.00, hull:100, hold:40,  crew:20, guns:3, price:800, sup:30, seats:3,
+  caravel: { nm:'카라벨', org:'Caravela', speed:1.02, turn:1.05, hull:100, hold:40,  crew:20, guns:3, price:960, sup:30, seats:3,
     sold:['lisbon','seville','madeira','elmina','luanda','goa'], look:{ len:80, beam:30, masts:[0.36, 0.64], sail:'lateen' },
     desc:'대항해시대를 연 작고 날렵한 배. 삼각돛이라 바람을 잘 탄다.' },
-  dhow:    { nm:'다우', org:'Dhow', speed:1.08, turn:1.10, hull:85, hold:55, crew:16, guns:2, price:1400, sup:24, seats:3,
+  dhow:    { nm:'다우', org:'Dhow', speed:1.14, turn:1.10, hull:85, hold:55, crew:16, guns:2, price:1680, sup:24, seats:3,
     sold:['aden','muscat','hormuz','mogadishu','mombasa'], look:{ len:76, beam:26, masts:[0.5], sail:'lateen' },
     desc:'인도양 아랍 상인의 배. 커다란 삼각돛 하나로 가장 빠르다. 대신 약하다.' },
-  carrack: { nm:'나우', org:'Nau (Carrack)', speed:0.85, turn:0.85, hull:170, hold:95, crew:32, guns:3, price:3000, sup:45, seats:4,
+  carrack: { nm:'나우', org:'Nau (Carrack)', speed:0.80, turn:0.76, hull:170, hold:95, crew:32, guns:3, price:4500, sup:45, seats:4,
     sold:['lisbon','seville','goa','malacca'], look:{ len:96, beam:40, masts:[0.26, 0.5, 0.74], sail:'square', castle:true },
     desc:'포르투갈 인도 항로의 큰 상선. 높은 선루와 넓은 짐칸. 느리고 둔하다.' },
-  junk:    { nm:'정크선', org:'Junk', speed:0.92, turn:0.90, hull:150, hold:115, crew:26, guns:2, price:3200, sup:40, seats:4,
+  junk:    { nm:'정크선', org:'Junk', speed:0.86, turn:0.80, hull:150, hold:115, crew:26, guns:2, price:4800, sup:40, seats:4,
     sold:['macau','yuegang','ryukyu','ayutthaya'], look:{ len:92, beam:40, masts:[0.3, 0.55, 0.78], sail:'junk', flat:true },
     desc:'명나라 바다의 튼튼한 배. 대나무 살을 댄 돛과 칸막이 선창으로 짐을 많이 싣는다.' },
-  fluyt:   { nm:'플류트', org:'Fluyt', speed:0.95, turn:0.92, hull:120, hold:135, crew:18, guns:2, price:3800, sup:50, seats:3,
+  fluyt:   { nm:'플류트', org:'Fluyt', speed:0.94, turn:0.86, hull:120, hold:135, crew:18, guns:2, price:5700, sup:50, seats:3,
     sold:['amsterdam'], look:{ len:100, beam:34, masts:[0.3, 0.56, 0.8], sail:'square', narrow:true },
     desc:'몇 해 전 네덜란드에서 새로 나온 화물선. 적은 선원으로 가장 많이 싣는다. 싸움엔 약하다.' },
-  galleon: { nm:'갤리온', org:'Galeón', speed:0.90, turn:0.85, hull:230, hold:75, crew:42, guns:5, price:5200, sup:40, seats:5,
+  galleon: { nm:'갤리온', org:'Galeón', speed:0.74, turn:0.64, hull:230, hold:75, crew:42, guns:5, price:9880, sup:40, seats:5,
     sold:['seville','lisbon','manila'], look:{ len:110, beam:38, masts:[0.22, 0.42, 0.62, 0.82], sail:'square', castle:true },
     desc:'스페인 은 함대의 군함 겸 상선. 대포가 가장 많고 가장 튼튼하다.' },
 };
@@ -111,7 +111,13 @@ const shipHull = (sh, lv) => Math.round(sh.hull * (1 + 0.2*lv));
 //                       배를 바꿔도 그대로. 장전·사거리는 그 배의 대포 수(문)만큼의 단계까지만 효과가 남
 //  · 선체: 아무 조선소 · 5일 걸림 · 그 배에만 남음 · 단계마다 최고 속도 -4%
 //  · 선창 개조: 큰 배만 · 10일 걸림 · 그 배에만 남음 (Space)
-const SHOP_UP = ['cannon', 'reload', 'range', 'sail'], ORDER_DAYS = [5, 12, 25, 40, 60], HULL_DAYS = 5, ROOM_DAYS = 10;
+//  · 대포·장전·사거리는 '포' 강화 5칸을 나눠 씀 (셋을 합쳐 5단계). 값도 합친 단계로 오름. 한 번에 하나만 주문
+//    돛은 따로 (동시에 주문 가능)
+const SHOP_UP = ['cannon', 'reload', 'range', 'sail'], GUN_K = ['cannon', 'reload', 'range'], ORDER_DAYS = [5, 12, 25, 40, 60], HULL_DAYS = 5, ROOM_DAYS = 10;
+const GUN_COLOR = { cannon:'#e8513f', reload:'#5ee35e', range:'#4f9bf0' };
+const gunOrder = () => GUN_K.find(k => (save.orders || {})[k]);                       // 주문 중인 포 강화
+const gunUsed = () => GUN_K.reduce((a, k) => a + save.up[k], 0) + (gunOrder() ? 1 : 0); // 쓴 칸 (주문 중 포함)
+const upLv = k => GUN_K.includes(k) ? gunUsed() : save.up[k];                          // 값·기간을 정하는 단계
 const upCost = (k, lv) => cost(lv) * (SHOP_UP.includes(k) ? 2 : 1);
 const gunLv = k => Math.min(save.up[k], SHIP().guns);
 
@@ -127,12 +133,12 @@ const SUP_PER = 2, ROOM_COSTS = [1500, 3000];
 const ROOM = { //   칸  최소선원 최대선원 최소보급 개조단계
   jacht:   [ 36,  6, 16,  3, 0 ],
   barca:   [ 38,  6, 16,  3, 0 ],
-  caravel: [ 74, 10, 28,  5, 0 ],
-  dhow:    [ 68,  8, 22,  4, 0 ],
-  carrack: [160, 16, 44,  8, 2 ],
-  junk:    [146, 13, 36,  7, 2 ],
-  fluyt:   [144, 10, 24,  5, 2 ],
-  galleon: [170, 22, 60, 11, 2 ],
+  caravel: [ 74, 12, 28,  5, 0 ],
+  dhow:    [ 68, 10, 22,  4, 0 ],
+  carrack: [160, 22, 44,  8, 2 ],
+  junk:    [146, 18, 36,  7, 2 ],
+  fluyt:   [144, 12, 24,  5, 2 ],
+  galleon: [170, 32, 60, 11, 2 ],
 };
 for(const [id, r] of Object.entries(ROOM)) Object.assign(SHIPS[id], { room:r[0], minCrew:r[1], maxCrew:r[2], minSup:r[3], roomMax:r[4] });
 const roomOf = (sh, lv) => Math.round(sh.room * (1 + 0.05 * (lv || 0)));
@@ -159,6 +165,17 @@ if(!save.lay){
   save.lay = Space.fitLay(SHIP(), 0, Space.used());
 }
 delete save.up.crew; delete save.up.hold;
+{ // 대포·장전·사거리를 합쳐 5단계까지: 예전 저장에서 넘는 단계는 낸 값을 돌려줌
+  let back = 0; const o = save.orders || {};
+  GUN_K.filter(k => o[k]).slice(1).forEach(k => { back += upCost(k, o[k].lv - 1); delete o[k]; });
+  const over = () => GUN_K.reduce((a, k) => a + save.up[k], 0) + (gunOrder() ? 1 : 0) - MAX_LV;
+  while(over() > 0){ const k = GUN_K.slice().sort((a, b) => save.up[b] - save.up[a])[0]; back += cost(save.up[k] - 1); save.up[k]--; }
+  if(back){ save.gold += back; persist(); }
+}
+{ // 최소 선원이 늘었을 때: 선원 자리를 최소까지 올리고, 모자란 칸은 보급에서
+  const sh = SHIP(), L = save.lay;
+  if(L.crew < sh.minCrew){ L.crew = sh.minCrew; const over = L.crew + L.sup + Space.used() - Space.room(); if(over > 0) L.sup = Math.max(sh.minSup, L.sup - over); }
+}
 // 자리에 앉은 동료의 능력치 (crew.js)
 const seatVal = id => (typeof Crew !== 'undefined' ? Crew.val(id) : 0);
 // 장착한 장비의 효과 (items.js)
@@ -189,6 +206,11 @@ const $spd=$('spd'), $state=$('state'), $needle=$('needle'), $hint=$('hint'), $h
 let hintShown = true, kills = 0, toastTimer = null;
 function hideHint(){ if(hintShown){ hintShown = false; $hint.style.opacity = 0; } }
 function toast(t){ $toast.textContent = t; $toast.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(()=>$toast.style.opacity = 0, 1900); }
+// 선원이 최소 선원보다 모자라면 배를 제대로 못 몲: 최소 m명, 지금 p명 → 속도 ×(m+p)/2m, 회전 ×p/m
+function crewShort(p){
+  const m = SHIP().minCrew;
+  return p >= m ? { sp:1, tn:1 } : { sp:(m + p) / (2 * m), tn:Math.max(0.1, p / m) };
+}
 // 배 위치: 측량사의 측량 능력만큼만 정확함. 측량 n → (11-n)/2도 단위로 반올림. 측량사가 없으면 ???
 function fmtPos(lat, lon){
   const n = Math.min(10, seatVal('sur'));
@@ -205,6 +227,7 @@ function hudBars(pl){
   w('hullF', pl.hull / pl.maxHull); $('hullN').textContent = `${Math.max(0, Math.ceil(pl.hull))}/${pl.maxHull}`;
   w('sailF', pl.sail / 100);         $('sailN').textContent = `${Math.max(0, Math.ceil(pl.sail))}%`;
   w('crewF', pl.crew / pl.maxCrew);  $crew.textContent = `${pl.crew}/${pl.maxCrew}`;
+  $('crewF').classList.toggle('low', pl.crew < SHIP().minCrew); // 최소 선원보다 적으면 빨갛게
   w('cargoF', hold ? used / hold : 0); $('cargoN').textContent = `${used}/${hold}`;
   $('cargoF').classList.toggle('full', used >= hold);
 }

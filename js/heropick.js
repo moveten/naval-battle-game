@@ -16,6 +16,9 @@ function slotText(s){
   const d = new Date(DAY0 + (s.day || 0) * 864e5);
   return `${ch} · ${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월 · 금화 ${(s.gold || 0).toLocaleString()}`;
 }
+function slotPort(s){ // 이어하면 열리는 도시
+  const id = s.lastPort || HEROES[s.hero || 'joao'].start; return (PORTS.find(p => p.id === id) || {}).nm || id;
+}
 
 let titleGo = null, titleSea = null, newArmed = null;
 function showTitle(sea, go){
@@ -29,7 +32,7 @@ function showTitle(sea, go){
 function renderTitle(){
   for(const [h, k] of [['joao', 'Joao'], ['blom', 'Blom']]){
     const s = slotSave(h);
-    $(`prog${k}`).textContent = newArmed === h ? '⚠ 한 번 더 누르면 이 주인공의 진행이 지워져요' : s ? `이어서 · ${slotText(s)}` : '아직 시작하지 않았어요';
+    $(`prog${k}`).textContent = newArmed === h ? '⚠ 한 번 더 누르면 이 주인공의 진행이 지워져요' : s ? `📍 ${slotPort(s)} · ${slotText(s)}` : '아직 시작하지 않았어요';
     $(`pick${k}`).textContent = s ? '⛵ 이어하기' : '⛵ 시작하기';
     const nb = $(`new${k}`); nb.hidden = !s;
     nb.textContent = newArmed === h ? '정말 지울까요?' : '새로 시작';

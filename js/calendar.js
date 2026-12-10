@@ -43,7 +43,7 @@ const Calendar = {
   fmt(){ const [y, m, d] = this.ymd(); return `${y}년 ${m}월 ${d}일`; },
   month(){ return this.ymd()[1]; },
 
-  add(n){ save.day += n; this.checkHistory(); persist(); },
+  add(n){ save.day += n; this.checkHistory(); persist(); const sea = seaScene(); if(sea && sea.skipWeather) sea.skipWeather(n); }, // 날씨도 흘러감
 
   // 바다에 있는 동안 시간이 흐름
   tick(dt){
@@ -52,6 +52,7 @@ const Calendar = {
     const n = Math.floor(this.acc / DAY_SEC);
     this.acc -= n * DAY_SEC; save.day += n;
     Supply.day(n); // 바다에서 식량·물이 줄어듦
+    const sea = seaScene(); if(sea && sea.stormDays && !sea.inPort) sea.stormDays(n); // 폭풍 속이면 돛이 찢김
     this.checkHistory();
     if(save.day % 5 === 0) persist();
   },
