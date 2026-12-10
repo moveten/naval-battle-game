@@ -20,7 +20,7 @@ function slotPort(s){ // 이어하면 열리는 도시
   const id = s.lastPort || HEROES[s.hero || 'joao'].start; return (PORTS.find(p => p.id === id) || {}).nm || id;
 }
 
-let titleGo = null, titleSea = null, newArmed = null;
+let titleGo = null, titleSea = null;
 function showTitle(sea, go){
   titleGo = go; titleSea = sea;
   if(sea) sea.mapOpen = true; // 고르는 동안 바다를 멈춤
@@ -32,11 +32,9 @@ function showTitle(sea, go){
 function renderTitle(){
   for(const [h, k] of [['joao', 'Joao'], ['blom', 'Blom']]){
     const s = slotSave(h);
-    $(`prog${k}`).textContent = newArmed === h ? '⚠ 한 번 더 누르면 이 주인공의 진행이 지워져요' : s ? `📍 ${slotPort(s)} · ${slotText(s)}` : '아직 시작하지 않았어요';
+    $(`prog${k}`).textContent = s ? `📍 ${slotPort(s)} · ${slotText(s)}` : '아직 시작하지 않았어요';
     $(`pick${k}`).textContent = s ? '⛵ 이어하기' : '⛵ 시작하기';
-    const nb = $(`new${k}`); nb.hidden = !s;
-    nb.textContent = newArmed === h ? '정말 지울까요?' : '새로 시작';
-    nb.classList.toggle('danger', newArmed === h);
+    $(`new${k}`).hidden = !s;
   }
 }
 // 다른 주인공으로 바꾸거나 새로 시작할 때는 주소 끝에 고른 것을 적고 다시 불러옴 (config.js가 읽음)
@@ -51,8 +49,12 @@ document.querySelectorAll('#heroPick [data-a]').forEach(b => b.addEventListener(
     }
     return reloadTo('go', h);                                              // 다른 주인공 이어하기
   }
-  // 새로 시작: 진행이 있으면 한 번 더 눌러야 함
-  if(newArmed !== h){ newArmed = h; renderTitle(); return; }
-  reloadTo('new', h);
+  // 새로 시작: 진행이 있으면 팝업으로 한 번 더 물어봄
+  const other = h === 'joao' ? 'blom' : 'joao';
+  askConfirm({
+    title:`${HEROES[h].nm}의 진행을 지울까요?`,
+    text:`📍 ${slotPort(s)} · ${slotText(s)}<br><br>지우면 되돌릴 수 없어요.<br>${HEROES[other].nm}의 저장과 엔딩 모음은 그대로 남아요.`,
+    yes:'지우고 새로 시작',
+  }, () => reloadTo('new', h));
 }));
 if(save.hero === 'blom') $('piecesBtn').textContent = '📜 단서';

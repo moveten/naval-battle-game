@@ -500,3 +500,12 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
 /* 교역품 분류 표시 */
 .tag.cat{ background:transparent; border:1px solid currentColor; }
 .tag.cat.food{ color:#8fd18f; } .tag.cat.val{ color:#f0c95a; } .tag.cat.etc{ color:#a9bccb; }
+
+/* ===== 확인 팝업 (진행 지우기) ===== */
+#confirm{ z-index:80; background:rgba(4,12,16,.78); }
+.confirmSheet{ width:min(380px,92%); text-align:center; border:1px solid var(--blood); background:#0f2a36; box-shadow:0 10px 40px rgba(0,0,0,.6); }
+.cTitle{ font-size:1.15rem; font-weight:700; color:#f3dfa0; margin:4px 0 10px; }
+.cText{ font-size:.88rem; line-height:1.6; margin:0 0 16px; opacity:.92; }
+.cBtns{ display:flex; gap:8px; }
+.cBtns button{ flex:1; margin:0; padding:12px 8px; border-radius:10px; font:700 .95rem "Gowun Batang",serif; cursor:pointer; border:1px solid var(--line); background:rgba(243,236,217,.08); color:var(--ink); }
+.cBtns button.cDanger{ background:var(--blood); border-color:var(--blood); color:#fff; }

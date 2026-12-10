@@ -456,11 +456,14 @@ function renderPieces(){
 $('piecesBtn').addEventListener('click', () => { $map.hidden = true; renderPieces(); $('pieces').hidden = false; });
 $('piecesClose').addEventListener('click', () => { $('pieces').hidden = true; $map.hidden = false; drawMap(); });
 
-// 처음부터 다시 (두 번 눌러야 지워짐)
+// 처음부터 다시 (팝업으로 한 번 더 물어봄)
 let resetArmed = false;
 function resetArm(on){ resetArmed = on; $('resetBtn').textContent = on ? '정말 지울까요? 한 번 더 누르면 처음부터' : '처음부터 다시'; $('resetBtn').classList.toggle('danger', on); }
 $('resetBtn').addEventListener('click', () => {
-  if(!resetArmed){ resetArm(true); return; }
-  location.hash = 'reset=' + HERO_ID(); location.reload(); // 이 주인공 저장만 지우고 제목 화면으로
+  askConfirm({
+    title:'처음부터 다시 할까요?',
+    text:`${HEROES[HERO_ID()].nm}의 진행이 모두 지워지고 처음 화면으로 돌아가요.<br>지우면 되돌릴 수 없어요. 다른 주인공의 저장과 엔딩 모음은 그대로 남아요.`,
+    yes:'지우고 처음부터',
+  }, () => { location.hash = 'reset=' + HERO_ID(); location.reload(); }); // 이 주인공 저장만 지우고 제목 화면으로
 });
 window.addEventListener('resize', () => { if(!$map.hidden) drawMap(); });

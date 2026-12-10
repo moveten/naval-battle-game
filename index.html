@@ -69,6 +69,14 @@
 </div>
 
 <!-- 침몰 -->
+<!-- 확인 팝업: 진행을 지우는 일 (새로 시작 · 처음부터 다시) -->
+<div class="overlay" id="confirm" hidden>
+  <div class="sheet confirmSheet">
+    <p class="cTitle" id="cTitle"></p>
+    <p class="cText" id="cText"></p>
+    <div class="cBtns"><button id="cNo">취소</button><button class="cDanger" id="cYes">지우기</button></div>
+  </div>
+</div>
 <div class="overlay" id="over" hidden><p id="overTitle">침몰했습니다</p><p id="overSub"></p><button class="primary" id="again">1년 뒤 · 다시 일어서기</button></div>
 
 <!-- 항구 -->

@@ -224,6 +224,14 @@ function fmtPos(lat, lon){
   const a = r(lat), o = r(lon);
   return `${a >= 0 ? '북위' : '남위'} ${f(a)}° · ${o >= 0 ? '동경' : '서경'} ${f(o)}°`;
 }
+// 확인 팝업: askConfirm({ title, text, yes }, 확인했을 때 할 일)
+let confirmYes = null;
+function askConfirm(o, fn){
+  $('cTitle').textContent = o.title; $('cText').innerHTML = o.text; $('cYes').textContent = o.yes || '지우기';
+  confirmYes = fn; $('confirm').hidden = false;
+}
+$('cNo').addEventListener('click', () => { $('confirm').hidden = true; confirmYes = null; });
+$('cYes').addEventListener('click', () => { $('confirm').hidden = true; const f = confirmYes; confirmYes = null; if(f) f(); });
 // 왼쪽 위 계기판: 모두 막대 + 숫자 (보급은 supply.js의 Supply.hud)
 function hudBars(pl){
   if(!pl) return;
