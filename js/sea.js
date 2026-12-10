@@ -840,7 +840,9 @@ class Sea extends Phaser.Scene {
         if(!goal.boss){
           const r = (goal.zone ? 150 : 48) + Math.sin(time/250)*6;
           ug.lineStyle(3, 0xf3c95a, 0.75).strokeCircle(gx, gy, r);
-          this.goalLabel.setText(goal.nm).setPosition(gx, gy - r - 14).setVisible(!goal.zone || Math.hypot(gx - cx, gy - cy) > 120);
+          // 목표가 항구면 항구 이름이 이미 있으니 고리만 (이름이 겹쳐 보이지 않게)
+          const isPort = this.ports.some(p => p.nm === goal.nm && Math.hypot(p.x - goal.x, p.y - goal.y) < 20);
+          this.goalLabel.setText(goal.nm).setPosition(gx, gy - r - 14).setVisible(!isPort && (!goal.zone || Math.hypot(gx - cx, gy - cy) > 120));
         }
       } else {
         const a = Math.atan2(gy - cy, gx - cx), tx = Math.cos(a), ty = Math.sin(a);
