@@ -16,7 +16,21 @@ const ENDINGS = {
   secret: { hero:'blom', nm:'두 아버지의 바다', desc:'린스호턴의 메모와 해도는 재가 되었다. 섬은 다시 안개 속으로 사라졌다.' },
   jrival: { hero:'blom', nm:'숨은 장면 · 두 선장' },
   north:  { hero:'blom', nm:'숨은 장면 · 북쪽의 오두막' },
+  // 공통 엔딩 (어느 주인공이든) · 보고 나면 그 주인공 저장이 지워짐
+  bad_sea:    { hero:'all', nm:'바다에 잠든 꿈', desc:'배를 잃고 다시 일어설 밑천도 남지 않았다. 선장의 이름은 부두의 소문 속에서 잊혔다.' },
+  bad_hunger: { hero:'all', nm:'굶주린 바다', desc:'마지막 선원이 쓰러진 뒤, 배는 주인 없이 바다를 떠돌았다.' },
+  bad_time:   { hero:'all', nm:'늦어 버린 항해', desc:'1625년. 스물다섯 해가 흘렀지만 황금의 섬은 끝내 찾지 못했다.' },
+  retire:     { hero:'all', nm:'부자 선장의 은퇴', desc:'금화 10만 닢을 모아 고향 항구에 닻을 내렸다. 황금의 섬은 다른 이의 꿈으로 남겨 두었다.' },
 };
+const ENDING_ROWS = [['joao', '주앙'], ['blom', '블롬'], ['all', '공통']];
+// 공통 엔딩 대사
+const COMMON_LINES = {
+  bad_sea:    () => [['narr', '배는 가라앉았고, 다시 일어설 밑천도 남지 않았다.'], ['narr', `${HERO()}는 항구의 싸구려 여관에서 다른 배의 선원 자리를 알아보았지만, 아무도 침몰한 선장을 태우려 하지 않았다.`], ['narr', '해도 조각은 낡은 궤짝 바닥에서 바래 갔다.']],
+  bad_hunger: () => [['narr', '식량도 물도 떨어진 지 오래였다. 선원들은 하나둘 갑판에 쓰러졌다.'], ['narr', `마지막까지 키를 잡던 ${HERO()}도 끝내 눈을 감았다.`], ['narr', '몇 달 뒤, 주인 없는 배 한 척이 먼 해안에서 발견되었다.']],
+  bad_time:   () => [['narr', '1625년 새해. 처음 바다에 나선 지 스물다섯 해가 흘렀다.'], ['narr', `${HERO()}의 머리는 하얗게 세었고, 해도 조각을 맞추던 손은 떨렸다.`], ['narr', '황금의 섬은 끝내 수평선 너머에 있었다. 이제는 젊은 선장들의 이야기다.']],
+  retire:     () => [['narr', `${HERO()}는 ${portName(HEROES[HERO_ID()].start)} 언덕 위에 큰 집을 짓고, 다시는 배에 오르지 않았다.`], ['narr', '저녁마다 창가에 앉아 들어오는 배들을 세었다. 가끔은 황금의 섬 생각도 났다.'], ['narr', '…그래도 금화 10만 닢이면, 충분히 좋은 항해였다.']],
+};
+const portName = id => (PORTS.find(p => p.id === id) || {}).nm || id;
 const ENDING_NOTE = {
   joao:'안토니오 코레아는 실존 인물을 바탕으로 했지만, 게임 속 이야기는 지어낸 것이에요. 실제 안토니오는 이탈리아로 건너간 것으로 전해져요.',
   blom:'블롬과 그 가족, 코르넬리스, 야스베에, 편지는 지어낸 이야기예요. 바렌츠 원정(1596~97), 리프더호(1600), 동인도회사(1602), 바렌츠 오두막 발견(1871), 크바스트의 금은도 탐색(1639)은 실제 역사예요.',
@@ -168,12 +182,95 @@ const Ending = {
       ['날짜', Calendar.fmt()], ['항해한 날', `${days}일`], ['금화', save.gold.toLocaleString()], ['배', SHIP().nm],
     ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     const chip = ([k, e]) => `<span class="eChip${seen[k] ? ' on' : ''}${(k === kind || hid.includes(k)) ? ' now' : ''}">${seen[k] ? e.nm : '???'}</span>`;
-    $('eFound').innerHTML = ['joao', 'blom'].map(h => `<div class="eRow"><small>${HEROES[h].nm}</small>${Object.entries(ENDINGS).filter(([, e]) => e.hero === h).map(chip).join('')}</div>`).join('');
+    $('eFound').innerHTML = ENDING_ROWS.map(([h, nm]) => `<div class="eRow"><small>${nm}</small>${Object.entries(ENDINGS).filter(([, e]) => e.hero === h).map(chip).join('')}</div>`).join('');
     const n = Object.keys(ENDINGS).filter(k => seen[k]).length, all = Object.keys(ENDINGS).length;
     $('eCount').textContent = `엔딩 모음 ${n}/${all}` + (n < all ? ' · 다른 선택이나 다른 주인공으로 새 장면이 열려요' : ' · 모두 모았어요!');
     $('eNote').textContent = ENDING_NOTE[HERO_ID()];
-    resetEnd(false);
+    resetEnd(false); $('eGo').hidden = false; this.over = false;
     $('ending').hidden = false;
+  },
+
+  // 공통 엔딩: 대사 → 엔딩 화면 → 그 주인공 저장을 지움
+  common(id){
+    if(this.over) return; this.over = true;
+    const sea = seaScene(); if(sea){ sea.gasId = null; held.L = held.R = false; sea.mapOpen = true; }
+    $over.hidden = true; $port.hidden = true;
+    Dialog.playLines(COMMON_LINES[id](), () => this.showCommon(id));
+  },
+  showCommon(id){
+    this.mark([id]);
+    const seen = this.seen();
+    $('eTitle').textContent = ENDINGS[id].nm;
+    $('eDesc').textContent = ENDINGS[id].desc;
+    const days = save.day - dayOf(1600, 3, 1);
+    $('eStats').innerHTML = [['날짜', Calendar.fmt()], ['항해한 날', `${days}일`], ['금화', save.gold.toLocaleString()], ['주인공', HEROES[HERO_ID()].nm]]
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    const chip = ([k, e]) => `<span class="eChip${seen[k] ? ' on' : ''}${k === id ? ' now' : ''}">${seen[k] ? e.nm : '???'}</span>`;
+    $('eFound').innerHTML = ENDING_ROWS.map(([h, nm]) => `<div class="eRow"><small>${nm}</small>${Object.entries(ENDINGS).filter(([, e]) => e.hero === h).map(chip).join('')}</div>`).join('');
+    const n = Object.keys(ENDINGS).filter(k => seen[k]).length, all = Object.keys(ENDINGS).length;
+    $('eCount').textContent = `엔딩 모음 ${n}/${all}`;
+    $('eNote').textContent = `${HEROES[HERO_ID()].nm}의 이번 항해 기록은 지워졌어요. 처음 화면에서 새로 시작할 수 있어요.`;
+    // 저장 지우기 (다른 주인공 저장과 엔딩 모음은 남음)
+    saveLocked = true; store.del(SAVE_KEY);
+    $('eGo').hidden = true; endArmed = true; $('eRestart').textContent = '처음 화면으로'; $('eRestart').classList.remove('danger');
+    $('ending').hidden = false;
+  },
+};
+
+// ---------- 패배·굶주림 뒤 · 1625년 · 은퇴 ----------
+// 해전 패배(침몰·백병전) 또는 선원이 모두 쓰러지면:
+//  · 자유 항해 중(이야기를 다 끝낸 뒤)이거나, 금화의 10% + 장착한 장비 4가지 판 값이 800 이하면 → 공통 배드 엔딩
+//  · 아니면 1년 뒤 시작 도시에서 다시: 금화 10%, 장착한 장비 4가지만 남음. 배·짐·물건을 잃고,
+//    처음부터 함께한 동료와 이야기 동료 말고는 모두 죽음
+const Fate = {
+  free: () => ['free', 'b_free', 'c6_end', 'b_end'].includes(save.story.step),
+  keepGold: () => Math.floor(save.gold * 0.1),
+  worth(){ return this.keepGold() + Object.values(save.eq).filter(Boolean).reduce((a, id) => a + Items.sellPrice(id), 0); },
+  keepMates(){ const H = HEROES[HERO_ID()]; return save.mates.filter(id => H.mates.includes(id) || id === 'antonio' || id === 'yasube'); },
+  lost(kind, title){
+    if(this.busy || Ending.over) return; this.busy = true;
+    const sea = seaScene(); if(sea && sea.player) sea.player.alive = false;
+    const bad = kind === 'hunger' ? 'bad_hunger' : 'bad_sea';
+    if(this.free() || this.worth() <= 800){ setTimeout(() => Ending.common(bad), 900); return; }
+    const dead = save.mates.filter(id => !this.keepMates().includes(id)).map(id => CHARS[MATES[id].ch].nm);
+    $('overTitle').textContent = title || (kind === 'hunger' ? '선원이 모두 쓰러졌습니다' : '침몰했습니다');
+    $('overSub').innerHTML = `배와 짐, 가진 물건을 모두 잃었어요.${dead.length ? `<br>${dead.join(', ')}은(는) 돌아오지 못했어요.` : ''}
+      <br>1년 뒤 ${portName(HEROES[HERO_ID()].start)}에서 금화 ${this.keepGold()}와 장착한 장비만으로 다시 시작해요.`;
+    $over.hidden = false;
+  },
+  regroup(){
+    const H = HEROES[HERO_ID()], keep = this.keepMates();
+    save.dead = [...new Set([...(save.dead || []), ...save.mates.filter(id => !keep.includes(id))])];
+    save.mates = keep;
+    for(const [k, v] of Object.entries(save.seats)) if(!keep.includes(v)) delete save.seats[k];
+    save.gold = this.keepGold(); save.inv = {}; clearCargo();
+    save.sup = { food:0, water:0, w:0, h:0 };
+    save.noShip = true; save.up.hull = 0; save.roomLv = 0;
+    save.lastPort = H.start; save.day += 365; save.cond = 80;
+    const sea = seaScene(); if(sea && sea.player) sea.player.crew = 0;
+    save.crewN = 0; persist();
+    this.busy = false; $over.hidden = true;
+    sea.scene.restart();
+    setTimeout(() => this.checkTime(), 1500);
+  },
+  // 1625년이 되면 끝
+  checkTime(){
+    if(this.timeUp || Ending.over || save.day < dayOf(1625, 1, 1)) return;
+    this.timeUp = true;
+    const go = () => Dialog.open() ? setTimeout(go, 500) : Ending.common('bad_time');
+    setTimeout(go, 300);
+  },
+  // 시작 도시에서 금화 10만이면 은퇴를 물어봄 (한 번 거절하면 다시 묻지 않음)
+  retireAsk(p){
+    if(save.retireNo || Ending.over || p.id !== HEROES[HERO_ID()].start || save.gold < 100000) return false;
+    Dialog.playLines([
+      ['narr', `금고의 금화가 10만 닢을 넘었다. ${p.nm} 부두에 서니, 이제 바다를 내려놓아도 되겠다는 생각이 든다.`],
+      { choice:[
+        { t:'은퇴한다', reply:[{ run:() => { setTimeout(() => Ending.common('retire'), 50); return []; } }] },
+        { t:'아직 바다가 부른다', reply:[{ run:() => { save.retireNo = true; persist(); return [['narr', '…아직은 아니다. 수평선 너머에 볼 것이 남아 있다.']]; } }] },
+      ] },
+    ]);
+    return true;
   },
 };
 
@@ -188,5 +285,6 @@ $('eGo').addEventListener('click', () => {
 });
 $('eRestart').addEventListener('click', () => {
   if(!endArmed){ resetEnd(true); return; }
+  if(Ending.over){ location.hash = ''; location.reload(); return; } // 공통 엔딩: 저장은 이미 지움
   location.hash = 'reset=' + HERO_ID(); location.reload(); // 이 주인공 저장만 지우고 제목 화면으로
 });

@@ -7,6 +7,15 @@
 
 const FOOD_PRICE = 2, WATER_PRICE = 1, MIN_CREW = 3;
 
+// ---------- 선원 컨디션 (숨은 값 0~100, 처음 80) ----------
+// 항구에서 하루 +5 · 바다에서 맑은 날 +1, 안개 -1, 폭풍 -5 · 굶주림 하루 -25 · 해전 승리 +10
+// 탐험 성공 +5, 실패 -10 · 새 선원은 80으로 들어와 평균을 냄 · 10 이하면 날마다 선원이 쓰러짐
+const Cond = {
+  v: () => save.cond ?? 80,
+  add(n){ save.cond = Math.max(0, Math.min(100, Cond.v() + n)); },
+  hire(now, n){ if(n > 0) save.cond = Math.round((Cond.v() * Math.max(0, now) + 80 * n) / (Math.max(0, now) + n)); },
+};
+
 const Supply = {
   // 식량·물 각각의 최대치
   cap(){ return save.lay.sup * SUP_PER; },
@@ -46,12 +55,15 @@ const Supply = {
     for(let i = 0; i < n; i++){
       const u = this.use(pl.crew, lat);
       s.food = Math.max(0, s.food - u.food); s.water = Math.max(0, s.water - u.water);
-      const outs = (s.food <= 0) + (s.water <= 0);
-      if(!outs){ s.h = 0; continue; }
-      s.h += outs;
-      if(s.h >= 2 && pl.crew > MIN_CREW){
-        s.h -= 2; pl.crew--;
-        toast(`${s.water <= 0 ? '목마름' : '굶주림'}으로 선원 1명을 잃었어요 (선원 ${pl.crew}명)`);
+      // 선원 컨디션: 날씨, 굶주림
+      Cond.add(sea.weather.storm ? -5 : Events.fx(sea).fog > 0 ? -1 : 1);
+      if(this.out()) Cond.add(-25);
+      // 컨디션이 10 이하면 선원이 쓰러짐 (0명이 되면 끝: ending.js Fate)
+      if(Cond.v() <= 10 && pl.crew > 0){
+        const lost = Math.min(pl.crew, Math.max(1, Math.ceil(pl.crew * 0.1)));
+        pl.crew -= lost;
+        toast(`${this.out() ? (s.water <= 0 ? '목마름' : '굶주림') : '지친 몸'}으로 선원 ${lost}명이 쓰러졌어요 (선원 ${pl.crew}명)`);
+        if(pl.crew <= 0){ Fate.lost('hunger'); return; }
       }
     }
     this.warn(pl, lat);
@@ -60,7 +72,7 @@ const Supply = {
   // 남은 날이 줄어들면 한 번씩 알려 줌 (w: 이미 알린 단계)
   warn(pl, lat){
     const s = save.sup, d = this.daysLeft(pl.crew, lat);
-    if(this.out() && s.w < 3){ s.w = 3; toast(`⚠ ${s.water <= 0 ? '물' : '식량'}이 떨어졌어요! 배가 느려지고 선원이 줄어요. 가까운 항구로!`); }
+    if(this.out() && s.w < 3){ s.w = 3; toast(`⚠ ${s.water <= 0 ? '물' : '식량'}이 떨어졌어요! 배가 느려지고 선원들이 굶주려요. 가까운 항구로!`); }
     else if(d <= 3 && s.w < 2 && !this.out()){ s.w = 2; toast(`⚠ 보급이 ${d}일치뿐이에요!`); }
     else if(d <= 7 && s.w < 1){ s.w = 1; toast(`⚠ 보급이 ${d}일치 남았어요. 가까운 항구에 들르세요`); }
   },

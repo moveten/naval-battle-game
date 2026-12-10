@@ -53,7 +53,12 @@ try {
     if(o && o.up){ save.gold = o.gold || 0; save.best = o.best || 0; save.up = { ...save.up, ...o.up }; }
   }
 } catch(e) {}
-function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {} }
+let saveLocked = false; // 공통 엔딩 뒤에는 저장하지 않음 (그 주인공 저장을 지움)
+function persist(){
+  if(saveLocked) return;
+  try { const sea = seaScene(); if(sea && sea.player && sea.player.alive !== undefined) save.crewN = sea.player.crew; } catch(e) {} // 지금 선원 수도 저장
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {}
+}
 
 // ================= 주인공 =================
 // 새 게임을 시작할 때 고름 (heropick.js). 이야기·시작 항구·배·동료·장비가 주인공마다 다름
@@ -114,7 +119,7 @@ const shipHull = (sh, lv) => Math.round(sh.hull * (1 + 0.2*lv));
 //  · 대포·장전·사거리는 '포' 강화 5칸을 나눠 씀 (셋을 합쳐 5단계). 값도 합친 단계로 오름. 한 번에 하나만 주문
 //    돛은 따로 (동시에 주문 가능)
 const SHOP_UP = ['cannon', 'reload', 'range', 'sail'], GUN_K = ['cannon', 'reload', 'range'], ORDER_DAYS = [5, 12, 25, 40, 60], HULL_DAYS = 5, ROOM_DAYS = 10;
-const GUN_COLOR = { cannon:'#e8513f', reload:'#5ee35e', range:'#4f9bf0' };
+const GUN_COLOR = { cannon:'#c95b4a', reload:'#7ab84d', range:'#5188c7' }; // 놋쇠색(c9a24a)과 비슷한 밝기·채도
 const gunOrder = () => GUN_K.find(k => (save.orders || {})[k]);                       // 주문 중인 포 강화
 const gunUsed = () => GUN_K.reduce((a, k) => a + save.up[k], 0) + (gunOrder() ? 1 : 0); // 쓴 칸 (주문 중 포함)
 const upLv = k => GUN_K.includes(k) ? gunUsed() : save.up[k];                          // 값·기간을 정하는 단계
@@ -196,7 +201,7 @@ const UPG = [
   { k:'reload', nm:'장전',   ds:lv => `장전 ${(RELOAD_P*(1 - 0.1*lv)).toFixed(2)}초` },
   { k:'range',  nm:'사거리', ds:lv => `사거리 ${RANGE + 30*lv}` },
   { k:'sail',   nm:'돛',     ds:lv => `최고 속도 +${lv*8}%` },
-  { k:'hull',   nm:'선체',   ds:lv => `내구도 ${shipHull(SHIP(), lv)}${lv ? ` · 속도 −${4*lv}%` : ''}` },
+  { k:'hull',   nm:'선체',   ds:lv => `내구도 ${shipHull(SHIP(), lv)}${lv ? ` · 포탄 피해 −${lv} · 속도 −${4*lv}%` : ''}` },
 ];
 
 // ================= 화면 도우미 =================
@@ -211,11 +216,11 @@ function crewShort(p){
   const m = SHIP().minCrew;
   return p >= m ? { sp:1, tn:1 } : { sp:(m + p) / (2 * m), tn:Math.max(0.1, p / m) };
 }
-// 배 위치: 측량사의 측량 능력만큼만 정확함. 측량 n → (11-n)/2도 단위로 반올림. 측량사가 없으면 ???
+// 배 위치: 측량사의 측량 능력만큼만 정확함. 측량 n → (9-n)/2도 단위로 반올림 (8 이상은 0.5도). 측량사가 없으면 ???
 function fmtPos(lat, lon){
-  const n = Math.min(10, seatVal('sur'));
+  const n = Math.min(8, seatVal('sur'));
   if(n <= 0) return '위도 ??? · 경도 ???';
-  const w = 11 - n, r = c => Math.floor(2 * c / w + 0.5) * w / 2, f = v => String(Math.round(Math.abs(v) * 10) / 10);
+  const w = 9 - n, r = c => Math.floor(2 * c / w + 0.5) * w / 2, f = v => String(Math.round(Math.abs(v) * 10) / 10);
   const a = r(lat), o = r(lon);
   return `${a >= 0 ? '북위' : '남위'} ${f(a)}° · ${o >= 0 ? '동경' : '서경'} ${f(o)}°`;
 }

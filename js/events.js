@@ -128,7 +128,7 @@ const EVENTS = {
         { choice:[
           { t:`구해 준다 (${n}명)`, reply:[{ run:() => {
             const pl = c.pl, add = Math.min(n, pl.maxCrew - pl.crew);
-            pl.crew += add;
+            Cond.hire(pl.crew, add); pl.crew += add;
             if(Math.random() < 0.2){ // 해적 첩자가 섞여 있었음
               pl.hull = Math.max(1, pl.hull - 14); pl.crew = Math.max(1, pl.crew - 1);
               c.sea.cameras.main.shake(200, 0.006);
@@ -237,7 +237,7 @@ const EVENTS = {
       ];
     } },
 
-  doldrums: { w:15, when:c => Math.abs(c.lat) < 7,
+  doldrums: { w:15, when:c => Math.abs(c.lat) < 7 && !c.sea.weather.storm, // 폭풍 중에는 무풍 없음
     lines:c => [
       ['narr', '바람이 뚝 끊겼다. 돛이 힘없이 늘어지고, 바다는 거울처럼 잔잔하다.'],
       ['manuel', '적도 무풍지대입니다. 한동안은 노를 저어 기어가야 합니다.'],

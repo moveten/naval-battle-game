@@ -202,7 +202,7 @@ const SIDE = {
     steps:[{ goal:'알제에서 선원 다섯 명의 몸값 치르기 (금화 400)', port:'algiers', action:{ label:'💰 포로 선원들의 몸값 · 금화 400', cost:400 }, scene:[
       ['narr', '풀려난 선원들이 무릎을 꿇는다. "선장님 배에서 일하게 해 주십시오!"'],
     ] }],
-    reward:{ items:{ medal:1 }, fn:() => { const pl = seaScene().player, n = Math.min(5, pl.maxCrew - pl.crew); pl.crew += n; return `선원 +${n}`; } } },
+    reward:{ items:{ medal:1 }, fn:() => { const pl = seaScene().player, n = Math.min(5, pl.maxCrew - pl.crew); Cond.hire(pl.crew, n); pl.crew += n; return `선원 +${n}`; } } },
 
   deerskin: { nm:'시암의 사슴 가죽', port:'ayutthaya',
     intro:[

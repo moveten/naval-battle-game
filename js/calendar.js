@@ -43,14 +43,14 @@ const Calendar = {
   fmt(){ const [y, m, d] = this.ymd(); return `${y}년 ${m}월 ${d}일`; },
   month(){ return this.ymd()[1]; },
 
-  add(n){ save.day += n; this.checkHistory(); persist(); const sea = seaScene(); if(sea && sea.skipWeather) sea.skipWeather(n); }, // 날씨도 흘러감
+  add(n){ save.day += n; const sea = seaScene(); if(sea && sea.inPort) Cond.add(5 * n); this.checkHistory(); persist(); if(sea && sea.skipWeather) sea.skipWeather(n); Fate.checkTime(); }, // 항구에서 쉬면 컨디션 +5/일 · 날씨도 흘러감
 
   // 바다에 있는 동안 시간이 흐름
   tick(dt){
     this.acc += dt;
     if(this.acc < DAY_SEC) return;
     const n = Math.floor(this.acc / DAY_SEC);
-    this.acc -= n * DAY_SEC; save.day += n;
+    this.acc -= n * DAY_SEC; save.day += n; Fate.checkTime();
     Supply.day(n); // 바다에서 식량·물이 줄어듦
     const sea = seaScene(); if(sea && sea.stormDays && !sea.inPort) sea.stormDays(n); // 폭풍 속이면 돛이 찢김
     this.checkHistory();

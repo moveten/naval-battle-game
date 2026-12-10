@@ -61,11 +61,18 @@ const ITEMS = {
   pearl:     { nm:'흑진주', slot:'chm', g:'e', fx:{ luck:.20, trade:.04 }, ds:'남쪽 바다에서 난다는 검은 진주.' },
   thomas:    { nm:'성 토마스의 십자가', slot:'chm', g:'l', fx:{ luck:.30, hp:30 }, nosell:true, ds:'사도 토마스가 인도로 가는 길에 소코트라에 남겼다고 전해지는 십자가.' },
   // ---- 소모품 ----
-  repair:    { nm:'수리 자재', use:'repair', g:'c', price:60, shop:ALL, ds:'선체를 30% 고친다.' },
+  // ---- 보물지도 (영웅): 이것이 있어야 그 탐험지에서 전설을 찾을 수 있음 · 정해진 항구 잡화점에 한 장뿐(비쌈), 또는 다른 탐험지에서 ----
+  tmap_kibir:   { nm:'알카세르 키비르의 지도', map:'kibir', g:'e', price:3200, port:'seville', ds:'1578년 전장 어딘가에 왕의 검이 묻힌 자리를 표시한 낡은 지도.' },
+  tmap_socotra: { nm:'소코트라의 순례 지도', map:'socotra', g:'e', price:3200, port:'cochin', ds:'사도 토마스의 십자가가 남은 곳을 그린 순례자의 지도.' },
+  tmap_makran:  { nm:'마크란 성채의 설계도', map:'makran', g:'e', price:3600, port:'hormuz', ds:'무너진 페르시아 성채의 지하 통로가 그려진 양피지.' },
+  tmap_pasai:   { nm:'정화 함대의 항해도', map:'pasai', g:'e', price:3600, port:'malacca', ds:'200년 전 명나라 대함대가 무언가를 묻은 자리가 적힌 항해도.' },
+  tmap_mactan:  { nm:'마젤란 선원의 일지', map:'mactan', g:'e', price:4000, port:'manila', ds:'막탄에서 살아남은 선원이 마젤란의 물건을 숨긴 곳을 적어 둔 일지.' },
+  tmap_kumano:  { nm:'구마노 폐사찰의 그림', map:'kumano', g:'e', price:4000, port:'sakai', ds:'저주받은 칼이 봉인된 자리를 그린 오래된 절 그림.' },
+  repair:    { nm:'수리 자재', use:'repair', g:'c', price:60, shop:ALL, ds:'선체와 돛의 파손을 일부 수리한다.' },
   medicine:  { nm:'약 상자', use:'medicine', g:'u', price:150, shop:['eu', 'in', 'cn'], ds:'다친 선원 3명을 다시 일하게 한다.' },
 };
 const FX_NM = { atk:'공격', hp:'체력', speed:'속도', find:'탐험', sup:'식량·물 절약', luck:'행운', trade:'교역' };
-const fxText = it => it.use ? it.ds : Object.entries(it.fx).map(([k, v]) => k === 'hp' ? `${FX_NM[k]} ${v > 0 ? '+' : ''}${v}` : `${FX_NM[k]} +${Math.round(v*100)}%`).join(' · ');
+const fxText = it => it.use || !it.fx ? it.ds : Object.entries(it.fx).map(([k, v]) => k === 'hp' ? `${FX_NM[k]} ${v > 0 ? '+' : ''}${v}` : `${FX_NM[k]} +${Math.round(v*100)}%`).join(' · ');
 const gname = it => `<b style="color:${GRADES[it.g].col}">${it.nm}</b>`;
 
 const Items = {
@@ -92,14 +99,22 @@ const Items = {
     const sea = seaScene(), pl = sea.player, it = ITEMS[id];
     if(!this.count(id)) return;
     if(it.use === 'repair'){
-      if(pl.hull >= pl.maxHull){ toast('선체가 이미 멀쩡해요'); return; }
-      pl.hull = Math.min(pl.maxHull, pl.hull + pl.maxHull * 0.3); toast('수리 자재로 선체를 고쳤어요');
+      if(pl.hull >= pl.maxHull && pl.sail >= 100){ toast('선체와 돛이 이미 멀쩡해요'); return; }
+      const r = Items.fix(pl, 1); toast(`수리 자재로 고쳤어요 · 선체 +${r.hull} · 돛 +${r.sail}`);
     }
     if(it.use === 'medicine'){
       if(pl.crew >= pl.maxCrew){ toast('선원이 모두 멀쩡해요'); return; }
       pl.crew = Math.min(pl.maxCrew, pl.crew + 3); toast('선원 3명이 다시 일어났어요');
     }
     this.take(id);
+  },
+  // 수리 자재: 선체 +24 × 쉬는 동료 수 (일손), 돛 +20%. 바다에 떠다니는 수리 자재는 절반(k = 0.5)
+  fix(pl, k){
+    const h0 = pl.hull, s0 = pl.sail;
+    pl.hull = Math.min(pl.maxHull, pl.hull + 24 * Crew.idle() * k);
+    pl.sail = Math.min(100, pl.sail + 20 * k);
+    if(pl.torn && pl.sail >= 50){ pl.torn = false; pl.img.setTexture(pl.key); }
+    return { hull:Math.round(pl.hull - h0), sail:Math.round(pl.sail - s0) };
   },
   sellPrice(id){ const it = ITEMS[id]; if(it.nosell) return 0; return Math.floor((it.price || { c:60, u:200, r:500, e:1200, l:0 }[it.g]) * 0.4); },
 
@@ -114,7 +129,7 @@ const Items = {
   // 그 등급의 물건 하나 (전설·아버지 단검 제외, 일반 등급은 소모품도 나옴)
   rollItem(tier){
     const g = this.rollGrade(tier);
-    const pool = Object.keys(ITEMS).filter(id => ITEMS[id].g === g && id !== 'fdagger' && id !== 'bcompass');
+    const pool = Object.keys(ITEMS).filter(id => ITEMS[id].g === g && id !== 'fdagger' && id !== 'bcompass' && !ITEMS[id].map); // 보물지도는 정해진 곳에서만
     return pool[Math.floor(Math.random() * pool.length)];
   },
   // 백병전 승리 전리품: 보통 25%, 보스는 반드시 좋은 물건
@@ -132,7 +147,9 @@ let shopMode = 'buy';
 const regionOf = portId => Object.keys(REG).filter(r => REG[r].includes(portId));
 function shopItems(portId){
   const rs = regionOf(portId);
-  return Object.keys(ITEMS).filter(id => ITEMS[id].price && ITEMS[id].shop && ITEMS[id].shop.some(r => rs.includes(r)));
+  return Object.keys(ITEMS).filter(id => ITEMS[id].price && (
+    (ITEMS[id].shop && ITEMS[id].shop.some(r => rs.includes(r))) ||
+    (ITEMS[id].port === portId && Explore.mapForSale(id)))); // 보물지도: 그 항구에 한 장뿐
 }
 function renderItemShop(){
   const p = seaScene().inPort;
@@ -144,7 +161,7 @@ function renderItemShop(){
     $('isList').innerHTML = shopItems(p.id).map(id => {
       const it = ITEMS[id], c = Items.count(id) + Object.values(save.eq).filter(x => x === id).length;
       return row(id, `<button data-buy="${id}" ${save.gold < it.price ? 'disabled' : ''}>${it.price} 금화${c ? `<small>가진 것 ${c}</small>` : ''}</button>`);
-    }).join('') + '<p class="rTip">영웅·전설 등급은 가게에서 팔지 않아요. 탐험지나 백병전에서 찾아보세요.</p>';
+    }).join('') + '<p class="rTip">영웅·전설 등급은 가게에서 팔지 않아요 (보물지도만 정해진 항구에 한 장씩). 탐험지나 백병전에서 찾아보세요.</p>';
   } else {
     const ids = Object.keys(save.inv);
     $('isList').innerHTML = ids.length ? ids.map(id => {
@@ -156,7 +173,7 @@ function renderItemShop(){
 $('isTabs').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if(!b) return; shopMode = b.dataset.m; renderItemShop(); });
 $('isList').addEventListener('click', e => {
   const buy = e.target.closest('[data-buy]'), sell = e.target.closest('[data-sell]');
-  if(buy){ const it = ITEMS[buy.dataset.buy]; if(save.gold < it.price) return; addGold(-it.price); Items.add(buy.dataset.buy); toast(`${it.nm} 구입`); }
+  if(buy){ const id = buy.dataset.buy, it = ITEMS[id]; if(save.gold < it.price) return; addGold(-it.price); Items.add(id); if(it.map) Explore.gotMap(id); toast(`${it.nm} 구입`); }
   if(sell){ const id = sell.dataset.sell, v = Items.sellPrice(id); if(!v) return; Items.take(id); addGold(v); toast(`${ITEMS[id].nm} 판매 +${v} 금화`); }
   renderItemShop();
 });
@@ -206,16 +223,16 @@ const SITES = [
     hint:'아버지도 여기서 싸우셨지요… 왕의 검이 아직 어딘가 묻혀 있다는 소문이 있습니다.',
     hintB:'포르투갈 왕이 여기서 사라졌지요. 왕의 검이 아직 어딘가 묻혀 있다는 소문이 있습니다.',
     rumor:'모로코 해안, 알카세르 키비르 들판엔 아직도 그날의 칼과 갑옷이 묻혀 있다더군.' },
-  { id:'canary', nm:'카나리아 화산 동굴', lon:-16.0, lat:28.0, tier:1,
+  { id:'canary', nm:'카나리아 화산 동굴', lon:-16.0, lat:28.0, tier:1, mapDrop:'tmap_kibir',
     intro:'검은 화산암 절벽에 커다란 동굴 입구가 뚫려 있다. 옛 섬 원주민이 살던 곳이라 한다.',
     rumor:'카나리아 섬 화산 아래 옛 원주민 동굴이 있다네. 들어갔다 나온 사람은 별로 없지.' },
-  { id:'guinea', nm:'기니 해안 난파선', lon:-14.2, lat:9.5, tier:1,
+  { id:'guinea', nm:'기니 해안 난파선', lon:-14.2, lat:9.5, tier:1, mapDrop:'tmap_socotra',
     intro:'맹그로브 숲 사이에 반쯤 썩은 배 한 척이 비스듬히 박혀 있다.',
     rumor:'기니 해안 맹그로브 숲에 오래된 난파선이 박혀 있다더군.' },
   { id:'skeleton', nm:'해골 해안', lon:12.9, lat:-20.0, tier:2,
     intro:'안개 낀 사막 해안. 모래 위에 고래 뼈와 부서진 배의 갈비뼈가 하얗게 널려 있다.',
     rumor:'앙골라 남쪽 사막 해안엔 배들이 수없이 부서졌지. 해골 해안이라 부른다네.' },
-  { id:'madag', nm:'마다가스카르 옛 교역소', lon:43.9, lat:-17.0, tier:2,
+  { id:'madag', nm:'마다가스카르 옛 교역소', lon:43.9, lat:-17.0, tier:2, mapDrop:'tmap_makran',
     intro:'덩굴에 덮인 돌담. 오래전 아랍 상인들이 세운 교역소의 폐허다.',
     rumor:'마다가스카르 서쪽 해안에 아랍 상인들이 버리고 간 교역소가 있다더군.' },
   { id:'socotra', nm:'소코트라 용혈수 숲', lon:54.0, lat:12.0, tier:2, legend:'thomas',
@@ -226,17 +243,17 @@ const SITES = [
     intro:'메마른 해안 절벽 위, 무너진 페르시아 성채가 바다를 내려다본다.',
     hint:'옛 페르시아 왕을 지키던 \'불사 부대\'의 갑옷이 이 성채 지하에 있다는 이야기가 있습니다.',
     rumor:'호르무즈 동쪽 마크란 해안에 아주 오래된 페르시아 성채가 있다더군.' },
-  { id:'trinco', nm:'트링코말리 바위 신전', lon:81.8, lat:8.6, tier:2,
+  { id:'trinco', nm:'트링코말리 바위 신전', lon:81.8, lat:8.6, tier:2, mapDrop:'tmap_pasai',
     intro:'실론 동쪽 해안. 바다로 튀어나온 바위 위에 오래된 신전의 돌기둥이 서 있다.',
     rumor:'실론 동쪽 트링코말리 바위 위에 천 년 된 신전이 있다네.' },
   { id:'pasai', nm:'수마트라 정화의 비석', lon:97.3, lat:5.6, tier:3, legend:'zhenghe',
     intro:'수마트라 북쪽 해안. 이끼 낀 비석에 한자가 새겨져 있다. 200년 전 명나라 대함대가 다녀간 흔적이다.',
     hint:'정화의 함대가 이곳에 무언가를 묻었다는 이야기가 전해집니다.',
     rumor:'아체 동쪽 해안에 명나라 대함대가 세운 비석이 있다더군. 정화라던가.' },
-  { id:'borneo', nm:'보르네오 밀림의 강', lon:108.8, lat:1.5, tier:3,
+  { id:'borneo', nm:'보르네오 밀림의 강', lon:108.8, lat:1.5, tier:3, mapDrop:'tmap_mactan',
     intro:'흙탕물 강이 밀림 속으로 굽이쳐 들어간다. 강가에 해골이 걸린 긴 집이 보인다.',
     rumor:'보르네오 서쪽 강을 거슬러 가면 금과 보석이 나온다는데, 돌아온 사람이 드물지.' },
-  { id:'taiwan', nm:'타이완 해적 소굴', lon:119.9, lat:22.8, tier:3,
+  { id:'taiwan', nm:'타이완 해적 소굴', lon:119.9, lat:22.8, tier:3, mapDrop:'tmap_kumano',
     intro:'모래톱 뒤로 숨겨진 작은 만. 버려진 해적선들과 무너진 목책이 보인다.',
     rumor:'월항 동쪽 큰 섬(타이완) 남쪽에 옛 해적 두목의 소굴이 있었다더군.' },
   { id:'mactan', nm:'막탄 섬', lon:124.2, lat:9.6, tier:3, legend:'magellan',
@@ -249,7 +266,13 @@ const SITES = [
     rumor:'사카이 남쪽 구마노 산속 버려진 절에 저주받은 칼이 잠들어 있다더군.' },
 ];
 const SITE_FIND_R = 320, SITE_NEAR = 170, SITE_WAIT = 150, DEEP_DAYS = 3, SAFE_DAYS = 1; // 다시 탐험: 4~6개월 (st.wait)
-for(const s of SITES){ const [x, y] = geo(s.lon, s.lat); s.x = x; s.y = y; }
+for(const s of SITES){
+  const [x, y] = geo(s.lon, s.lat); s.x = x; s.y = y;
+  const near = PORTS.slice().sort((a, b) => Math.hypot(a.lon - s.lon, a.lat - s.lat) - Math.hypot(b.lon - s.lon, b.lat - s.lat))[0];
+  s.zone = ZONE[near.id]; // 같은 지역 항구 주점에서 소문을 들을 수 있음
+}
+// 이야기에서 들은 탐험지 (곁가지 이야기가 그곳을 말해 줌)
+const STORY_SITES = { kibir:() => !!(save.side && save.side.sebastian) };
 
 const Explore = {
   st(id){ return save.sites[id] || (save.sites[id] = {}); },
@@ -277,11 +300,15 @@ const Explore = {
   },
   // 바다에서 매 프레임: 발견, 탐험 버튼
   update(sea, pl, enemyD){
-    const r = SITE_FIND_R * (1 + 0.1*seatVal('look') + Items.fx('find')); // 파수꾼
+    // 발견: 이야기나 같은 지역 소문으로 들은 곳 + 측량사의 측량과 파수꾼의 관측을 합쳐 4 이상 + 찾는 거리 안
+    const r = SITE_FIND_R * (1 + 0.1*seatVal('look') + Items.fx('find')), eyes = seatVal('sur') + seatVal('look');
     let near = null, nd = Infinity;
     for(const s of SITES){
       const d = Math.hypot(s.x - pl.img.x, s.y - pl.img.y);
-      if(d < r && !this.st(s.id).found) this.discover(sea, s);
+      if(d < r && !this.st(s.id).found && this.heard(s)){
+        if(eyes > 3) this.discover(sea, s);
+        else if(!(sea.siteMiss || (sea.siteMiss = {}))[s.id]){ sea.siteMiss[s.id] = true; toast(`이 근처에 ${s.nm}이 있다던데… 측량사와 파수꾼의 눈이 더 필요해요 (측량+관측 4 이상)`); }
+      }
       if(d < SITE_NEAR && d < nd && this.st(s.id).found){ near = s; nd = d; }
     }
     const ok = pl.alive && near && enemyD > 600 ? near : null, key = ok ? ok.id + ':' + this.wait(ok) : null;
@@ -298,10 +325,10 @@ const Explore = {
     if(w){ toast(`얼마 전에 다 뒤졌어요. ${w}일 뒤에 다시 와 보세요`); return; }
     sea.gasId = null; held.L = held.R = false;
     const pct = d => Math.round(this.chance(d) * 100) + '%';
-    const legendLeft = s.legend && !this.st(s.id).legend;
+    const legendLeft = s.legend && !this.st(s.id).legend && this.hasMap(s); // 전설 이야기는 보물지도가 있을 때만
     Dialog.playLines([
       ['narr', s.intro],
-      ...(legendLeft ? [['manuel', save.hero === 'blom' && s.hintB ? s.hintB : s.hint]] : []),
+      ...(legendLeft ? [['manuel', save.hero === 'blom' && s.hintB ? s.hintB : s.hint], ['sys', `${ITEMS['tmap_' + s.id].nm}가 이곳을 가리키고 있다.`]] : []),
       ['sys', `깊이 탐험: ${DEEP_DAYS}일 · 성공 ${pct(true)} / 가볍게: ${SAFE_DAYS}일 · 성공 ${pct(false)}${legendLeft ? ' · 전설은 깊이 탐험해야 찾을 수 있어요' : ''}`],
       { choice:[
         { t:`깊이 들어간다 (${DEEP_DAYS}일 · 위험하지만 좋은 물건)`, reply:[{ run:() => this.result(sea, s, true) }] },
@@ -316,6 +343,7 @@ const Explore = {
     const ok = Math.random() < this.chance(deep);
     // 다시 탐험: 성공하면 4~6개월, 실패하면 3~4개월 뒤
     st.last = save.day; st.wait = ok ? 120 + Math.floor(Math.random() * 61) : 90 + Math.floor(Math.random() * 31); persist(); sea.siteShown = null;
+    Cond.add(ok ? 5 : -10); // 선원 컨디션
     if(!ok){
       if(!deep) return [['narr', '해안을 한참 뒤졌지만 쓸 만한 것은 나오지 않았다.'], ['sys', `${days}일이 지났다`]];
       const lost = Math.min(Math.max(0, pl.crew - 3), 1 + Math.floor(Math.random() * 2));
@@ -327,8 +355,8 @@ const Explore = {
     }
     // 성공
     const out = [], got = [];
-    if(deep && s.legend && !st.legend){
-      st.legend = true; persist(); Items.add(s.legend); this.draw(sea);
+    if(deep && s.legend && !st.legend && this.hasMap(s) && Math.random() < 0.5){ // 보물지도가 있으면 깊이 탐험해서 반쯤 확률로
+      st.legend = true; Items.take('tmap_' + s.id); persist(); Items.add(s.legend); this.draw(sea);
       const it = ITEMS[s.legend];
       out.push(['narr', '탐험대가 무너진 돌 틈에서 무언가를 들고 돌아왔다. 모두의 숨이 멎는다.'], ['title', `전설 · ${it.nm}`], ['narr', it.ds]);
       got.push(it.nm);
@@ -337,15 +365,29 @@ const Explore = {
       for(let i = 0; i < n; i++){ const id = Items.rollItem(s.tier + (deep ? 1 : 0)); Items.add(id); got.push(`${ITEMS[id].nm}(${GRADES[ITEMS[id].g].nm})`); }
       out.push(['narr', deep ? '탐험대가 짐을 잔뜩 지고 돌아왔다. 깊은 곳에 숨겨진 물건들이다.' : '해안 가까이에서 쓸 만한 물건을 찾아냈다.']);
     }
+    const md = s.mapDrop;
+    if(md && this.mapForSale(md) && Math.random() < (deep ? 0.35 : 0.12)){ // 다른 탐험지의 보물지도
+      Items.add(md); this.gotMap(md); got.push(`${ITEMS[md].nm}(영웅)`);
+      out.push(['narr', '돌 틈에 끼워 둔 기름 먹인 가죽 통에서, 낡은 지도 한 장이 나왔다.']);
+    }
     const gold = Math.round((20 + Math.random() * 40) * s.tier * (deep ? 2 : 1));
     addGold(gold);
     out.push(['sys', `${days}일이 지났다 · 얻은 것: ${got.join(', ')} · 금화 +${gold}`]);
     return out;
   },
   // 주점 소문: 이 항구에서 가까운 아직 못 찾은 탐험지
+  // 주점 소문: 이 항구와 같은 지역의 아직 못 찾은 탐험지 (들은 것으로 표시)
   rumor(p){
-    const left = SITES.filter(s => !this.st(s.id).found).map(s => [s, Math.hypot(s.lon - p.lon, s.lat - p.lat)]).filter(([, d]) => d < 25).sort((a, b) => a[1] - b[1]);
-    return left.length ? left[0][0].rumor : null;
+    const left = SITES.filter(s => s.zone === ZONE[p.id] && !this.st(s.id).found);
+    if(!left.length) return null;
+    const fresh = left.filter(s => !this.st(s.id).heard), s = (fresh.length ? fresh : left)[Math.floor(Math.random() * (fresh.length || left.length))];
+    this.st(s.id).heard = true; persist();
+    return s.rumor;
   },
+  heard(s){ return !!this.st(s.id).heard || !!(STORY_SITES[s.id] && STORY_SITES[s.id]()) || this.hasMap(s); },
+  hasMap(s){ return !!s.legend && Items.count('tmap_' + s.id) > 0; },
+  // 보물지도를 아직 살 수 있나: 산 적 없고, 갖고 있지 않고, 그 전설을 아직 못 찾았으면
+  mapForSale(id){ const m = ITEMS[id].map; return !(save.mapsGot || {})[id] && !Items.count(id) && !this.st(m).legend; },
+  gotMap(id){ (save.mapsGot ||= {})[id] = true; this.st(ITEMS[id].map).heard = true; persist(); },
 };
 $('exploreBtn').addEventListener('click', () => { const sea = seaScene(); if(sea.nearSite && !Dialog.open()) Explore.start(sea, sea.nearSite); });

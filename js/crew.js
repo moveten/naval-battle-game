@@ -14,16 +14,16 @@ const SEATS = [
   { id:'cook', nm:'요리사', sk:'ck',  ds:n => `식량·물 ${6*n}% 덜 먹음` },
 ];
 const SEAT = Object.fromEntries(SEATS.map(s => [s.id, s]));
-// 측량사 능력이 높을수록 위치를 촘촘히 앎: 측량 n이면 (11-n)/2도 단위 (측량사가 없으면 ???)
-const surStep = n => (11 - Math.min(10, Math.max(1, n))) / 2;
+// 측량사 능력이 높을수록 위치를 촘촘히 앎: 측량 n이면 (9-n)/2도 단위 (8 이상은 0.5도, 측량사가 없으면 ???)
+const surStep = n => (9 - Math.min(8, Math.max(1, n))) / 2;
 // 동료 능력치 = 기본 + 곁가지 이야기 보상으로 오른 만큼 (side.js)
 const mateSk = (id, k) => (MATES[id].sk[k] || 0) + (((save.mateUp || {})[id] || {})[k] || 0);
 
 // 동료 · port: 만나는 항구 · fee: 고용비 · cond: 고용 조건 · best: 처음 앉을 자리
 const MATES = {
-  manuel:  { ch:'manuel', from:'리스본', best:'nav', sk:{ nav:4, bat:2, gun:2, sur:2, trd:1, ck:1 },
+  manuel:  { ch:'manuel', from:'리스본', best:'nav', sk:{ nav:3, bat:2, gun:2, sur:2, trd:1, ck:1 },
     ds:'아버지의 옛 갑판장. 바다를 손바닥처럼 안다.' },
-  cornelis:{ ch:'cornelis', from:'암스테르담', best:'nav', sk:{ nav:4, bat:2, gun:2, sur:3, trd:1, ck:1 },
+  cornelis:{ ch:'cornelis', from:'암스테르담', best:'nav', sk:{ nav:3, bat:2, gun:2, sur:3, trd:1, ck:1 },
     ds:'바렌츠 원정에서 살아 돌아온 늙은 갑판장. 얼음 바다도 견딘 사람이다.' },
   yasube:  { ch:'yasube', from:'이즈', best:'sur', sk:{ nav:3, bat:1, gun:1, sur:4, trd:1, ck:3 },
     ds:'이즈 바다의 어부. 검은 해류(구로시오)를 잘 안다.' },
@@ -113,6 +113,7 @@ const Crew = {
     this.sync();
   },
   has: id => save.mates.includes(id),
+  idle: () => save.mates.filter(id => !Object.values(save.seats || {}).includes(id)).length, // 자리 없이 쉬는 동료 수
   max: () => SHIP().seats,
   used: () => SEATS.filter(s => save.seats[s.id]).length,
   seatOf: mateId => (SEATS.find(s => save.seats[s.id] === mateId) || {}).id,
@@ -168,7 +169,7 @@ const Crew = {
   },
 
   // 이 항구 주점에 있는, 아직 태우지 않은 동료
-  here(portId){ const e = Object.entries(MATES).find(([id, m]) => m.port === portId && !this.has(id)); return e ? e[0] : null; },
+  here(portId){ const e = Object.entries(MATES).find(([id, m]) => m.port === portId && !this.has(id) && !(save.dead || []).includes(id)); return e ? e[0] : null; }, // 죽은 동료는 다시 못 만남
 };
 
 // ---------- 주점에서 만나기 ----------

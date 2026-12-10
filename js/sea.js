@@ -107,6 +107,8 @@ class Sea extends Phaser.Scene {
     this.fx = [];
     const start = this.ports.find(p => p.id === save.lastPort) || this.ports[0];
     this.player = this.makeShip(start.x, start.y, 'ship_' + save.ship, true, 0);
+    if(save.crewN !== undefined) this.player.crew = Math.max(0, Math.min(save.crewN, this.player.maxCrew)); // 저장된 선원 수
+    this.player.img.setVisible(!save.noShip); // 배를 잃었으면 배가 없음
     this.player.st.heading = start.out; this.player.img.rotation = start.out;
     this.enemies = []; this.enemyT = 45;
     this.neutrals = []; this.forceStorm = false; Story.stormLon = null;
@@ -270,7 +272,8 @@ class Sea extends Phaser.Scene {
   stormDays(n){
     const pl = this.player; if(!pl || !pl.alive || !this.weather.storm) return;
     let dmg = 0;
-    for(let i = 0; i < n; i++) if(Math.random() >= itemFx('luck')) dmg += 5 + Math.floor(Math.random() * 11);
+    const x = pl.img.x, y = pl.img.y, stuck = Math.abs(pl.st.speed) < 15 && [[70, 0], [-70, 0], [0, 70], [0, -70]].some(([dx, dy]) => isLand(x + dx, y + dy));
+    for(let i = 0; i < n; i++) if(Math.random() >= itemFx('luck')) dmg += stuck ? 5 : 5 + Math.floor(Math.random() * 11); // 육지에 붙어 멈춰 있으면 5
     if(!dmg){ this.floatText(pl.img.x, pl.img.y - 30, '돛이 버텼다!', '#bfe3ff'); return; }
     pl.sail = Math.max(0, pl.sail - dmg); this.floatText(pl.img.x, pl.img.y - 30, `폭풍 · 돛 -${dmg}`, '#f3ecd9');
     if(!pl.torn && pl.sail < 50){ pl.torn = true; pl.img.setTexture(pl.key + '_torn'); }
@@ -418,6 +421,7 @@ class Sea extends Phaser.Scene {
   }
 
   damage(t, x, y, dmg){
+    if(t.isPlayer) dmg = Math.max(1, dmg - save.up.hull); // 선체를 보강한 만큼 포탄 피해가 줄어듦
     const r = Math.random();
     this.fx.push({ t:'flash', x, y, age:0, life:0.25 }, { t:'smoke', x, y, vx:0, vy:-10, age:0, life:1.2 });
     if(r < 0.6){ t.hull -= dmg; this.floatText(x, y, `선체 -${dmg}`, '#e8c172'); for(let i=0;i<3;i++) this.fx.push({ t:'chip', x, y, vx:(Math.random()-.5)*120, vy:(Math.random()-.5)*120, age:0, life:0.6 }); }
@@ -444,19 +448,12 @@ class Sea extends Phaser.Scene {
   addKill(gold, msg){
     kills++; if(kills > save.best){ save.best = kills; persist(); }
     save.kills = (save.kills || 0) + 1; // 곁가지 이야기의 '해적선 처치' 수
+    Cond.add(10); // 해전 승리: 선원 컨디션 +10
     addGold(gold); toast(`${msg} +${gold} 금화`);
     this.enemyT = (50 + Math.random()*40) * this.pirateMul();
   }
 
-  gameOver(title){
-    this.player.alive = false;
-    const last = this.ports.find(p => p.id === save.lastPort) || this.ports[0];
-    $('overTitle').textContent = title;
-    const lost = cargoUsed();
-    clearCargo();
-    $('overSub').textContent = `${lost ? `실었던 짐 ${lost}개를 잃었어요 · ` : ''}금화 ${save.gold} · 강화 유지 · ${last.nm}에서 다시 출항해요`;
-    $over.hidden = false;
-  }
+  gameOver(title){ Fate.lost('sea', title); } // 해전 패배 → ending.js Fate
 
   sink(t){
     t.alive = false;
@@ -613,6 +610,7 @@ class Sea extends Phaser.Scene {
     // 3) 폭풍
     const wt = this.weather; wt.t -= dt;
     if(this.forceStorm){ if(!wt.storm) wt.t = 0; else wt.t = Math.max(wt.t, 5); } // 이야기 폭풍: 구간을 벗어날 때까지 계속
+    if(wt.t <= 0 && !wt.storm && Events.fx(this).calm > 0) wt.t = 5; // 무풍 중에는 폭풍이 오지 않음
     if(wt.t <= 0){
       wt.storm = !wt.storm;
       wt.t = wt.storm ? 6 + Math.random()*4 : 80 + Math.random()*40; // 폭풍은 6~10일 (하루마다 돛이 찢기니 짧게)
@@ -660,11 +658,14 @@ class Sea extends Phaser.Scene {
       const bd = Math.hypot(b.x - pl.img.x, b.y - pl.img.y);
       if(pl.alive && bd < 42){
         this.barrels.splice(i, 1);
-        if(Math.random() < 0.6){ addGold(15); this.floatText(b.x, b.y, '+15 금화', '#c9a24a'); }
+        // 떠다니는 통: 금화 · 수리 자재(가게 것의 절반 효과) · 식량이나 물 조금
+        const roll = Math.random();
+        if(roll < 0.5){ addGold(15); this.floatText(b.x, b.y, '+15 금화', '#c9a24a'); }
+        else if(roll < 0.75){ const r = Items.fix(pl, 0.5); this.floatText(b.x, b.y, `수리 자재! 선체 +${r.hull} · 돛 +${r.sail}`, '#bfe3c0'); }
         else {
-          pl.hull = Math.min(pl.maxHull, pl.hull + pl.maxHull*0.15); pl.sail = Math.min(100, pl.sail + 20);
-          if(pl.torn && pl.sail >= 50){ pl.torn = false; pl.img.setTexture(pl.key); }
-          this.floatText(b.x, b.y, '수리 자재!', '#bfe3c0');
+          const k = Math.random() < 0.5 ? 'food' : 'water', n = Math.min(2 + Math.floor(Math.random() * 3), Supply.cap() - save.sup[k]);
+          if(n > 0) Supply.add(k, n);
+          this.floatText(b.x, b.y, n > 0 ? `${k === 'food' ? '식량' : '물'} +${n}` : `${k === 'food' ? '식량' : '물'} 통 · 창고가 가득`, '#bfe3ff');
         }
         this.fx.push({ t:'splash', x:b.x, y:b.y, age:0, life:0.7 });
         continue;

@@ -69,7 +69,7 @@ function openPort(sea, p){
   $('pRumor').hidden = true;
   $dock.hidden = true; sea.dockShown = null;
   portStatus();
-  Story.onPortEnter(p, () => Side.onPort(p, () => { save.introSeen = true; persist(); portStatus(); $port.hidden = false; spaceNote(); })); // 본편 → 곁가지 이야기 → 항구
+  Story.onPortEnter(p, () => Side.onPort(p, () => { save.introSeen = true; persist(); portStatus(); $port.hidden = false; spaceNote(); Fate.retireAsk(p); Fate.checkTime(); })); // 본편 → 곁가지 이야기 → 항구 (은퇴·1625년)
 }
 // 예전 저장으로 처음 들어왔을 때 한 번: 배 공간이 바뀐 것을 알려 줌
 function spaceNote(){
@@ -99,7 +99,7 @@ $('pRepair').addEventListener('click', () => {
 $('pCrew').addEventListener('click', () => {
   const pl = seaScene().player, n = Math.min(pl.maxCrew - pl.crew, Math.floor(save.gold / CREW_COST));
   if(n <= 0) return;
-  addGold(-n*CREW_COST); pl.crew += n; passDays(1); portStatus(); toast(`선원 ${n}명을 모았어요 · 하루가 지났어요 (${Calendar.fmt()})`);
+  addGold(-n*CREW_COST); Cond.hire(pl.crew, n); pl.crew += n; passDays(1); portStatus(); toast(`선원 ${n}명을 모았어요 · 하루가 지났어요 (${Calendar.fmt()})`);
 });
 $('pTavern').addEventListener('click', () => {
   const p = seaScene().inPort; if(!p) return;
@@ -125,6 +125,8 @@ $('pShip').addEventListener('click', () => { $port.hidden = true; shopOpen(); $s
 let leaveArmed = false;
 $('pLeave').addEventListener('click', () => {
   const sea = seaScene(), p = sea.inPort;
+  if(save.noShip){ toast('배가 없어요. 조선소에서 배를 사세요'); return; }
+  if(sea.player.crew <= 0){ toast('선원이 없어요. 선원을 모으세요'); return; }
   // 보급이 절반도 안 되면 한 번 더 물어봄
   const days = Supply.daysLeft(sea.player.crew, p ? p.lat : 0);
   if(!leaveArmed && Math.min(save.sup.food, save.sup.water) < Supply.cap() * 0.5){
@@ -136,10 +138,11 @@ $('pLeave').addEventListener('click', () => {
 
 // ---------- 조선소 (배 사고팔기 + 강화) ----------
 let shopTab = 'ships', buyArmed = null;
-const resale = () => Math.floor(SHIP().price / 2);
+const resale = () => save.noShip ? 0 : Math.floor(SHIP().price / 2); // 배를 잃었으면 되팔 배가 없음
 function shopOpen(){
   const p = seaScene().inPort;
-  shopTab = Object.entries(SHIPS).some(([id, sh]) => id !== save.ship && p && sh.sold.includes(p.id)) ? 'ships' : 'up';
+  const ready = p && p.id === homeId() && Object.values(save.orders || {}).some(o => o.ready <= save.day);
+  shopTab = save.noShip ? 'ships' : ready ? 'up' : Object.entries(SHIPS).some(([id, sh]) => id !== save.ship && p && sh.sold.includes(p.id)) ? 'ships' : 'up'; // 주문한 강화가 다 됐으면 강화 탭부터
   buyArmed = null; layDraft = null; collectOrders(); renderShop();
 }
 // 시작 도시 조선소에 다시 오면, 다 만들어진 강화를 달아 줌
@@ -217,7 +220,7 @@ function renderShips(){
   const portName = id => (PORTS.find(q => q.id === id) || {}).nm || id;
   const cmp = (v, c, txt) => `<span class="${v > c ? 'better' : v < c ? 'worse' : ''}">${txt}</span>`;
   $('shipList').innerHTML = Object.entries(SHIPS).map(([id, sh]) => {
-    const mine = id === save.ship, here = p && sh.sold.includes(p.id);
+    const mine = !save.noShip && id === save.ship, here = p && sh.sold.includes(p.id);
     const hull = shipHull(sh, 0), room = roomOf(sh, 0);
     const stats = [
       cmp(sh.speed, cur.speed, `속도 ${Math.round(sh.speed*100)}%`),
@@ -249,6 +252,7 @@ $('shipList').addEventListener('click', e => {
   const sh = SHIPS[id], net = sh.price - resale();
   if(save.gold < net || !Space.fits(sh, cargoUsed())) return;
   addGold(-net); save.ship = id; save.roomLv = 0; save.up.hull = 0; buyArmed = null; layDraft = null; // 선체 강화·선창 개조는 그 배에만
+  if(save.noShip){ save.noShip = false; seaScene().player.img.setVisible(true); } // 다시 배를 가짐
   const L = Space.fitLay(sh, 0, cargoUsed());
   seaScene().applyShip(); Supply.relay(L.crew, L.sup); // 새 배가 만들어진 대로 나눔 (짐이 들어가게)
   const pc = seaScene().player.crew; if(pc < sh.minCrew) setTimeout(() => toast(`선원이 ${sh.nm}의 최소 선원 ${sh.minCrew}명보다 적어요. 느리고 둔하니 선원을 모으세요`), 1200);
