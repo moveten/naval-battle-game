@@ -209,10 +209,13 @@ $('layRows').addEventListener('click', e => {
 $('layReset').addEventListener('click', () => { layDraft = Space.fitLay(SHIP(), save.roomLv, cargoUsed()); renderLay(); });
 $('layApply').addEventListener('click', () => {
   const fee = layFee(layDraft); if(save.gold < fee) return;
+  // 테스트 모드 켜는 조건: 모험 시작 다음날 + 처음 동료가 갑판장 + 장비를 모두 뺌
+  const testKey = save.day === dayOf(1600, 3, 1) + 1 && save.seats.bos === HEROES[HERO_ID()].mates[0] && !Object.values(save.eq || {}).some(Boolean);
   save.gold -= fee;
   const r = Supply.relay(layDraft.crew, layDraft.sup); layDraft = null; passDays(1); showGold(); hudBars(seaScene().player);
   toast(`공간을 다시 나눴어요 · 하루가 지났어요${r.left ? ` · 선원 ${r.left}명 내림` : ''}${r.back ? ` · 식량·물 +${r.back} 금화` : ''}`);
   renderShop();
+  if(testKey && !Admin.on()){ Admin.turn(true); setTimeout(() => toast('🛠 테스트 모드 ON · 세계 지도 아래에 [관리자] 버튼이 생겼어요'), 1800); }
 });
 $('shopTabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if(!b) return; shopTab = b.dataset.t; buyArmed = null; renderShop(); });
 
@@ -327,6 +330,7 @@ $('closeShop').addEventListener('click', () => { $shop.hidden = true; portStatus
 
 // ---------- 세계 지도 ----------
 function drawMap(){
+  $('adminBtn').hidden = !Admin.on(); // 테스트 모드면 [관리자] 버튼
   const sea = seaScene(), c = $('mapCanvas');
   const Wd = c.clientWidth, Ht = c.clientHeight, dpr = window.devicePixelRatio || 1;
   c.width = Wd*dpr; c.height = Ht*dpr;
@@ -478,3 +482,36 @@ $('resetBtn').addEventListener('click', () => {
   }, () => { location.hash = 'reset=' + HERO_ID(); location.reload(); }); // 이 주인공 저장만 지우고 제목 화면으로
 });
 window.addEventListener('resize', () => { if(!$map.hidden) drawMap(); });
+
+// ---------- 관리자 창 (테스트 모드에서만 · 세계 지도 아래 [관리자]) ----------
+const ADMIN_ROWS = [
+  { k:'view',    nm:'기본 시야', ds:'탐험지를 찾는 거리 (항구는 ×1.25)', fmt:v => `${v}px` },
+  { k:'daySec',  nm:'바다의 하루', ds:'바다에서 하루가 지나는 시간', fmt:v => `${v}초` },
+  { k:'knot',    nm:'순풍 속도', ds:'배 속도 100%로 바람을 등지고 갈 때', fmt:v => v == null ? '기본 (24노트)' : `${v}노트` },
+  { k:'sailDmg', nm:'돛 피해 배율', ds:'대포에 돛을 맞았을 때', fmt:v => `×${Number(v).toFixed(1)} (돛 -${Math.max(0, Math.round(12 * v))})` },
+];
+function renderAdmin(){
+  $('admBuild').textContent = `v.${BUILD}`;
+  $('admRows').innerHTML = ADMIN_ROWS.map(r => {
+    const [lo, hi, st] = ADMIN_RANGE[r.k], v = Admin.s[r.k] ?? ADMIN_DEF[r.k];
+    return `<div class="admRow"><div class="admTop"><b>${r.nm}</b><span class="admVal" id="admV_${r.k}">${r.fmt(Admin.s[r.k] ?? ADMIN_DEF[r.k])}</span></div>
+      <div class="admDs">${r.ds}</div>
+      <div class="admCtl"><input type="range" data-k="${r.k}" min="${lo}" max="${hi}" step="${st}" value="${v ?? hi}"><button class="reset" data-def="${r.k}">기본</button></div></div>`;
+  }).join('');
+}
+$('adminBtn').addEventListener('click', () => { $map.hidden = true; renderAdmin(); $('admin').hidden = false; });
+$('admRows').addEventListener('input', e => {
+  const el = e.target.closest('input[data-k]'); if(!el) return;
+  const k = el.dataset.k, v = k === 'sailDmg' ? Math.round(Number(el.value) * 10) / 10 : Number(el.value);
+  Admin.set(k, v); $('admV_' + k).textContent = ADMIN_ROWS.find(r => r.k === k).fmt(v);
+});
+$('admRows').addEventListener('click', e => {
+  const b = e.target.closest('button[data-def]'); if(!b) return;
+  delete Admin.s[b.dataset.def]; Admin.save(); renderAdmin();
+});
+$('admClose').addEventListener('click', () => { $('admin').hidden = true; $map.hidden = false; drawMap(); });
+$('admOff').addEventListener('click', () => {
+  askConfirm({ title:'테스트 모드를 끌까요?', text:'관리자 설정이 모두 원래대로 돌아가요. 다시 켜려면 처음 켤 때와 같은 방법을 써야 해요.', yes:'끄기' }, () => {
+    Admin.turn(false); $('admin').hidden = true; $map.hidden = false; drawMap(); toast('테스트 모드를 껐어요');
+  });
+});

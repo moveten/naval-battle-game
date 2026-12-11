@@ -58,3 +58,5 @@ document.querySelectorAll('#heroPick [data-a]').forEach(b => b.addEventListener(
   }, () => reloadTo('new', h));
 }));
 if(save.hero === 'blom') $('piecesBtn').textContent = '📜 단서';
+
+$('buildNo').textContent = `(v.${BUILD})`; // 제목 옆 빌드 번호 (js/version.js)

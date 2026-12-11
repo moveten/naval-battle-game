@@ -266,9 +266,9 @@ class Sea extends Phaser.Scene {
   skipWeather(n){
     const wt = this.weather, e = Events.fx(this);
     // 항구에서 지내는 동안 끝난 날씨는 화면 효과도 바로 지움 (빗금·어둠·안개)
-    if(wt.storm && !this.forceStorm){ wt.t -= n * DAY_SEC; if(wt.t <= 0){ wt.storm = false; wt.t = 80 + Math.random()*40; this.tweens.killTweensOf(this.dark); this.dark.setAlpha(0); this.stormG.clear(); if(this.inPort) toast('폭풍이 지나갔어요'); } }
-    for(const k of ['calm', 'whale']) e[k] = Math.max(0, e[k] - n * DAY_SEC);
-    if(e.fog > 0){ e.fog = Math.max(0, e.fog - n * DAY_SEC); if(e.fog === 0){ Events.fogOff(this, true); if(this.inPort) toast('안개가 걷혔어요'); } }
+    if(wt.storm && !this.forceStorm){ wt.t -= n; if(wt.t <= 0){ wt.storm = false; wt.t = 80 + Math.random()*40; this.tweens.killTweensOf(this.dark); this.dark.setAlpha(0); this.stormG.clear(); if(this.inPort) toast('폭풍이 지나갔어요'); } }
+    for(const k of ['calm', 'whale']) e[k] = Math.max(0, e[k] - n);
+    if(e.fog > 0){ e.fog = Math.max(0, e.fog - n); if(e.fog === 0){ Events.fogOff(this, true); if(this.inPort) toast('안개가 걷혔어요'); } }
   }
   // 폭풍 속에 육지 가까이 붙어 멈춰 있음 (정박): 돛이 덜 찢기고 선원도 덜 지침
   anchored(){
@@ -309,7 +309,7 @@ class Sea extends Phaser.Scene {
     const windFx = 1 + (storm ? 0.35 : (this.windK || 0.25)) * Math.cos(s.heading - this.wind.a);
     const cs = sh.isPlayer ? crewShort(sh.crew) : null; // 선원이 최소보다 모자라면 느리고 둔해짐
     const sailPower = (0.45 + 0.55 * sh.sail/100) * (sh.isPlayer ? stat.speedMul() * cs.sp : 1) * windFx * Events.speedMul(this, sh.isPlayer) * (sh.isPlayer ? Supply.speedMul() : 1);
-    const target = throttle * MAX_SPEED * sailPower;
+    const target = throttle * Admin.maxSpeed() * sailPower; // 원래 MAX_SPEED · 테스트 모드에서 순풍 노트로 바꿈
     let accel;
     if(target > s.speed) accel = s.speed < 100 ? 220 : 70;
     else accel = throttle === 0 ? 150 : 60;
@@ -433,7 +433,7 @@ class Sea extends Phaser.Scene {
     const r = Math.random();
     this.fx.push({ t:'flash', x, y, age:0, life:0.25 }, { t:'smoke', x, y, vx:0, vy:-10, age:0, life:1.2 });
     if(r < 0.6){ t.hull -= dmg; this.floatText(x, y, `선체 -${dmg}`, '#e8c172'); for(let i=0;i<3;i++) this.fx.push({ t:'chip', x, y, vx:(Math.random()-.5)*120, vy:(Math.random()-.5)*120, age:0, life:0.6 }); }
-    else if(r < 0.85){ t.sail = Math.max(0, t.sail - 12); this.floatText(x, y, '돛 -12', '#f3ecd9'); }
+    else if(r < 0.85){ const sd = Admin.sailHit(); t.sail = Math.max(0, t.sail - sd); this.floatText(x, y, `돛 -${sd}`, '#f3ecd9'); }
     else if(t.crew > 0){ t.crew -= 1; const hurt = t.isPlayer && Hurt.battle(1); this.floatText(x, y, hurt ? '선원 부상 -1' : '선원 -1', '#ff9a85'); }
     else t.hull -= dmg;
     if(!t.torn && t.sail < 50){ t.torn = true; t.img.setTexture(t.key + '_torn'); }
@@ -627,7 +627,7 @@ class Sea extends Phaser.Scene {
     this.wind.a += W(this.wind.target - this.wind.a) * Math.min(1, dt*(mon ? 0.8 : 0.3));
 
     // 3) 폭풍
-    const wt = this.weather; wt.t -= dt;
+    const wt = this.weather; wt.t -= dt / DAY_SEC; // 날씨 시간은 '날' 단위
     if(this.forceStorm){ if(!wt.storm) wt.t = 0; else wt.t = Math.max(wt.t, 5); } // 이야기 폭풍: 구간을 벗어날 때까지 계속
     if(wt.t <= 0 && !wt.storm && Events.fx(this).calm > 0) wt.t = 5; // 무풍 중에는 폭풍이 오지 않음
     const hurr = !this.forceStorm && Calendar.hurricane(plon, plat); // 허리케인 철 카리브해: 폭풍이 20~45일마다
@@ -704,7 +704,7 @@ class Sea extends Phaser.Scene {
     const quietR = crowdedSea(...toLonLat(pl.img.x, pl.img.y)) ? 300 : 1000; // 이 거리 안에 항구가 있으면 해적이 안 나옴
     for(const p of this.ports){
       const d = Math.hypot(p.x - pl.img.x, p.y - pl.img.y);
-      if(d < PORT_FIND_R * (1 + 0.1*seatVal('look') + itemFx('find'))) this.discover(p);
+      if(d < Admin.portR() * (1 + 0.1*seatVal('look') + itemFx('find'))) this.discover(p); // 원래 PORT_FIND_R
       if(d < quietR) portClose = true;
       if(d < PORT_DOCK_R && d < nearD){ near = p; nearD = d; }
       if(p.id === this.leftPort && (d > 320 || save.day > (this.leftDay ?? save.day))) this.leftPort = null; // 멀어지거나 하루가 지나면 다시 입항 가능
@@ -887,7 +887,7 @@ class Sea extends Phaser.Scene {
     }
 
     // 14) 계기판
-    $spd.textContent = Math.round(Math.hypot(s.vx, s.vy) / 12);
+    $spd.textContent = Math.round(Math.hypot(s.vx, s.vy) / KNOT_PX);
     $state.textContent = throttle > 0 ? '전속' : '정지';
     $needle.style.transform = `rotate(${s.heading*180/PI + 90}deg)`;
     $('windArrow').style.transform = `rotate(${this.wind.a*180/PI + 90}deg)`;

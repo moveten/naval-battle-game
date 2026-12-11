@@ -551,3 +551,28 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
 #condF{ background:#b9b07a; }
 #condF.low{ background:#e8513f; } #condN.low{ color:#ff9b85; }
 #condF.good{ background:#7fd0ef; } #condN.good{ color:#a8e2f7; }
+
+/* 제목 옆 빌드 번호 */
+#heroPick h2 .build{ font-size:.5em; font-weight:400; color:#c9b98a; opacity:.75; margin-left:4px; vertical-align:middle; letter-spacing:.5px; }
+/* 관리자 창 (테스트 모드) */
+.mapBtns .reset.admin{ border-color:#c9a24a; color:#f3dfa0; }
+#admin{ z-index:70; }
+.adminSheet{ width:min(420px,94%); max-height:92vh; overflow:auto; background:#0f2a36; border:1px solid #c9a24a; }
+.adminSheet h2{ margin:2px 0 10px; color:#f3dfa0; }
+.admRow{ padding:10px 0; border-top:1px solid var(--line); }
+.admTop{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.admVal{ color:#f3dfa0; font-weight:700; font-variant-numeric:tabular-nums; }
+.admDs{ font-size:.78rem; opacity:.7; margin:2px 0 6px; }
+.admCtl{ display:flex; align-items:center; gap:10px; }
+.admCtl input[type=range]{ flex:1; accent-color:#c9a24a; height:28px; }
+.admCtl .reset{ padding:6px 10px; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--ink); font:700 .8rem "Gowun Batang",serif; cursor:pointer; }
+.adminSheet .cBtns{ margin-top:12px; }
+.adminSheet .cBtns button{ flex:1; padding:11px; border-radius:12px; font:700 .9rem "Gowun Batang",serif; cursor:pointer; }
+.adminSheet .reset.danger{ border:1px solid var(--blood); background:transparent; color:#ff9a85; }
+@media (max-height:520px) and (min-width:700px){ /* 가로 화면: 두 줄씩 */
+  .adminSheet{ width:min(760px,96%); padding-top:10px; padding-bottom:10px; }
+  .adminSheet h2{ margin:0 0 4px; font-size:1.15rem; }
+  #admRows{ display:grid; grid-template-columns:1fr 1fr; column-gap:20px; }
+  .admRow{ padding:7px 0; }
+  .admDs{ margin:1px 0 3px; }
+}

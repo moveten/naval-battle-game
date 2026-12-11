@@ -1,6 +1,6 @@
 // ================= 날짜와 계절풍 =================
 // 바다에서 1초가 하루예요. 항구에 들르면 이틀이 지나요.
-const DAY_SEC = 1;
+let DAY_SEC = Admin.get('daySec'); // 바다에서 하루가 몇 초인지 (원래 1초 · 테스트 모드 관리자 창에서 바꿈)
 const DAY0 = Date.UTC(1600, 0, 1);
 const dayOf = (y, m, d) => Math.round((Date.UTC(y, m - 1, d) - DAY0) / 864e5);
 

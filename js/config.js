@@ -24,6 +24,27 @@ const store = {
   set:(k, v) => { try { localStorage.setItem(k, v); } catch(e) {} },
   del:k => { try { localStorage.removeItem(k); } catch(e) {} },
 };
+
+// ---------- 테스트 모드 · 관리자 설정 (이 기기에 하나 · 주인공 저장과 따로) ----------
+// 켜는 법: 모험 시작 다음날 + 처음 동료를 갑판장 자리에 + 장비를 모두 뺀 채로 조선소 '공간 나누기'를 하면 켜짐 (ui.js)
+// 켜져 있으면 세계 지도 아래에 [관리자] 버튼 · 끄면 모든 값이 원래대로
+const KNOT_PX = 12; // 계기판 속도: 1노트 = 초당 12픽셀
+const ADMIN_KEY = 'naval-admin';
+const ADMIN_DEF = { view:320, daySec:1, knot:null, sailDmg:1 }; // knot: 비어 있으면 원래 속도 (배 속도 100% 순풍 = 24노트)
+const ADMIN_RANGE = { view:[1, 320, 1], daySec:[1, 20, 1], knot:[10, 20, 1], sailDmg:[0.1, 2, 0.1] };
+const Admin = {
+  s: (() => { try { return JSON.parse(store.get(ADMIN_KEY)) || {}; } catch(e) { return {}; } })(),
+  on(){ return !!this.s.on; },
+  get(k){ return this.s.on && this.s[k] != null ? this.s[k] : ADMIN_DEF[k]; },
+  save(){ store.set(ADMIN_KEY, JSON.stringify(this.s)); if(typeof DAY_SEC !== 'undefined') DAY_SEC = this.get('daySec'); },
+  set(k, v){ this.s[k] = v; this.save(); },
+  turn(on){ this.s.on = on; this.save(); },
+  // 실제로 쓰는 값
+  siteR(){ return this.get('view'); },               // 탐험지 찾는 기본 거리 (원래 320)
+  portR(){ return this.get('view') * 1.25; },        // 항구 찾는 기본 거리 (원래 400)
+  maxSpeed(){ const k = this.get('knot'); return k ? k * KNOT_PX / 1.25 : MAX_SPEED; }, // 순풍(바람 +25%)에서 k노트가 되게
+  sailHit(){ return Math.max(0, Math.round(12 * this.get('sailDmg'))); }, // 포탄이 돛에 맞으면 (원래 12)
+};
 try { // 예전 저장: 주앙 칸에 블롬 저장이 들어 있으면 블롬 칸으로 옮김
   const o = JSON.parse(store.get(SLOT.joao));
   if(o && o.hero === 'blom' && !store.get(SLOT.blom)){ store.set(SLOT.blom, JSON.stringify(o)); store.del(SLOT.joao); if(!store.get('naval-active')) store.set('naval-active', 'blom'); }

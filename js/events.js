@@ -51,8 +51,9 @@ const Events = {
 
   update(sea, dt){
     const e = this.fx(sea);
-    e.calm = Math.max(0, e.calm - dt); e.whale = Math.max(0, e.whale - dt);
-    const fogWas = e.fog > 0; e.fog = Math.max(0, e.fog - dt);
+    const dd = dt / DAY_SEC; // 무풍·안개·고래는 '날' 단위로 줄어듦
+    e.calm = Math.max(0, e.calm - dd); e.whale = Math.max(0, e.whale - dd);
+    const fogWas = e.fog > 0; e.fog = Math.max(0, e.fog - dd);
     if(fogWas && e.fog === 0) this.fogOff(sea);
     if(e.fog > 0) this.fogFollow(sea);
     if(e.whale > 0) this.whaleFx(sea, dt);

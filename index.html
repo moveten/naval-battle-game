@@ -227,7 +227,7 @@
 <div class="overlay" id="heroPick" hidden>
   <div class="sheet pickSheet">
     <p class="region">대항해 1600</p>
-    <h2>황금의 섬</h2>
+    <h2>황금의 섬 <small class="build" id="buildNo"></small></h2>
     <p class="desc">누구의 이야기로 바다에 나갈까요?</p>
     <div class="pickCards">
       <div class="pickCard">
@@ -266,10 +266,21 @@
   <div class="mapHead"><b>세계 지도</b><span id="mapInfo"></span></div>
   <p class="mapSeason" id="mapSeason"></p>
   <canvas id="mapCanvas"></canvas>
-  <div class="mapBtns"><button class="primary" id="mapClose">닫기</button><button class="reset" id="piecesBtn">📜 해도 조각</button><button class="reset" id="titleBtn">🏠 주인공 바꾸기</button><button class="reset" id="resetBtn">처음부터 다시</button></div>
+  <div class="mapBtns"><button class="primary" id="mapClose">닫기</button><button class="reset" id="piecesBtn">📜 해도 조각</button><button class="reset" id="titleBtn">🏠 주인공 바꾸기</button><button class="reset" id="resetBtn">처음부터 다시</button><button class="reset admin" id="adminBtn" hidden>관리자</button></div>
+</div>
+
+<!-- 관리자 (테스트 모드에서만) -->
+<div class="overlay" id="admin" hidden>
+  <div class="sheet adminSheet">
+    <p class="region">테스트 모드 · <span id="admBuild"></span></p>
+    <h2>🛠 관리자</h2>
+    <div id="admRows"></div>
+    <div class="cBtns"><button class="reset danger" id="admOff">테스트 모드 끄기</button><button class="primary" id="admClose">닫기</button></div>
+  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+<script src="js/version.js"></script>
 <script src="js/config.js"></script>
 <script src="js/world.js"></script>
 <script src="js/nav.js"></script>
