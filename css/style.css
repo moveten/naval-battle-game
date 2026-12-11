@@ -141,6 +141,7 @@ body.duel #bhud{ display:none; }
 .gName .tag{ margin-left:6px; font-size:.7rem; padding:1px 6px; border-radius:8px; background:rgba(201,162,74,.25); color:var(--brass); vertical-align:middle; }
 .gPrice{ font-size:.82rem; } .gPrice b{ color:var(--ink); }
 .gPrice b.up{ color:#8fd18f; } .gPrice b.down{ color:#ff9a85; }
+.gPrice b.up, .gPrice b.down{ display:inline; padding:0; border:0; } /* 조선소 강화 줄(.up)의 모양이 섞이지 않게 */
 .gHold{ font-size:.75rem; opacity:.7; }
 .good button{ min-width:58px; padding:10px 8px; border-radius:10px; font-weight:700; cursor:pointer; border:1px solid var(--brass); }
 .good .buy{ background:var(--brass); color:#2a1a0c; }
@@ -499,7 +500,7 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
 
 /* 교역품 분류 표시 */
 .tag.cat{ background:transparent; border:1px solid currentColor; }
-.tag.cat.food{ color:#8fd18f; } .tag.cat.val{ color:#f0c95a; } .tag.cat.etc{ color:#a9bccb; }
+.tag.cat.food{ color:#8fd18f; } .tag.cat.lux{ color:#e89a7a; } .tag.cat.val{ color:#f0c95a; } .tag.cat.mat{ color:#c9a8e8; } .tag.cat.etc{ color:#a9bccb; }
 
 /* ===== 확인 팝업 (진행 지우기) ===== */
 #confirm{ z-index:80; background:rgba(4,12,16,.78); }

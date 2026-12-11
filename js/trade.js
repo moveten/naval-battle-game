@@ -11,7 +11,7 @@ const GOODS = [
   { id:'tin',       nm:'주석', base:10, from:['london'] },
   { id:'coral',     nm:'산호', base:30, from:['algiers','venice'] },
   // 아프리카
-  { id:'sugar',     nm:'설탕',   base:10, from:['madeira','saotome'] },
+  { id:'sugar',     nm:'설탕',   base:10, from:['madeira','saotome','pernambuco','santodomingo'] },
   { id:'salt',      nm:'소금',   base:5,  from:['capeverde'] },
   { id:'gold',      nm:'금',     base:60, from:['elmina','sofala'] },
   { id:'ivory',     nm:'상아',   base:30, from:['luanda','mozambique','mombasa','sofala','mogadishu'] },
@@ -24,7 +24,7 @@ const GOODS = [
   { id:'cotton',    nm:'면직물', base:14, from:['goa','diu','masulipatnam','bengal'] },
   { id:'indigo',    nm:'쪽 염료', base:18, from:['diu'] },
   { id:'pepper',    nm:'후추',   base:10, from:['cochin','goa','aceh','banten'] },
-  { id:'ginger',    nm:'생강',   base:12, from:['cochin'] },
+  { id:'ginger',    nm:'생강',   base:12, from:['cochin','santodomingo','sanjuan'] },
   { id:'cinnamon',  nm:'계피',   base:16, from:['colombo'] },
   { id:'rice',      nm:'쌀',     base:4,  from:['bengal','pegu','ayutthaya'] },
   // 동남아시아
@@ -40,26 +40,40 @@ const GOODS = [
   { id:'tea',       nm:'차',     base:16, from:['yuegang'] },
   { id:'musk',      nm:'사향',   base:55, from:['yuegang'] },
   { id:'sulfur',    nm:'유황',   base:8,  from:['ryukyu'] },
-  { id:'silver',    nm:'은',     base:40, from:['nagasaki','sakai','manila'] },
+  { id:'silver',    nm:'은',     base:40, from:['nagasaki','sakai','manila','veracruz','portobelo'] },
   { id:'copper',    nm:'구리',   base:12, from:['sakai','nagasaki'] },
   { id:'katana',    nm:'일본도', base:40, from:['sakai'] },
   { id:'lacquer',   nm:'칠기',   base:28, from:['nagasaki','sakai'] },
+  // 신대륙
+  { id:'tobacco',   nm:'담배',   base:14, from:['havana','maracaibo','cayenne'] },
+  { id:'cacao',     nm:'카카오', base:16, from:['veracruz','maracaibo'] },
+  { id:'cochineal', nm:'코치닐', base:45, from:['veracruz'] },
+  { id:'emerald',   nm:'에메랄드', base:75, from:['portobelo'] },
+  { id:'hides',     nm:'소가죽', base:7,  from:['santodomingo','havana','jamaica','sanjuan'] },
+  { id:'allspice',  nm:'올스파이스', base:12, from:['jamaica'] },
+  { id:'brazilwood',nm:'브라질나무', base:9, from:['pernambuco'] },
+  { id:'annatto',   nm:'아나토 염료', base:11, from:['cayenne'] },
   // 조선 인삼: 어느 항구에서도 살 수 없음 (5장 이야기 보상) · fixedFar: 산지 거리 대신 쓰는 값
   { id:'ginseng',   nm:'조선 인삼', base:60, from:[], fixedFar:0.6 },
 ];
 const GOOD = Object.fromEntries(GOODS.map(g => [g.id, g]));
 
-// 교역품 분류: 식품 · 귀중품 · 기타. 많이 사고팔면 같은 분류의 물건 값도 조금 같이 움직임 (다른 분류는 그대로)
-const CAT_NM = { food:'식품', val:'귀중품', etc:'기타' };
+// 교역품 분류: 식품 · 기호품 · 귀중품 · 소재 · 기타. 많이 사고팔면 같은 분류의 물건 값도 조금 같이 움직임 (다른 분류는 그대로)
+//  식품: 먹는 것과 향신료 · 기호품: 즐기려고 마시고 피우고 태우는 것 · 귀중품: 보석·금은·고급 공예품
+//  소재: 무언가를 만드는 원료 (금속·염료·가죽·나무) · 기타: 만든 물건과 그 밖의 것 (천·무기·말)
+const CAT_NM = { food:'식품', lux:'기호품', val:'귀중품', mat:'소재', etc:'기타' };
 const CAT = {
-  food:['wine', 'olive', 'herring', 'sugar', 'salt', 'coffee', 'pepper', 'ginger', 'cinnamon', 'rice', 'clove', 'nutmeg', 'tea'],
-  val: ['coral', 'glass', 'gold', 'ivory', 'pearl', 'ruby', 'silk', 'porcelain', 'musk', 'silver', 'lacquer', 'ginseng'],
-}; // 나머지는 기타 (모직물·화승총·주석·말·유향·면직물·쪽 염료·사슴가죽·소목·장뇌·유황·구리·일본도)
-for(const g of GOODS) g.cat = CAT.food.includes(g.id) ? 'food' : CAT.val.includes(g.id) ? 'val' : 'etc';
+  food:['olive', 'herring', 'sugar', 'salt', 'rice', 'pepper', 'ginger', 'cinnamon', 'clove', 'nutmeg', 'allspice'],
+  lux: ['wine', 'coffee', 'tea', 'incense', 'tobacco', 'cacao'],
+  val: ['coral', 'glass', 'gold', 'ivory', 'pearl', 'ruby', 'emerald', 'silk', 'porcelain', 'musk', 'silver', 'lacquer', 'ginseng'],
+  mat: ['tin', 'copper', 'sulfur', 'indigo', 'sappan', 'cochineal', 'brazilwood', 'annatto', 'camphor', 'deerskin', 'hides'],
+}; // 나머지는 기타 (모직물·화승총·면직물·아라비아 말·일본도)
+for(const g of GOODS) g.cat = Object.keys(CAT).find(k => CAT[k].includes(g.id)) || 'etc';
 const SPILL = 0.35; // 같은 분류의 다른 물건에 번지는 정도
 
-// 지역: 유럽 7 · 아프리카 8 · 서아시아(인도까지) 9 · 동남아시아 9 · 동북아시아 5
+// 지역: 유럽 7 · 아프리카 8 · 서아시아(인도까지) 9 · 동남아시아 9 · 동북아시아 5 · 신대륙 9
 const ZONE = {
+  veracruz:'am', havana:'am', santodomingo:'am', sanjuan:'am', jamaica:'am', portobelo:'am', maracaibo:'am', cayenne:'am', pernambuco:'am',
   lisbon:'eu', madeira:'eu', seville:'eu', algiers:'eu', venice:'eu', london:'eu', amsterdam:'eu',
   capeverde:'af', elmina:'af', saotome:'af', luanda:'af', sofala:'af', mozambique:'af', mombasa:'af', mogadishu:'af',
   aden:'wa', muscat:'wa', hormuz:'wa', diu:'wa', goa:'wa', cochin:'wa', colombo:'wa', masulipatnam:'wa', bengal:'wa',
@@ -74,17 +88,18 @@ const MARKET = {
   wa:   { nm:'서아시아',   buy:1, sell:1 },
   sea:  { nm:'동남아시아', buy:1, sell:1 },
   nea:  { nm:'동북아시아', buy:1, sell:1 },
+  am:   { nm:'신대륙',     buy:1, sell:1 },
 };
 const mktMul = (portId, k) => MARKET.world[k] * ((MARKET[ZONE[portId]] || {})[k] ?? 1);
 
 // 특별히 비싸게 사 주는 곳 (실제 역사의 교역 흐름)
 const DEMAND = {
-  lisbon:    { pepper:1.5, cinnamon:1.4, clove:1.5, nutmeg:1.5, silk:1.2, porcelain:1.3, pearl:1.2, ginger:1.3 },
-  seville:   { pepper:1.3, cinnamon:1.3, silk:1.2, cloth:1.2 },
-  algiers:   { arms:1.6, cloth:1.3, sugar:1.3 },
-  venice:    { pepper:1.3, silk:1.3, cotton:1.3, coffee:1.3, indigo:1.4 },
-  london:    { pepper:1.5, silk:1.3, wine:1.4, olive:1.3, indigo:1.4, sugar:1.3 },
-  amsterdam: { pepper:1.6, nutmeg:1.6, clove:1.5, sugar:1.4, porcelain:1.4, wine:1.3, salt:1.4 },
+  lisbon:    { pepper:1.5, cinnamon:1.4, clove:1.5, nutmeg:1.5, silk:1.2, porcelain:1.3, pearl:1.2, ginger:1.3, brazilwood:1.4, emerald:1.3 },
+  seville:   { pepper:1.3, cinnamon:1.3, silk:1.2, cloth:1.2, cochineal:1.5, tobacco:1.4, cacao:1.4, hides:1.3, emerald:1.4 },
+  algiers:   { arms:1.6, cloth:1.3, sugar:1.3, tobacco:1.3 },
+  venice:    { pepper:1.3, silk:1.3, cotton:1.3, coffee:1.3, indigo:1.4, cochineal:1.5, emerald:1.3 },
+  london:    { pepper:1.5, silk:1.3, wine:1.4, olive:1.3, indigo:1.4, sugar:1.3, tobacco:1.7, allspice:1.3 },
+  amsterdam: { pepper:1.6, nutmeg:1.6, clove:1.5, sugar:1.4, porcelain:1.4, wine:1.3, salt:1.4, tobacco:1.5, brazilwood:1.5, cochineal:1.4, hides:1.3, annatto:1.3 },
   elmina:    { cloth:1.3, cotton:1.3, arms:1.3 },
   saotome:   { cloth:1.3, wine:1.3, rice:1.3 },
   luanda:    { cloth:1.3, wine:1.3 },
@@ -113,6 +128,16 @@ const DEMAND = {
   ryukyu:    { silk:1.3, sappan:1.3 },
   nagasaki:  { ginseng:1.8, silk:1.7, porcelain:1.3, wine:1.3, deerskin:1.8, sappan:1.5, arms:1.5 },
   sakai:     { ginseng:1.8, silk:1.6, deerskin:1.7, arms:1.6, porcelain:1.3, sappan:1.3 },
+  // 신대륙: 유럽의 포도주·올리브유·천·무기를 비싸게 사 줌 · 베라크루스와 포르투벨류는 동방의 비단도
+  veracruz:  { wine:1.6, olive:1.5, cloth:1.5, arms:1.3, glass:1.4, silk:1.7, porcelain:1.5, pepper:1.3, cinnamon:1.4 },
+  havana:    { wine:1.5, olive:1.4, cloth:1.4, arms:1.4, salt:1.3, herring:1.4 },
+  santodomingo: { wine:1.5, olive:1.4, cloth:1.4, arms:1.2, glass:1.3 },
+  sanjuan:   { wine:1.5, olive:1.4, cloth:1.4, herring:1.3 },
+  jamaica:   { wine:1.4, cloth:1.4, olive:1.3, salt:1.3 },
+  portobelo: { wine:1.7, olive:1.5, cloth:1.6, arms:1.4, glass:1.5, silk:1.6, coral:1.3 },
+  maracaibo: { cloth:1.5, wine:1.4, arms:1.4, salt:1.4 },
+  cayenne:   { arms:1.7, glass:1.6, cloth:1.5, coral:1.4, copper:1.3 },
+  pernambuco:{ wine:1.6, olive:1.5, cloth:1.5, salt:1.4, herring:1.3, arms:1.2 },
 };
 
 // 멀리 가져갈수록 비싸게: 산지에서 가장 가까운 바닷길 거리 기준 (routes.js)

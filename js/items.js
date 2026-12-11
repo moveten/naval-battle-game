@@ -22,6 +22,7 @@ const REG = {
   sea:['malacca', 'pegu', 'ayutthaya', 'aceh', 'banten', 'brunei', 'ternate', 'banda', 'manila'],
   cn:['macau', 'yuegang', 'ryukyu'],
   jp:['nagasaki', 'sakai'],
+  am:['veracruz', 'havana', 'santodomingo', 'sanjuan', 'jamaica', 'portobelo', 'maracaibo', 'cayenne', 'pernambuco'],
 };
 const ALL = Object.keys(REG);
 
@@ -29,17 +30,19 @@ const ALL = Object.keys(REG);
 const ITEMS = {
   // ---- 무기 ----
   fdagger:   { nm:'아버지의 단검', slot:'wpn', g:'c', fx:{ atk:.10 }, nosell:true, ds:'알메이다 가문의 문장이 새겨진 낡은 단검.' },
-  cutlass:   { nm:'커틀러스', slot:'wpn', g:'c', fx:{ atk:.15 }, price:160, shop:['eu', 'af', 'me'], ds:'뱃사람들이 즐겨 쓰는 짧고 굽은 칼.' },
-  rapier:    { nm:'레이피어', slot:'wpn', g:'u', fx:{ atk:.25 }, price:460, shop:['eu'], ds:'찌르기에 뛰어난 유럽 귀족의 가는 칼.' },
+  cutlass:   { nm:'커틀러스', slot:'wpn', g:'c', fx:{ atk:.15 }, price:160, shop:['eu', 'af', 'me', 'am'], ds:'뱃사람들이 즐겨 쓰는 짧고 굽은 칼.' },
+  rapier:    { nm:'레이피어', slot:'wpn', g:'u', fx:{ atk:.25 }, price:460, shop:['eu', 'am'], ds:'찌르기에 뛰어난 유럽 귀족의 가는 칼.' },
   scimitar:  { nm:'시미터', slot:'wpn', g:'u', fx:{ atk:.25 }, price:460, shop:['me', 'in'], ds:'크게 휘어진 페르시아식 칼.' },
   kris:      { nm:'크리스', slot:'wpn', g:'u', fx:{ atk:.22, hp:5 }, price:430, shop:['sea'], ds:'물결 모양 날을 가진 말레이의 단검. 부적처럼 여긴다.' },
   katana:    { nm:'명품 일본도', slot:'wpn', g:'r', fx:{ atk:.40 }, price:1300, shop:['jp'], ds:'이름난 대장장이가 벼린 일본 칼.' },
+  machete:   { nm:'마체테', slot:'wpn', g:'c', fx:{ atk:.14, hp:3 }, price:150, shop:['am'], ds:'사탕수수와 밀림 덩굴을 베는 넓적한 칼. 싸움에도 쓴다.' },
   pirate:    { nm:'해적왕의 커틀러스', slot:'wpn', g:'e', fx:{ atk:.55, hp:10 }, ds:'수많은 배를 턴 해적 두목이 쓰던 칼. 손잡이에 금이 박혀 있다.' },
   sebastiao: { nm:'세바스티앙 왕의 검', slot:'wpn', g:'l', fx:{ atk:.80, hp:20 }, nosell:true, ds:'1578년 알카세르 키비르에서 사라진 포르투갈 왕의 검이라 전해진다.' },
   muramasa:  { nm:'무라마사', slot:'wpn', g:'l', fx:{ atk:1.0, hp:-10 }, nosell:true, ds:'피를 부른다는 저주받은 명검. 누구보다 날카롭지만 지닌 사람도 다치게 한다.' },
   // ---- 방어구 ----
   leather:   { nm:'가죽 조끼', slot:'arm', g:'c', fx:{ hp:15 }, price:110, shop:ALL, ds:'두꺼운 소가죽 조끼.' },
   chain:     { nm:'사슬 갑옷', slot:'arm', g:'u', fx:{ hp:30 }, price:420, shop:['eu', 'me', 'in'], ds:'쇠고리를 엮어 만든 갑옷.' },
+  morion:    { nm:'모리온 투구와 흉갑', slot:'arm', g:'u', fx:{ hp:35 }, price:520, shop:['eu', 'am'], ds:'스페인 병사들이 쓰는 볏 달린 투구와 가벼운 흉갑.' },
   cuirass:   { nm:'강철 흉갑', slot:'arm', g:'r', fx:{ hp:50 }, price:1150, shop:['eu'], ds:'총알도 막는다는 두꺼운 가슴 갑옷.' },
   yoroi:     { nm:'일본 갑옷', slot:'arm', g:'r', fx:{ hp:45, atk:.05 }, price:1150, shop:['jp'], ds:'가볍고 움직이기 편한 일본 무사의 갑옷.' },
   scale:     { nm:'명나라 장수의 비늘 갑옷', slot:'arm', g:'e', fx:{ hp:70 }, ds:'쇠 비늘을 촘촘히 꿰맨 명나라 장수의 갑옷.' },
@@ -47,19 +50,21 @@ const ITEMS = {
   // ---- 항해 도구 ----
   bcompass:  { nm:'아버지의 나침반', slot:'tool', g:'c', fx:{ speed:.03, find:.05 }, nosell:true, ds:'바렌츠 원정에서 코르넬리스가 가지고 돌아온 얀 블롬의 나침반.' },
   hourglass: { nm:'모래시계', slot:'tool', g:'c', fx:{ speed:.02 }, price:90, shop:ALL, ds:'배의 속도를 재는 데 쓴다.' },
-  compass:   { nm:'나침반', slot:'tool', g:'c', fx:{ speed:.03, find:.05 }, price:170, shop:['eu', 'in', 'cn'], ds:'바늘이 늘 북쪽을 가리킨다.' },
+  compass:   { nm:'나침반', slot:'tool', g:'c', fx:{ speed:.03, find:.05 }, price:170, shop:['eu', 'in', 'cn', 'am'], ds:'바늘이 늘 북쪽을 가리킨다.' },
   crossstaff:{ nm:'직각기', slot:'tool', g:'u', fx:{ speed:.02, find:.15 }, price:480, shop:['eu'], ds:'별의 높이를 재어 위도를 알아내는 막대.' },
   astrolabe: { nm:'아스트롤라베', slot:'tool', g:'u', fx:{ speed:.05, find:.08 }, price:520, shop:['eu', 'me', 'in'], ds:'해와 별로 위치를 재는 놋쇠 원반.' },
   portolan:  { nm:'포르톨라노 해도', slot:'tool', g:'e', fx:{ speed:.06, find:.20, sup:.08 }, ds:'해안선과 바람 길을 꼼꼼히 그린 옛 해도.' },
   zhenghe:   { nm:'정화의 나침반', slot:'tool', g:'l', fx:{ speed:.10, find:.20, sup:.15 }, nosell:true, ds:'200년 전 명나라 함대를 이끈 정화가 쓰던 나침반이라 전해진다.' },
   magellan:  { nm:'마젤란의 아스트롤라베', slot:'tool', g:'l', fx:{ speed:.08, find:.30, sup:.05 }, nosell:true, ds:'1521년 막탄 섬에서 쓰러진 마젤란이 지녔던 아스트롤라베라 전해진다.' },
   // ---- 부적 ----
-  medal:     { nm:'성 크리스토퍼 메달', slot:'chm', g:'c', fx:{ luck:.05 }, price:90, shop:['eu'], ds:'여행자를 지켜 준다는 성인의 메달.' },
+  medal:     { nm:'성 크리스토퍼 메달', slot:'chm', g:'c', fx:{ luck:.05 }, price:90, shop:['eu', 'am'], ds:'여행자를 지켜 준다는 성인의 메달.' },
   shark:     { nm:'상어 이빨 목걸이', slot:'chm', g:'c', fx:{ atk:.05, luck:.03 }, price:100, shop:['af', 'sea'], ds:'바다의 힘을 빌린다는 목걸이.' },
   rosary:    { nm:'묵주', slot:'chm', g:'u', fx:{ hp:10, luck:.08 }, price:320, shop:['eu', 'in', 'cn', 'jp'], ds:'구슬을 꿴 기도 줄.' },
+  obsidian:  { nm:'흑요석 거울', slot:'chm', g:'u', fx:{ luck:.08, find:.05 }, price:380, shop:['am'], ds:'누에바 에스파냐의 옛 사제들이 점을 칠 때 들여다보던 검은 돌 거울.' },
   coral:     { nm:'붉은 산호 부적', slot:'chm', g:'r', fx:{ luck:.15, trade:.02 }, price:950, shop:['me'], ds:'지중해의 붉은 산호를 깎아 만든 부적.' },
   pearl:     { nm:'흑진주', slot:'chm', g:'e', fx:{ luck:.20, trade:.04 }, ds:'남쪽 바다에서 난다는 검은 진주.' },
   thomas:    { nm:'성 토마스의 십자가', slot:'chm', g:'l', fx:{ luck:.30, hp:30 }, nosell:true, ds:'사도 토마스가 인도로 가는 길에 소코트라에 남겼다고 전해지는 십자가.' },
+  smaria:    { nm:'산타 마리아호의 종', slot:'chm', g:'l', fx:{ luck:.25, speed:.05, sup:.10 }, nosell:true, ds:'1492년 크리스마스 밤, 에스파뇰라 북쪽 여울에서 부서진 콜럼버스의 기함 산타 마리아호에 달려 있던 종이라 전해진다.' },
   // ---- 소모품 ----
   // ---- 보물지도 (영웅): 이것이 있어야 그 탐험지에서 전설을 찾을 수 있음 · 새 이야기마다 절반은 아무 항구 잡화점(비쌈), 나머지는 아무 탐험지에 숨겨짐 (Maps) ----
   // port·mapDrop(SITES)은 예전 저장에서 쓰던 원래 자리
@@ -68,9 +73,10 @@ const ITEMS = {
   tmap_makran:  { nm:'마크란 성채의 설계도', map:'makran', g:'e', price:3600, port:'hormuz', ds:'무너진 페르시아 성채의 지하 통로가 그려진 양피지.' },
   tmap_pasai:   { nm:'정화 함대의 항해도', map:'pasai', g:'e', price:3600, port:'malacca', ds:'200년 전 명나라 대함대가 무언가를 묻은 자리가 적힌 항해도.' },
   tmap_mactan:  { nm:'마젤란 선원의 일지', map:'mactan', g:'e', price:4000, port:'manila', ds:'막탄에서 살아남은 선원이 마젤란의 물건을 숨긴 곳을 적어 둔 일지.' },
+  tmap_navidad: { nm:'라 나비다드의 해도', map:'navidad', g:'e', price:3800, ds:'콜럼버스가 처음 세운 마을과 산타 마리아호가 부서진 여울을 그린 빛바랜 해도.' },
   tmap_kumano:  { nm:'구마노 폐사찰의 그림', map:'kumano', g:'e', price:4000, port:'sakai', ds:'저주받은 칼이 봉인된 자리를 그린 오래된 절 그림.' },
   repair:    { nm:'수리 자재', use:'repair', g:'c', price:60, shop:ALL, ds:'선체와 돛의 파손을 일부 수리한다.' },
-  medicine:  { nm:'약 상자', use:'medicine', g:'u', price:150, shop:['eu', 'in', 'cn'], ds:'다친 선원(해전·탐험에서 다친 사람) 3명까지 다시 일하게 한다.' },
+  medicine:  { nm:'약 상자', use:'medicine', g:'u', price:150, shop:['eu', 'in', 'cn', 'am'], ds:'다친 선원(해전·탐험에서 다친 사람) 3명까지 다시 일하게 한다.' },
 };
 const FX_NM = { atk:'공격', hp:'체력', speed:'속도', find:'탐험', sup:'식량·물 절약', luck:'행운', trade:'교역' };
 const fxText = it => it.use || !it.fx ? it.ds : Object.entries(it.fx).map(([k, v]) => k === 'hp' ? `${FX_NM[k]} ${v > 0 ? '+' : ''}${v}` : `${FX_NM[k]} +${Math.round(v*100)}%`).join(' · ');
@@ -267,6 +273,26 @@ const SITES = [
     intro:'기이반도 남쪽. 깊은 숲 계단 끝에 버려진 절이 있다. 바람에 풍경 소리만 들린다.',
     hint:'이 절에 저주받은 칼이 봉인되어 있다는 이야기가 있습니다. 함부로 손대지 말라고들 하지요.',
     rumor:'사카이 남쪽 구마노 산속 버려진 절에 저주받은 칼이 잠들어 있다더군.' },
+  // ---- 신대륙 · 카리브해 ----
+  { id:'margarita', nm:'마르가리타 진주 어장', lon:-63.9, lat:11.05, tier:1,
+    intro:'맑은 바닷물 아래로 진주조개 밭이 펼쳐져 있다. 물가에는 버려진 잠수부 오두막이 늘어서 있다.',
+    rumor:'베네수엘라 앞 마르가리타 섬 바다엔 진주조개가 가득하다더군. 너무 캐서 요즘은 뜸하다지만.' },
+  { id:'tulum', nm:'툴룸 마야 성벽 도시', lon:-87.45, lat:20.2, tier:2,
+    intro:'바다를 내려다보는 절벽 위에 돌담으로 둘러싼 옛 마야 도시가 서 있다. 신전 꼭대기에 아직 색이 남아 있다.',
+    rumor:'유카탄 동쪽 바닷가 절벽 위에 마야 사람들이 버린 돌 도시가 있다네.' },
+  { id:'keys', nm:'플로리다 산호 열도', lon:-81.0, lat:24.75, tier:2,
+    intro:'끝없이 이어진 낮은 산호섬 사이로 부서진 배의 갈비뼈가 드러나 있다. 은 함대가 지나는 길목이다.',
+    rumor:'플로리다 끝 산호섬들엔 폭풍에 부서진 은 함대의 배가 수두룩하다더군.' },
+  { id:'darien', nm:'다리엔의 버려진 도시', lon:-77.15, lat:8.15, tier:2,
+    intro:'밀림이 삼켜 버린 돌담과 성당 터. 70년 전 신대륙 본토에 처음 세운 스페인 도시가 버려진 곳이다.',
+    rumor:'포르투벨류 동쪽 다리엔 밀림에 오래전 버려진 스페인 도시가 있다네. 발보아가 거기서 남쪽 바다를 보러 떠났지.' },
+  { id:'silverbank', nm:'은의 여울', lon:-69.8, lat:20.55, tier:3,
+    intro:'파도 아래로 산호초가 칼날처럼 솟아 있다. 바닥에 녹슨 대포와 깨진 상자가 흩어져 있다.',
+    rumor:'에스파뇰라 북쪽 바다에 배를 잡아먹는 산호 여울이 있다네. 은을 싣고 가라앉은 배가 많다지.' },
+  { id:'navidad', nm:'라 나비다드 옛터', lon:-72.3, lat:19.85, tier:3, legend:'smaria',
+    intro:'에스파뇰라 북쪽 해안. 맹그로브 너머 모래톱에 불탄 목책 자국이 남아 있다. 콜럼버스가 처음 세운 마을 터다.',
+    hint:'1492년 크리스마스 밤, 콜럼버스의 기함 산타 마리아호가 이 앞 여울에서 부서졌다고 합니다. 그 배의 종이 아직 모래 속에 있다는 이야기가 있습니다.',
+    rumor:'에스파뇰라 북쪽 해안에 콜럼버스가 처음 세운 마을 터가 있다네. 다들 저주받은 곳이라고 피하지.' },
 ];
 const SITE_FIND_R = 320, SITE_NEAR = 170, SITE_WAIT = 150, DEEP_DAYS = 3, SAFE_DAYS = 1; // 다시 탐험: 4~6개월 (st.wait)
 for(const s of SITES){

@@ -1,5 +1,5 @@
 // 항구 검사 + 바닷길 거리표 만들기
-const w = require(require('path').join(__dirname, '../js/world.js'));
+const w = require('/mnt/user-data/outputs/naval-game/js/world.js');
 const S = 20, GW = Math.ceil(w.WORLD_W / S), GH = Math.ceil(w.WORLD_H / S);
 // 배가 지나갈 수 있는 칸: 칸 중심과 주변 12px이 바다
 const water = new Uint8Array(GW * GH);
@@ -62,7 +62,7 @@ if(process.argv[2] === 'write'){
   const ids = ports.map(p => p.id);
   const rows = ids.map(a => '  ' + a + ':[' + ids.map(b => D[a][b]).join(',') + ']');
   const out = '// 자동 생성: 항구 사이 바닷길 거리(픽셀). tools/routes.js로 다시 만들 수 있어요.\nconst SEA_IDS = ' + JSON.stringify(ids) + ';\nconst SEA_DIST = {\n' + rows.join(',\n') + '\n};\nconst seaDist = (a, b) => { const r = SEA_DIST[a]; const d = r ? r[SEA_IDS.indexOf(b)] : -1; return d >= 0 ? d : Infinity; };\n';
-  require('fs').writeFileSync(require('path').join(__dirname, '../js/routes.js'), out);
+  require('fs').writeFileSync('/mnt/user-data/outputs/naval-game/js/routes.js', out);
   console.log('wrote routes.js');
 }
 process.exit(bad ? 1 : 0);

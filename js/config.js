@@ -80,19 +80,19 @@ const HERO_ID = () => save.hero || 'joao';
 // sup: 선원이 가득일 때 식량·물로 버티는 날 수 (supply.js) · seats: 동료를 앉힐 자리 수 (crew.js)
 const SHIPS = {
   jacht:   { nm:'야흐트', org:'Jacht', speed:1.04, turn:1.18, hull:75, hold:22, crew:12, guns:2, price:350, sup:20, seats:2,
-    sold:['amsterdam','london'], look:{ len:64, beam:23, masts:[0.38, 0.62], sail:'square' },
+    sold:['amsterdam','london','cayenne'], look:{ len:64, beam:23, masts:[0.38, 0.62], sail:'square' },
     desc:'네덜란드의 작고 빠른 배. 연락과 정찰에 쓰지만, 짐칸이 작아 먼바다는 버겁다.' },
   barca:   { nm:'바르카', org:'Barca', speed:0.90, turn:1.22, hull:80, hold:24, crew:12, guns:2, price:300, sup:18, seats:2,
-    sold:['lisbon','seville','madeira'], look:{ len:62, beam:24, masts:[0.45], sail:'lateen' },
+    sold:['lisbon','seville','madeira','santodomingo','sanjuan','jamaica'], look:{ len:62, beam:24, masts:[0.45], sail:'lateen' },
     desc:'돛대 하나짜리 작은 연안선. 싸고 다루기 쉽지만, 짐칸과 식량 창고가 작아 먼바다는 버겁다.' },
   caravel: { nm:'카라벨', org:'Caravela', speed:1.02, turn:1.05, hull:100, hold:40,  crew:20, guns:3, price:960, sup:30, seats:3,
-    sold:['lisbon','seville','madeira','elmina','luanda','goa'], look:{ len:80, beam:30, masts:[0.36, 0.64], sail:'lateen' },
+    sold:['lisbon','seville','madeira','elmina','luanda','goa','havana','pernambuco'], look:{ len:80, beam:30, masts:[0.36, 0.64], sail:'lateen' },
     desc:'대항해시대를 연 작고 날렵한 배. 삼각돛이라 바람을 잘 탄다.' },
   dhow:    { nm:'다우', org:'Dhow', speed:1.14, turn:1.10, hull:85, hold:55, crew:16, guns:2, price:1680, sup:24, seats:3,
     sold:['aden','muscat','hormuz','mogadishu','mombasa'], look:{ len:76, beam:26, masts:[0.5], sail:'lateen' },
     desc:'인도양 아랍 상인의 배. 커다란 삼각돛 하나로 가장 빠르다. 대신 약하다.' },
   carrack: { nm:'나우', org:'Nau (Carrack)', speed:0.80, turn:0.76, hull:170, hold:95, crew:32, guns:3, price:4500, sup:45, seats:4,
-    sold:['lisbon','seville','goa','malacca'], look:{ len:96, beam:40, masts:[0.26, 0.5, 0.74], sail:'square', castle:true },
+    sold:['lisbon','seville','goa','malacca','pernambuco'], look:{ len:96, beam:40, masts:[0.26, 0.5, 0.74], sail:'square', castle:true },
     desc:'포르투갈 인도 항로의 큰 상선. 높은 선루와 넓은 짐칸. 느리고 둔하다.' },
   junk:    { nm:'정크선', org:'Junk', speed:0.86, turn:0.80, hull:150, hold:115, crew:26, guns:2, price:4800, sup:40, seats:4,
     sold:['macau','yuegang','ryukyu','ayutthaya'], look:{ len:92, beam:40, masts:[0.3, 0.55, 0.78], sail:'junk', flat:true },
@@ -101,7 +101,7 @@ const SHIPS = {
     sold:['amsterdam'], look:{ len:100, beam:34, masts:[0.3, 0.56, 0.8], sail:'square', narrow:true },
     desc:'몇 해 전 네덜란드에서 새로 나온 화물선. 적은 선원으로 가장 많이 싣는다. 싸움엔 약하다.' },
   galleon: { nm:'갤리온', org:'Galeón', speed:0.74, turn:0.64, hull:230, hold:75, crew:42, guns:5, price:9880, sup:40, seats:5,
-    sold:['seville','lisbon','manila'], look:{ len:110, beam:38, masts:[0.22, 0.42, 0.62, 0.82], sail:'square', castle:true },
+    sold:['seville','lisbon','manila','havana'], look:{ len:110, beam:38, masts:[0.22, 0.42, 0.62, 0.82], sail:'square', castle:true },
     desc:'스페인 은 함대의 군함 겸 상선. 대포가 가장 많고 가장 튼튼하다.' },
 };
 if(!SHIPS[save.ship]) save.ship = 'caravel';

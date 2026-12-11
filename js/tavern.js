@@ -46,6 +46,16 @@ const TAVERNS = {
   ryukyu:       ['류큐 거북', '마부이', 'hachimaki', '#f3ecd9'],
   nagasaki:     ['남만 바람', '오센', 'hachimaki', '#f3ecd9'],
   sakai:        ['차 거품', '소베에', 'hachimaki', '#f3ecd9'],
+  // 신대륙
+  veracruz:     ['은 노새', '파스쿠알', 'kerchief', '#7a3a2a'],
+  havana:       ['함대의 닻', '카탈리나', 'kerchief', '#2f6b6b'],
+  santodomingo: ['첫 번째 종', '레오노르', 'kerchief', '#6b4a8a'],
+  sanjuan:      ['엘 모로의 등불', '후아니코', 'cap', '#5a3a2a'],
+  jamaica:      ['올스파이스 나무', '마르티나', 'headcloth', '#3f7a4a'],
+  portobelo:    ['노새 행렬', '에스테반', 'kerchief', '#8a6a2a'],
+  maracaibo:    ['호수의 불빛', '도로테아', 'headcloth', '#9a4a2a'],
+  cayenne:      ['와일드 코스트', '피터르', 'cap', '#4a5a3a'],
+  pernambuco:   ['설탕 방아', '베아트리스', 'kerchief', '#7a2f4a'],
 };
 const tavernOf = id => TAVERNS[id] || ['항구 주점', '주인', 'kerchief', '#8a2f2f'];
 

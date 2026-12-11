@@ -244,6 +244,38 @@ const SIDE = {
       ['narr', '상인들이 면직물을 받아 들고 금가루 주머니와 상어 이빨 목걸이를 건넨다.'],
     ] }],
     reward:{ items:{ shark:1 }, fn:() => { const n = Math.min(5, cargoSpace()); if(n > 0) addCargo('gold', n, 0); return n > 0 ? `금 ${n}개` : '(짐칸이 꽉 차 금은 못 실음)'; } } },
+
+  // ---- 신대륙 ----
+  flota: { nm:'은 함대의 포도주', port:'havana',
+    intro:[
+      ['narr', '하바나 부두. 은 함대의 갤리온들이 줄지어 닻을 내리고 있다.'],
+      ['narr', '"대서양을 건너려면 선원들 먹일 포도주가 모자라오. 열 통만 구해 주면 제독께서 섭섭지 않게 쳐 주실 거요."'],
+    ],
+    steps:[{ goal:() => `포도주 10개를 싣고 하바나로 (${need('wine', 10)})`, port:'havana', when:() => cargoQ('wine') >= 10, run:() => removeCargo('wine', 10), scene:[
+      ['narr', '포도주 통이 갤리온에 실리자, 부관이 은화 자루와 볏 달린 투구 하나를 내민다.'],
+      ['narr', '"제독께서 젊을 때 쓰시던 것이오. 카리브해에선 언제 칼부림이 날지 모르니까."'],
+    ] }],
+    reward:{ gold:900, items:{ morion:1 } } },
+
+  engenho: { nm:'설탕 방아의 솥', port:'pernambuco',
+    intro:[
+      ['narr', '페르남부쿠의 설탕 방앗간. 사탕수수 즙을 끓이던 솥에 금이 가 일꾼들이 손을 놓고 있다.'],
+      ['narr', '"주석 여덟 개만 있으면 솥을 땜질해 다시 쓸 수 있소. 설탕으로 넉넉히 갚겠소."'],
+    ],
+    steps:[{ goal:() => `주석 8개를 싣고 페르남부쿠로 (${need('tin', 8)})`, port:'pernambuco', when:() => cargoQ('tin') >= 8, run:() => removeCargo('tin', 8), scene:[
+      ['narr', '대장장이가 솥을 땜질해 다시 걸자, 방앗간에 달콤한 연기가 피어오른다.'],
+    ] }],
+    reward:{ gold:400, fn:() => { const n = Math.min(12, cargoSpace()); if(n > 0) addCargo('sugar', n, 0); return n > 0 ? `설탕 ${n}개` : '(짐칸이 꽉 차 설탕은 못 실음)'; } } },
+
+  wildcoast: { nm:'와일드 코스트의 약속', port:'cayenne',
+    intro:[
+      ['narr', '카옌 강어귀. 네덜란드 상인 피터르가 원주민 추장과 이야기를 나누다 손짓한다.'],
+      ['narr', '"추장이 반짝이는 유리를 원하오. 유리 공예품 여섯 개면 담배를 배 가득 실어 주겠다는군."'],
+    ],
+    steps:[{ goal:() => `유리 공예품 6개를 싣고 카옌으로 (${need('glass', 6)})`, port:'cayenne', when:() => cargoQ('glass') >= 6, run:() => removeCargo('glass', 6), scene:[
+      ['narr', '추장이 유리 공예품을 햇빛에 비춰 보며 웃고, 사람들을 시켜 담배 꾸러미를 나른다.'],
+    ] }],
+    reward:{ gold:300, fn:() => { const n = Math.min(15, cargoSpace()); if(n > 0) addCargo('tobacco', n, 0); return n > 0 ? `담배 ${n}개` : '(짐칸이 꽉 차 담배는 못 실음)'; } } },
 };
 
 const Side = {

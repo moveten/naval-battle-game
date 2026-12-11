@@ -44,7 +44,8 @@ const Events = {
     const pl = sea.player;
     if(!pl.alive || sea.boarding || Dialog.open()) return false;
     if(sea.enemies.some(e => e.alive) || sea.forceStorm || Story.stormLon !== null || Story.bossZone(sea)) return false;
-    if(sea.ports.some(p => Math.hypot(p.x - pl.img.x, p.y - pl.img.y) < 900)) return false;
+    const r = crowdedSea(...toLonLat(pl.img.x, pl.img.y)) ? 300 : 900; // 카리브해는 항구가 촘촘함
+    if(sea.ports.some(p => Math.hypot(p.x - pl.img.x, p.y - pl.img.y) < r)) return false;
     return true;
   },
 

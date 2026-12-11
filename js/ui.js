@@ -411,6 +411,15 @@ function drawMap(){
   const n = PORTS.filter(p => save.found[p.id]).length, ns = SITES.filter(st => Explore.st(st.id).found).length;
   $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 탐험지 ${ns}/${SITES.length} · ${save.hero === 'blom' ? '단서' : '해도 조각'} ${save.story.pieces.length}/6`;
   $('mapSeason').textContent = Calendar.seasonText();
+  // 대서양 바람 화살표 (일 년 내내): 무역풍은 서쪽으로, 편서풍은 동쪽으로
+  const arrow = (lo, la, a, col) => {
+    const [mx, my] = geo(lo, la), x = ox + mx*s, y = oy + my*s, L2 = 12, c = Math.cos(a), sn = Math.sin(a);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(x - c*L2, y - sn*L2); ctx.lineTo(x + c*L2, y + sn*L2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + c*(L2 + 5), y + sn*(L2 + 5)); ctx.lineTo(x + c*L2 - sn*4, y + sn*L2 + c*4); ctx.lineTo(x + c*L2 + sn*4, y + sn*L2 - c*4); ctx.closePath(); ctx.fill();
+  };
+  for(const [lo, la] of [[-36, 18], [-50, 16], [-64, 21]]) arrow(lo, la, Calendar.TRADE.a, 'rgba(232,210,150,.75)');
+  for(const [lo, la] of [[-62, 40], [-45, 42], [-30, 38]]) arrow(lo, la, Calendar.WEST.a, 'rgba(232,210,150,.75)');
   // 계절풍 화살표
   const season = Calendar.season();
   if(season){

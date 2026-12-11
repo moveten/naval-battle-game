@@ -245,7 +245,8 @@ class Sea extends Phaser.Scene {
   // 리스본에서 멀수록, 많이 이길수록 적이 강해짐
   enemyLevel(x, y){
     const lis = this.ports[0];
-    return Math.min(10, Math.floor(kills/2) + Math.floor(Math.hypot(x - lis.x, y - lis.y)/3500));
+    const [lon, lat] = toLonLat(x, y), z = PIRATE_ZONES.find(z => z.lv && Math.hypot(lon - z.lon, lat - z.lat) < z.r); // 카리브해 해적은 더 셈
+    return Math.min(10, Math.floor(kills/2) + Math.floor(Math.hypot(x - lis.x, y - lis.y)/3500) + (z ? z.lv : 0));
   }
 
   // 해적이 자주 나오는 바다: 그 안에서는 해적이 두 배 넘게 자주 나옴
@@ -629,11 +630,13 @@ class Sea extends Phaser.Scene {
     const wt = this.weather; wt.t -= dt;
     if(this.forceStorm){ if(!wt.storm) wt.t = 0; else wt.t = Math.max(wt.t, 5); } // 이야기 폭풍: 구간을 벗어날 때까지 계속
     if(wt.t <= 0 && !wt.storm && Events.fx(this).calm > 0) wt.t = 5; // 무풍 중에는 폭풍이 오지 않음
+    const hurr = !this.forceStorm && Calendar.hurricane(plon, plat); // 허리케인 철 카리브해: 폭풍이 20~45일마다
+    if(hurr && !wt.storm && wt.t > 45) wt.t = 20 + Math.random()*25;
     if(wt.t <= 0){
       wt.storm = !wt.storm;
       wt.t = wt.storm ? 6 + Math.random()*4 : 80 + Math.random()*40; // 폭풍은 6~10일 (하루마다 돛이 찢기니 짧게)
       this.tweens.add({ targets:this.dark, alpha: wt.storm ? 0.38 : 0, duration:2500 });
-      if(wt.storm){ toast('⛈ 폭풍이 몰려온다!'); this.wind.target = this.wind.a + (Math.random() - 0.5)*2; }
+      if(wt.storm){ toast(hurr ? '🌀 허리케인이 몰려온다!' : '⛈ 폭풍이 몰려온다!'); this.wind.target = this.wind.a + (Math.random() - 0.5)*2; }
       else toast('폭풍이 지나갔다');
     }
     const sg = this.stormG; sg.clear();
@@ -698,10 +701,11 @@ class Sea extends Phaser.Scene {
 
     // 5) 항구 발견·입항
     let near = null, nearD = Infinity, portClose = false;
+    const quietR = crowdedSea(...toLonLat(pl.img.x, pl.img.y)) ? 300 : 1000; // 이 거리 안에 항구가 있으면 해적이 안 나옴
     for(const p of this.ports){
       const d = Math.hypot(p.x - pl.img.x, p.y - pl.img.y);
       if(d < PORT_FIND_R * (1 + 0.1*seatVal('look') + itemFx('find'))) this.discover(p);
-      if(d < 1000) portClose = true;
+      if(d < quietR) portClose = true;
       if(d < PORT_DOCK_R && d < nearD){ near = p; nearD = d; }
       if(p.id === this.leftPort && (d > 320 || save.day > (this.leftDay ?? save.day))) this.leftPort = null; // 멀어지거나 하루가 지나면 다시 입항 가능
     }
