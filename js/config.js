@@ -2,7 +2,7 @@
 const MAX_SPEED = 230;     // 최고 속도
 const JOY_R = 60;          // 백병전·결투 조이스틱 반경
 const BALL_SPEED = 520;    // 포탄 속도
-const RANGE = 400;         // 기본 사거리
+const RANGE = 210;         // 기본 사거리 (배 주위 연한 원의 반지름)
 const DMG = 8;             // 적 포탄 기본 피해
 const RELOAD_P = 1.6;      // 내 장전 시간
 const RELOAD_E = 2.4;      // 적 장전 시간
@@ -28,9 +28,11 @@ const store = {
 // ---------- 테스트 모드 · 관리자 설정 (이 기기에 하나 · 주인공 저장과 따로) ----------
 // 켜는 법: 모험 시작 다음날 + 처음 동료를 갑판장 자리에 + 장비를 모두 뺀 채로 조선소 '공간 나누기'를 하면 켜짐 (ui.js)
 // 켜져 있으면 세계 지도 아래에 [관리자] 버튼 · 끄면 모든 값이 원래대로
+// 받침이 있으면 a(을·이·은), 없으면 b(를·가·는)
+const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
 const KNOT_PX = 12; // 계기판 속도: 1노트 = 초당 12픽셀
 const ADMIN_KEY = 'naval-admin';
-const ADMIN_DEF = { view:320, daySec:1, knot:null, sailDmg:1 }; // knot: 비어 있으면 원래 속도 (배 속도 100% 순풍 = 24노트)
+const ADMIN_DEF = { view:160, daySec:4, knot:16, sailDmg:0.2 }; // 게임 기본값: 탐험지 찾는 거리 160px · 하루 4초 · 순풍 16노트 · 돛 피해 ×0.2
 const ADMIN_RANGE = { view:[1, 320, 1], daySec:[1, 20, 1], knot:[10, 20, 1], sailDmg:[0.1, 2, 0.1] };
 const Admin = {
   s: (() => { try { return JSON.parse(store.get(ADMIN_KEY)) || {}; } catch(e) { return {}; } })(),
@@ -40,10 +42,10 @@ const Admin = {
   set(k, v){ this.s[k] = v; this.save(); },
   turn(on){ this.s.on = on; this.save(); },
   // 실제로 쓰는 값
-  siteR(){ return this.get('view'); },               // 탐험지 찾는 기본 거리 (원래 320)
-  portR(){ return this.get('view') * 1.25; },        // 항구 찾는 기본 거리 (원래 400)
-  maxSpeed(){ const k = this.get('knot'); return k ? k * KNOT_PX / 1.25 : MAX_SPEED; }, // 순풍(바람 +25%)에서 k노트가 되게
-  sailHit(){ return Math.max(0, Math.round(12 * this.get('sailDmg'))); }, // 포탄이 돛에 맞으면 (원래 12)
+  siteR(){ return this.get('view'); },               // 탐험지 찾는 기본 거리 (기본 160)
+  portR(){ return PORT_FIND_R; },                    // 항구 찾는 거리는 그대로 400
+  maxSpeed(){ return this.get('knot') * KNOT_PX / 1.25; }, // 배 속도 100%로 순풍(바람 +25%)일 때 knot노트가 되게 (기본 16노트)
+  sailHit(){ return Math.max(1, Math.round(12 * this.get('sailDmg'))); }, // 포탄이 돛에 맞으면 12 × 배율 (기본 ×0.2 = 2)
 };
 try { // 예전 저장: 주앙 칸에 블롬 저장이 들어 있으면 블롬 칸으로 옮김
   const o = JSON.parse(store.get(SLOT.joao));
@@ -136,7 +138,7 @@ const shipHull = (sh, lv) => Math.round(sh.hull * (1 + 0.2*lv));
 //  · 대포·장전·사거리·돛: 값 2배 · 주인공이 시작한 도시의 조선소에서만 주문 · 만드는 데 ORDER_DAYS일 → 그 뒤 다시 들르면 달아 줌
 //                       배를 바꿔도 그대로. 장전·사거리는 그 배의 대포 수(문)만큼의 단계까지만 효과가 남
 //  · 선체: 아무 조선소 · 5일 걸림 · 그 배에만 남음 · 단계마다 최고 속도 -4%
-//  · 선창 개조: 큰 배만 · 10일 걸림 · 그 배에만 남음 (Space)
+//  · 선창 확장: 큰 배만 · 10일 걸림 · 그 배에만 남음 · 단계마다 속도 -5% · 두 단계 모두면 동료 자리 +1 (Space)
 //  · 대포·장전·사거리는 '포' 강화 5칸을 나눠 씀 (셋을 합쳐 5단계). 값도 합친 단계로 오름. 한 번에 하나만 주문
 //    돛은 따로 (동시에 주문 가능)
 const SHOP_UP = ['cannon', 'reload', 'range', 'sail'], GUN_K = ['cannon', 'reload', 'range'], ORDER_DAYS = [5, 12, 25, 40, 60], HULL_DAYS = 5, ROOM_DAYS = 10;
@@ -154,7 +156,7 @@ const gunLv = k => Math.min(save.up[k], SHIP().guns);
 // · 보급 1칸 = 식량 2 + 물 2 = 선원 10명이 이틀 먹고 마실 양
 // · 남는 칸이 교역 짐칸 (0칸도 됨)
 // 배마다 최소 선원(이보다 적으면 배를 못 몲)과 최소 보급 칸이 정해져 있어요.
-// 선창 개조는 큰 배만, 두 단계까지 (작은 배는 넓힐 곳이 없음). 개조는 그 배에만 남아요.
+// 선창 확장은 큰 배만, 두 단계까지 (작은 배는 넓힐 곳이 없음). 확장은 그 배에만 남아요. 단계마다 속도 -5%, 두 단계 모두 하면 동료 자리 +1
 const SUP_PER = 2, ROOM_COSTS = [1500, 3000];
 const ROOM = { //   칸  최소선원 최대선원 최소보급 개조단계
   jacht:   [ 36,  6, 16,  3, 0 ],
@@ -210,7 +212,7 @@ const stat = {
   dmg:     () => Math.round((8 + 2*save.up.cannon) * (1 + 0.05*seatVal('gun'))),
   reload:  () => RELOAD_P * (1 - 0.1*gunLv('reload')) * (1 - 0.04*seatVal('gun')),
   range:   () => RANGE + 30*gunLv('range'),
-  speedMul:() => SHIP().speed * (1 + 0.08*save.up.sail) * (1 - 0.04*save.up.hull) * (1 + 0.03*seatVal('nav')) * (1 + itemFx('speed')),
+  speedMul:() => SHIP().speed * (1 + 0.08*save.up.sail) * (1 - 0.04*save.up.hull) * (1 - 0.05*(save.roomLv || 0)) * (1 + 0.03*seatVal('nav')) * (1 + itemFx('speed')),
   turn:    () => SHIP().turn * (1 + 0.03*seatVal('nav')),
   guns:    () => SHIP().guns,
   hull:    () => shipHull(SHIP(), save.up.hull),
@@ -268,7 +270,7 @@ function hudBars(pl){
   const cv = Math.round(Cond.v()), show = Cond.shown();
   $('condRow').hidden = !show;
   if(show){ w('condF', cv / 100); $('condN').textContent = cv;
-    for(const el of [$('condF'), $('condN')]){ el.classList.toggle('low', cv <= 25); el.classList.toggle('good', cv >= 75); } }
+    for(const el of [$('condF'), $('condN')]){ el.classList.toggle('cLow', cv <= 25); el.classList.toggle('cGood', cv >= 75); } }
 }
 function showGold(){ $('goldShop').textContent = save.gold; }
 function addGold(n){ save.gold += n; persist(); showGold(); }

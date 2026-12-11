@@ -55,7 +55,7 @@ button{ font-family:inherit; }
 #dhud .vs{ font-weight:700; color:var(--brass); }
 
 body:not(.boarding) #bhud, body:not(.duel) #dhud, body:not(.duel) #duelBtns{ display:none; }
-body.boarding #left, body.boarding #right, body.boarding #goal, body.boarding #turn, body.boarding #mapBtn, body.boarding #dockBtn{ display:none; }
+body.boarding #left, body.boarding #right, body.boarding #goal, body.boarding #turn, body.boarding #mapBtn, body.boarding #dockBtn, body.boarding #anchorBtn{ display:none; }
 body.duel #bhud{ display:none; }
 
 #hint{ position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 112px); transform:translateX(-50%);
@@ -543,14 +543,14 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
 @media (prefers-reduced-motion: reduce){ .tav *{ animation:none !important; } }
 
 /* 입항 버튼: 화면 가운데 아래, 회전 버튼 위 (위쪽 알림 글자와 겹치지 않게) */
-#dockBtn{ top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 150px); padding:12px 26px; z-index:35; }
+#dockBtn{ top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 158px); padding:12px 26px; z-index:35; } /* 정박 버튼 위 */
 @media (max-height:520px){ #dockBtn{ bottom:calc(env(safe-area-inset-bottom,0px) + 104px); padding:10px 22px; font-size:.98rem; } }
 
 /* 선원 상태(컨디션): 항해사·갑판장이 둘 다 있을 때 보임 · 25 이하 빨강, 75 이상 하늘색 */
 #condRow[hidden]{ display:none; }
 #condF{ background:#b9b07a; }
-#condF.low{ background:#e8513f; } #condN.low{ color:#ff9b85; }
-#condF.good{ background:#7fd0ef; } #condN.good{ color:#a8e2f7; }
+#condF.cLow{ background:#e8513f; } #condN.cLow{ color:#ff9b85; }
+#condF.cGood{ background:#7fd0ef; } #condN.cGood{ color:#a8e2f7; } /* .good는 교역소 줄 모양이라 이름을 따로 씀 */
 
 /* 제목 옆 빌드 번호 */
 #heroPick h2 .build{ font-size:.5em; font-weight:400; color:#c9b98a; opacity:.75; margin-left:4px; vertical-align:middle; letter-spacing:.5px; }
@@ -576,3 +576,19 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
   .admRow{ padding:7px 0; }
   .admDs{ margin:1px 0 3px; }
 }
+
+/* 조선소·교역소·잡화점: 제목과 금화는 왼쪽, [나가기]는 오른쪽 위 */
+.tHead{ align-items:flex-start; }
+.tTitle{ display:flex; flex-direction:column; gap:1px; min-width:0; }
+.tTitle span{ font-size:.82rem; opacity:.9; }
+.exitBtn{ flex:none; padding:8px 16px; border-radius:12px; border:1px solid var(--brass); background:var(--brass); color:#2a1a0c; font:700 .9rem "Gowun Batang",serif; cursor:pointer; }
+.exitBtn:active{ transform:scale(.97); }
+/* 세로 화면: 계기판 키가 바뀌면 목표 글자를 그 아래로 (상태·바람 줄이 보였다 숨었다 해도 겹치지 않게) */
+@media (max-width:640px){ #goal{ top:var(--goalTop, calc(env(safe-area-inset-top,0px) + 170px)); } }
+
+/* 정박 / 출항 버튼: 회전 버튼 위 (연안에서만 누를 수 있음) */
+#anchorBtn{ position:fixed; right:calc(env(safe-area-inset-right,0px) + 16px); bottom:calc(env(safe-area-inset-bottom,0px) + 106px); width:162px; padding:9px 0; border-radius:22px;
+  border:1px solid var(--brass); background:var(--panel); color:var(--ink); font:700 .95rem "Gowun Batang",serif; cursor:pointer; z-index:30; }
+#anchorBtn:disabled{ opacity:.35; border-color:var(--line); cursor:default; }
+#anchorBtn.moored{ background:var(--brass); color:#2a1a0c; }
+body.duel #anchorBtn{ display:none; }

@@ -9,7 +9,7 @@ const FOOD_PRICE = 2, WATER_PRICE = 1, MIN_CREW = 3;
 
 // ---------- 선원 컨디션 (숨은 값 0~100, 처음 80) ----------
 // 입항할 때 60 미만이면 round((80-컨디션)/4), 60 이상이면 +5 · 항구에서 하루 +5
-// 바다에서 맑은 날 +1, 안개 -1, 폭풍 -5 (육지에 붙어 멈춰 있으면 -2) · 굶주림 하루 -25 · 해전 승리 +10
+// 바다에서 맑은 날 +1, 안개 -1, 폭풍 -5 (⚓ 정박 중이면 -2) · 굶주림 하루 -25 · 해전 승리 +10
 // 탐험 성공 +5, 실패 -20 · 새 선원은 80으로 들어와 평균을 냄 · 10 이하면 날마다 선원이 쓰러짐
 // 항해사와 갑판장이 둘 다 앉아 있으면 왼쪽 위 계기판에 '상태'로 보임 (config.js hudBars)
 const Cond = {
@@ -44,7 +44,8 @@ const Supply = {
     this.clamp();
   },
   clamp(){ const c = this.cap(), s = save.sup; s.food = Math.min(s.food, c); s.water = Math.min(s.water, c); },
-  add(kind, n){ save.sup[kind] = Math.min(this.cap(), save.sup[kind] + n); save.sup.w = 0; persist(); },
+  // 얻는 양은 정수로 (창고에 남은 자리만큼만) · 실제로 실은 양을 돌려줌
+  add(kind, n){ const k = Math.max(0, Math.min(Math.round(n), Math.floor(this.cap() - save.sup[kind]))); save.sup[kind] += k; if(k) save.sup.w = 0; persist(); return k; },
 
   // 공간을 다시 나눔 (항구에서만): 선원 자리가 줄면 넘치는 선원은 내리고, 보급 칸이 줄면 넘치는 식량·물은 항구에 팖
   relay(crew, sup){
@@ -76,7 +77,7 @@ const Supply = {
       const u = this.use(pl.crew, lat);
       s.food = Math.max(0, s.food - u.food); s.water = Math.max(0, s.water - u.water);
       // 선원 컨디션: 날씨, 굶주림
-      Cond.add(sea.weather.storm ? (sea.anchored() ? -2 : -5) : Events.fx(sea).fog > 0 ? -1 : 1); // 폭풍 속에 육지에 붙어 멈춰 있으면 덜 지침
+      Cond.add(sea.weather.storm ? (sea.anchored() ? -2 : -5) : Events.fx(sea).fog > 0 ? -1 : 1); // 폭풍 속에 ⚓ 정박 중이면 덜 지침
       if(this.out()) Cond.add(-25);
       // 컨디션이 10 이하면 선원이 쓰러짐 (0명이 되면 끝: ending.js Fate)
       if(Cond.v() <= 10 && pl.crew > 0){

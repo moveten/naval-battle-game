@@ -40,6 +40,7 @@
 <button id="dockBtn" hidden>⚓ 입항</button>
 <button id="exploreBtn" hidden>🧭 탐험</button>
 
+<button id="anchorBtn" disabled>⚓ 정박</button>
 <div id="turn">
   <button class="tbtn" id="turnL" aria-label="좌회전"><b>↺</b>좌회전</button>
   <button class="tbtn" id="turnR" aria-label="우회전"><b>↻</b>우회전</button>
@@ -111,9 +112,8 @@
 <!-- 교역소 -->
 <div class="overlay" id="trade" hidden>
   <div class="sheet trade">
-    <div class="tHead"><h2>교역소</h2><span id="tInfo"></span></div>
+    <div class="tHead"><div class="tTitle"><h2>교역소</h2><span id="tInfo"></span></div><button class="exitBtn" id="tClose">나가기</button></div>
     <div id="tList"></div>
-    <button class="primary" id="tClose">항구로 돌아가기</button>
   </div>
 </div>
 <!-- 교역: 몇 개를 거래할지 정하는 창 -->
@@ -134,8 +134,8 @@
 <!-- 조선소 -->
 <div class="overlay" id="shop" hidden>
   <div class="sheet">
-    <div class="tHead"><h2>조선소</h2><span>보유 금화 <b id="goldShop">0</b></span></div>
-    <div class="chips" id="shopTabs"><button data-t="ships">배 사고팔기</button><button data-t="lay">🛏 공간 나누기</button><button data-t="up">강화</button></div>
+    <div class="tHead"><div class="tTitle"><h2>조선소</h2><span>보유 금화 <b id="goldShop">0</b></span></div><button class="exitBtn" id="closeShop">나가기</button></div>
+    <div class="chips" id="shopTabs"><button data-t="ships">함선 바꾸기</button><button data-t="lay">🛏 공간 나누기</button><button data-t="up">강화</button></div>
     <div id="shipPane">
       <p class="gold" id="shipNow"></p>
       <div id="shipList"></div>
@@ -151,7 +151,6 @@
       <p class="layWarn" id="layWarn"></p>
       <div class="layBtns"><button id="layReset">처음 배 모습대로</button><button class="primary" id="layApply">이대로 바꾸기</button></div>
     </div>
-    <button class="primary" id="closeShop">항구로 돌아가기</button>
   </div>
 </div>
 
@@ -216,10 +215,9 @@
 <!-- 잡화점 -->
 <div class="overlay" id="itemShop" hidden>
   <div class="sheet trade">
-    <div class="tHead"><h2 id="isTitle">잡화점</h2><span>금화 <b id="isGold">0</b></span></div>
+    <div class="tHead"><div class="tTitle"><h2 id="isTitle">잡화점</h2><span>금화 <b id="isGold">0</b></span></div><button class="exitBtn" id="isClose">나가기</button></div>
     <div class="chips" id="isTabs"><button data-m="buy" class="on">사기</button><button data-m="sell">팔기</button></div>
     <div id="isList"></div>
-    <button class="primary" id="isClose">항구로 돌아가기</button>
   </div>
 </div>
 

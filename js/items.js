@@ -414,7 +414,7 @@ const Explore = {
     if(!ok){ // 실패 패널티 (예전의 2배): 컨디션 -20 · 깊이 탐험이면 선원 2~4명 부상, 선체 -20%
       if(!deep) return [['narr', '해안을 한참 뒤졌지만 쓸 만한 것은 나오지 않았다. 헛걸음에 다들 지쳤다.'], ['sys', `${days}일이 지났다 · 선원들이 많이 지쳤다`]];
       const lost = Math.min(Math.max(0, pl.crew - 3), 2 * (1 + Math.floor(Math.random() * 2)));
-      pl.crew -= lost; Hurt.add(lost); pl.hull = Math.max(1, pl.hull - pl.maxHull * 0.2);
+      pl.crew -= lost; Hurt.add(lost); pl.hull = Math.max(1, Math.round(pl.hull - pl.maxHull * 0.2));
       return [
         ['narr', Math.random() < 0.5 ? '깊이 들어간 탐험대가 길을 잃었다. 겨우 돌아왔지만 다친 사람이 많다.' : '어둠 속에서 누군가 탐험대를 덮쳤다! 허겁지겁 배로 도망쳐 왔다.'],
         ['sys', `${days}일이 지났다 · 선원 ${lost}명 부상 (약 상자로 치료) · 선체가 상했다`],

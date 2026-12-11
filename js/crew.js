@@ -114,7 +114,7 @@ const Crew = {
   },
   has: id => save.mates.includes(id),
   idle: () => save.mates.filter(id => !Object.values(save.seats || {}).includes(id)).length, // 자리 없이 쉬는 동료 수
-  max: () => SHIP().seats,
+  max: () => SHIP().seats + ((save.roomLv || 0) >= 2 ? 1 : 0), // 선창을 두 단계 모두 넓히면 자리 +1
   used: () => SEATS.filter(s => save.seats[s.id]).length,
   seatOf: mateId => (SEATS.find(s => save.seats[s.id] === mateId) || {}).id,
   // 자리 효과 = 앉은 동료의 그 자리 능력치

@@ -4,7 +4,7 @@ const seaScene = () => game.scene.getScene('sea');
 
 // ---------- 항구 ----------
 const repairCost = pl => Math.ceil((pl.maxHull - pl.hull)*0.8 + (100 - pl.sail)*0.4);
-// 항구에서 하는 일에도 시간이 걸려요 (수리·선원 모집·소문 하루, 선체 강화 5일, 선창 개조 10일, 공간 나누기 하루)
+// 항구에서 하는 일에도 시간이 걸려요 (수리·선원 모집·소문 하루, 선체 강화 5일, 선창 확장 10일, 공간 나누기 하루)
 function passDays(n){ Calendar.add(n); $('date').textContent = Calendar.fmt(); }
 const homeId = () => HEROES[HERO_ID()].start;
 const portNm = id => (PORTS.find(p => p.id === id) || {}).nm || id;
@@ -16,7 +16,7 @@ function portStatus(){
   const p = seaScene().inPort, lat = p ? p.lat : 0, days = Supply.daysLeft(pl.crew, lat), sc = Supply.fullCost();
   $('pStatus').innerHTML += ` · 보급 <b>${days}일</b>`;
   Supply.hud(pl, lat);
-  $('pSupply').textContent = sc <= 0 ? `🍞 보급 · 식량·물 가득 (${days}일치)` : save.gold >= sc ? `🍞 보급 · 식량·물 채우기 · ${sc} 금화 (지금 ${days}일치)` : `🍞 보급 · 가진 돈만큼 채우기 · ${save.gold} 금화`;
+  $('pSupply').textContent = sc <= 0 ? '🍞 보급 · 식량·물 가득' : save.gold >= sc ? `🍞 보급 · 식량·물 채우기 · ${sc} 금화` : `🍞 보급 · 가진 돈만큼 채우기 · ${save.gold} 금화`;
   $('pSupply').disabled = sc <= 0 || save.gold <= 0;
   $('pSupply').classList.toggle('hot', sc > 0 && Math.min(save.sup.food, save.sup.water) < Supply.cap() * 0.6);
   leaveArmed = false; $('pLeave').textContent = '⛵ 출항'; $('pLeave').classList.remove('armed');
@@ -135,6 +135,7 @@ $('pLeave').addEventListener('click', () => {
     leaveArmed = true; $('pLeave').textContent = `⚠ 보급 ${days}일치 · 그래도 출항`; $('pLeave').classList.add('armed'); return;
   }
   $port.hidden = true; sea.inPort = null; sea.leftPort = p ? p.id : null; sea.leftDay = save.day; // 하루가 지나면 같은 항구에 다시 들어갈 수 있음
+  sea.moored = false; sea.anchorKey = null;
   hintShown = true; $hint.style.opacity = 1;
 });
 
@@ -188,7 +189,7 @@ function renderLay(){
   const sell = Math.floor(Math.max(0, s.food - c) * FOOD_PRICE + Math.max(0, s.water - c) * WATER_PRICE);
   const changed = d.crew !== save.lay.crew || d.sup !== save.lay.sup, fee = layFee(d);
   const warn = [leave ? `선원 ${leave}명이 배에서 내려요` : '', sell ? `넘치는 식량·물은 항구에 팔아요 (+${sell} 금화)` : ''].filter(Boolean).join(' · ');
-  $('layInfo').innerHTML = `${sh.nm}의 배 안 공간 <b>${room}칸</b>을 선원 자리, 식량·물 창고, 교역 짐칸이 나눠 써요. 하나를 늘리면 다른 것이 줄어요.`;
+  $('layInfo').innerHTML = `배 안 공간 <b>${room}칸</b> = 선원 + 식량·물 + 짐칸`;
   $('layBar').innerHTML = `<i class="crew" style="width:${pct(d.crew)}"></i><i class="sup" style="width:${pct(d.sup)}"></i><i class="hold" style="width:${pct(hold)}"><em style="width:${hold ? (used / hold * 100).toFixed(1) : 0}%"></em></i>`;
   $('layRows').innerHTML =
     row('crew', '선원 자리', d.crew, `최소 ${sh.minCrew} · 최대 ${sh.maxCrew}명 · 지금 탄 선원 ${pl.crew}명`) +
@@ -221,7 +222,7 @@ $('shopTabs').addEventListener('click', e => { const b = e.target.closest('butto
 
 function renderShips(){
   const p = seaScene().inPort, cur = SHIP(), up = save.up;
-  $('shipNow').innerHTML = `지금 배: <b>${cur.nm}</b> · 새 배를 사면 지금 배는 <b>${resale()}</b> 금화에 넘겨요`;
+  $('shipNow').innerHTML = save.noShip ? '타고 있는 배가 없어요 · 새로운 배를 구입' : `금화 <b>${resale()}</b>에 ${cur.nm}${josa(cur.nm, '을', '를')} 팔고 새로운 배를 구입`;
   const portName = id => (PORTS.find(q => q.id === id) || {}).nm || id;
   const cmp = (v, c, txt) => `<span class="${v > c ? 'better' : v < c ? 'worse' : ''}">${txt}</span>`;
   $('shipList').innerHTML = Object.entries(SHIPS).map(([id, sh]) => {
@@ -235,16 +236,16 @@ function renderShips(){
       cmp(sh.maxCrew, cur.maxCrew, `선원 ${sh.minCrew}~${sh.maxCrew}명`),
       cmp(sh.guns, cur.guns, `대포 ${sh.guns}문`),
       cmp(sh.seats, cur.seats, `자리 ${sh.seats}`),
-      sh.roomMax ? '선창 개조 가능' : '',
+      sh.roomMax ? '선창 확장 가능' : '',
     ].filter(Boolean).join(' · ');
     const net = sh.price - resale(), over = cargoUsed() - (room - sh.minCrew - sh.minSup);
     let btn;
-    if(mine) btn = '<button disabled>타는 배</button>';
+    if(mine) btn = '<button disabled>현재 함선</button>';
     else if(!here) btn = '<button disabled>여기선 못 사요</button>';
     else if(over > 0) btn = `<button disabled>짐 ${over}칸 초과</button>`;
     else if(save.gold < net) btn = `<button disabled>${net} 금화</button>`;
-    else btn = `<button data-ship="${id}" class="${buyArmed === id ? 'armed' : ''}">${buyArmed === id ? '한 번 더 누르면 구입' : net + ' 금화'}</button>`;
-    const tag = mine ? '<span class="tag">타는 배</span>' : here ? '<span class="tag">이 항구에서 판매</span>' : `<span class="tag off">판매: ${sh.sold.map(portName).join(', ')}</span>`;
+    else btn = `<button data-ship="${id}" class="${buyArmed === id ? 'armed' : ''}">${buyArmed === id ? '한 번 더 누르면 구입' : net < 0 ? `${-net} 금화 받기` : net + ' 금화'}</button>`; // 지금 배가 더 비싸면 차액을 받음
+    const tag = here ? '<span class="tag">이 항구에서 판매</span>' : '';
     return `<div class="shipRow${mine ? ' mine' : ''}">
       <div class="sInfo"><div class="nm">${sh.nm} <small>${sh.org}</small> ${tag}</div>
       <div class="ds">${sh.desc}</div><div class="st">${stats}</div></div>${btn}</div>`;
@@ -256,7 +257,7 @@ $('shipList').addEventListener('click', e => {
   if(buyArmed !== id){ buyArmed = id; renderShips(); return; } // 비싼 물건이라 두 번 눌러야 삼
   const sh = SHIPS[id], net = sh.price - resale();
   if(save.gold < net || !Space.fits(sh, cargoUsed())) return;
-  addGold(-net); save.ship = id; save.roomLv = 0; save.up.hull = 0; buyArmed = null; layDraft = null; // 선체 강화·선창 개조는 그 배에만
+  addGold(-net); save.ship = id; save.roomLv = 0; save.up.hull = 0; buyArmed = null; layDraft = null; // 선체 강화·선창 확장은 그 배에만
   if(save.noShip){ save.noShip = false; seaScene().player.img.setVisible(true); } // 다시 배를 가짐
   const L = Space.fitLay(sh, 0, cargoUsed());
   seaScene().applyShip(); Supply.relay(L.crew, L.sup); // 새 배가 만들어진 대로 나눔 (짐이 들어가게)
@@ -269,7 +270,7 @@ $('shipList').addEventListener('click', e => {
 
 function renderUps(){
   const p = seaScene().inPort, home = p && p.id === homeId(), hn = portNm(homeId()), sh = SHIP(), orders = save.orders || {};
-  $('upInfo').textContent = `대포·장전·사거리·돛은 ${hn} 조선소에서만 주문해요. 며칠 뒤 다시 오면 달아 줘요. 배를 바꿔도 남아요. 선체 강화와 선창 개조는 그 배에만 남아요.`;
+  $('upInfo').textContent = `대포·장전·사거리·돛: ${hn}에서 주문 · 배를 바꿔도 남음 / 선체·선창: 그 배에만`;
   const used = gunUsed(), go = gunOrder();
   // 포 강화 5칸: 대포 빨강 · 장전 연두 · 사거리 파랑 (강화한 순서가 아니라 색깔 순서), 주문 중인 칸은 반만 채움
   const gunDots = GUN_K.map(k => `<i style="color:${GUN_COLOR[k]}">${'●'.repeat(save.up[k])}</i>`).join('')
@@ -295,15 +296,15 @@ function renderUps(){
       <button data-k="${u.k}" ${off ? 'disabled' : ''}>${btn}</button></div>`;
   }).join('') + roomUpRow();
 }
-// 선창 개조: 큰 배만 두 단계. 늘어난 칸은 짐칸으로
+// 선창 확장: 큰 배만 두 단계. 늘어난 칸은 짐칸으로 · 단계마다 속도 -5% · 두 단계 모두면 동료 자리 +1
 function roomUpRow(){
   const sh = SHIP(), lv = save.roomLv || 0, mx = sh.roomMax, c = ROOM_COSTS[lv];
-  if(!mx) return `<div class="up"><div><span class="nm">선창 개조</span></div>
+  if(!mx) return `<div class="up"><div><span class="nm">선창 확장</span></div>
     <div class="ds">${sh.nm}처럼 작은 배는 넓힐 곳이 없어요. 큰 배(나우·정크선·플류트·갤리온)만 조금 넓힐 수 있어요</div>
     <button disabled>못 해요</button></div>`;
   const max = lv >= mx;
-  return `<div class="up"><div><span class="nm">선창 개조</span><span class="lv">${'●'.repeat(lv) + '○'.repeat(mx - lv)}</span></div>
-    <div class="ds">배 안 공간 ${roomOf(sh, lv)}칸${max ? '' : ` → ${roomOf(sh, lv + 1)}칸`} · 늘어난 칸은 짐칸으로 · 이 배에만 남아요</div>
+  return `<div class="up"><div><span class="nm">선창 확장</span><span class="lv">${'●'.repeat(lv) + '○'.repeat(mx - lv)}</span></div>
+    <div class="ds">배 안 공간 ${roomOf(sh, lv)}칸${max ? '' : ` → ${roomOf(sh, lv + 1)}칸`} · 속도 -5%${lv + 1 === mx ? ' · 동료 자리 +1' : ''} · 이 배에만 남아요</div>
     <button data-room="1" ${max || save.gold < c ? 'disabled' : ''}>${max ? '최대' : `${c} 금화 · ${ROOM_DAYS}일`}</button></div>`;
 }
 $('upList').addEventListener('click', e => {
@@ -311,7 +312,8 @@ $('upList').addEventListener('click', e => {
     const lv = save.roomLv || 0, c = ROOM_COSTS[lv];
     if(lv >= SHIP().roomMax || save.gold < c) return;
     save.gold -= c; save.roomLv = lv + 1; passDays(ROOM_DAYS); layDraft = null;
-    toast(`선창을 넓혔어요 · 배 안 공간 ${Space.room()}칸 · ${ROOM_DAYS}일이 지났어요`); renderShop(); return;
+    Crew.fit(); seaScene().applyShip && seaScene().applyShip();
+    toast(`선창을 넓혔어요 · 배 안 공간 ${Space.room()}칸 · 속도 -5%${save.roomLv >= SHIP().roomMax ? ' · 동료 자리 +1' : ''} · ${ROOM_DAYS}일이 지났어요`); renderShop(); return;
   }
   const b = e.target.closest('button[data-k]'); if(!b) return;
   const k = b.dataset.k, lv = save.up[k], gun = GUN_K.includes(k), ulv = upLv(k), c = upCost(k, ulv), nm = UPG.find(u => u.k === k).nm;
@@ -485,10 +487,10 @@ window.addEventListener('resize', () => { if(!$map.hidden) drawMap(); });
 
 // ---------- 관리자 창 (테스트 모드에서만 · 세계 지도 아래 [관리자]) ----------
 const ADMIN_ROWS = [
-  { k:'view',    nm:'기본 시야', ds:'탐험지를 찾는 거리 (항구는 ×1.25)', fmt:v => `${v}px` },
+  { k:'view',    nm:'기본 시야', ds:'탐험지를 찾는 거리', fmt:v => `${v}px` },
   { k:'daySec',  nm:'바다의 하루', ds:'바다에서 하루가 지나는 시간', fmt:v => `${v}초` },
-  { k:'knot',    nm:'순풍 속도', ds:'배 속도 100%로 바람을 등지고 갈 때', fmt:v => v == null ? '기본 (24노트)' : `${v}노트` },
-  { k:'sailDmg', nm:'돛 피해 배율', ds:'대포에 돛을 맞았을 때', fmt:v => `×${Number(v).toFixed(1)} (돛 -${Math.max(0, Math.round(12 * v))})` },
+  { k:'knot',    nm:'순풍 속도', ds:'배 속도 100%로 바람을 등지고 갈 때', fmt:v => `${v}노트` },
+  { k:'sailDmg', nm:'돛 피해 배율', ds:'대포에 돛을 맞았을 때', fmt:v => `×${Number(v).toFixed(1)} (돛 -${Math.max(1, Math.round(12 * v))})` },
 ];
 function renderAdmin(){
   $('admBuild').textContent = `v.${BUILD}`;
@@ -514,4 +516,16 @@ $('admOff').addEventListener('click', () => {
   askConfirm({ title:'테스트 모드를 끌까요?', text:'관리자 설정이 모두 원래대로 돌아가요. 다시 켜려면 처음 켤 때와 같은 방법을 써야 해요.', yes:'끄기' }, () => {
     Admin.turn(false); $('admin').hidden = true; $map.hidden = false; drawMap(); toast('테스트 모드를 껐어요');
   });
+});
+
+// 세로 화면: 왼쪽 위 계기판 바로 아래에 목표 글자를 둠 (계기판 줄 수가 바뀌어도)
+if(window.ResizeObserver){
+  const placeGoal = () => { const r = $('left').getBoundingClientRect(); document.body.style.setProperty('--goalTop', Math.round(r.bottom + 8) + 'px'); };
+  new ResizeObserver(placeGoal).observe($('left')); window.addEventListener('resize', placeGoal); placeGoal();
+}
+
+// ⚓ 정박 / ⛵ 출항 (연안에서만)
+$('anchorBtn').addEventListener('click', () => {
+  const sea = seaScene(); if(!sea || sea.inPort || sea.boarding) return;
+  if(sea.moored) sea.setMoored(false); else if(sea.coastal()) sea.setMoored(true);
 });
