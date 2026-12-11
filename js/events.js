@@ -99,7 +99,7 @@ const Events = {
     const sz = Math.max(W2, H2) * 1.5;
     sea.fogImg.setPosition(pl.x - cam.scrollX, pl.y - cam.scrollY).setDisplaySize(sz, sz);
   },
-  fogOff(sea){ if(sea.fogImg) sea.tweens.add({ targets:sea.fogImg, alpha:0, duration:2500 }); },
+  fogOff(sea, now){ if(!sea.fogImg) return; sea.tweens.killTweensOf(sea.fogImg); if(now) sea.fogImg.setAlpha(0); else sea.tweens.add({ targets:sea.fogImg, alpha:0, duration:2500 }); }, // now: 항구에서 지내다 걷히면 바로
 
   // ---------- 고래 ----------
   whaleFx(sea, dt){

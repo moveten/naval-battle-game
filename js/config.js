@@ -243,6 +243,11 @@ function hudBars(pl){
   $('crewF').classList.toggle('low', pl.crew < SHIP().minCrew); // 최소 선원보다 적으면 빨갛게
   w('cargoF', hold ? used / hold : 0); $('cargoN').textContent = `${used}/${hold}`;
   $('cargoF').classList.toggle('full', used >= hold);
+  // 선원 상태(컨디션): 항해사와 갑판장이 둘 다 앉아 있을 때만 보임 · 25 이하 빨강, 75 이상 하늘색
+  const cv = Math.round(Cond.v()), show = Cond.shown();
+  $('condRow').hidden = !show;
+  if(show){ w('condF', cv / 100); $('condN').textContent = cv;
+    for(const el of [$('condF'), $('condN')]){ el.classList.toggle('low', cv <= 25); el.classList.toggle('good', cv >= 75); } }
 }
 function showGold(){ $('goldShop').textContent = save.gold; }
 function addGold(n){ save.gold += n; persist(); showGold(); }

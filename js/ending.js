@@ -243,7 +243,9 @@ const Fate = {
     save.dead = [...new Set([...(save.dead || []), ...save.mates.filter(id => !keep.includes(id))])];
     save.mates = keep;
     for(const [k, v] of Object.entries(save.seats)) if(!keep.includes(v)) delete save.seats[k];
-    save.gold = this.keepGold(); save.inv = {}; clearCargo();
+    const lostMaps = Maps.ids().filter(id => save.inv[id]); // 잃은 보물지도는 다시 아무 항구 잡화점·탐험지로
+    save.gold = this.keepGold(); save.inv = {}; clearCargo(); save.hurt = 0;
+    Maps.lost(lostMaps);
     save.sup = { food:0, water:0, w:0, h:0 };
     save.noShip = true; save.up.hull = 0; save.roomLv = 0;
     save.lastPort = H.start; save.day += 365; save.cond = 80;

@@ -119,7 +119,7 @@ class Sea extends Phaser.Scene {
     this.goalLabel = this.add.text(0, 0, '', { fontFamily:FONT, fontSize:'14px', fontStyle:'bold', color:'#f3dfa0', stroke:'#0b1e26', strokeThickness:4 }).setScrollFactor(0).setDepth(21).setOrigin(0.5);
     this.dark = this.add.rectangle(0, 0, 4000, 4000, 0x061018, 1).setOrigin(0).setScrollFactor(0).setDepth(15).setAlpha(0);
     this.stormG = this.add.graphics().setScrollFactor(0).setDepth(16);
-    this.rain = Array.from({ length:90 }, () => ({ x:Math.random()*2000, y:Math.random()*1200, s:500 + Math.random()*300 }));
+    this.rain = Array.from({ length:260 }, () => ({ x:Math.random()*2000, y:Math.random()*1200, s:500 + Math.random()*300 })); // 폭풍 빗금
     this.shakeCool = 0;
 
     const cam = this.cameras.main;
@@ -264,15 +264,22 @@ class Sea extends Phaser.Scene {
   // 항구·탐험 등으로 날이 지나면 날씨도 그만큼 흘러감 (calendar.js Calendar.add)
   skipWeather(n){
     const wt = this.weather, e = Events.fx(this);
-    if(wt.storm && !this.forceStorm){ wt.t -= n * DAY_SEC; if(wt.t <= 0){ wt.storm = false; wt.t = 80 + Math.random()*40; this.dark.setAlpha(0); } }
+    // 항구에서 지내는 동안 끝난 날씨는 화면 효과도 바로 지움 (빗금·어둠·안개)
+    if(wt.storm && !this.forceStorm){ wt.t -= n * DAY_SEC; if(wt.t <= 0){ wt.storm = false; wt.t = 80 + Math.random()*40; this.tweens.killTweensOf(this.dark); this.dark.setAlpha(0); this.stormG.clear(); if(this.inPort) toast('폭풍이 지나갔어요'); } }
     for(const k of ['calm', 'whale']) e[k] = Math.max(0, e[k] - n * DAY_SEC);
-    if(e.fog > 0){ e.fog = Math.max(0, e.fog - n * DAY_SEC); if(e.fog === 0) Events.fogOff(this); }
+    if(e.fog > 0){ e.fog = Math.max(0, e.fog - n * DAY_SEC); if(e.fog === 0){ Events.fogOff(this, true); if(this.inPort) toast('안개가 걷혔어요'); } }
+  }
+  // 폭풍 속에 육지 가까이 붙어 멈춰 있음 (정박): 돛이 덜 찢기고 선원도 덜 지침
+  anchored(){
+    const pl = this.player; if(!pl || !pl.img) return false;
+    const x = pl.img.x, y = pl.img.y;
+    return Math.abs(pl.st.speed) < 15 && [[70, 0], [-70, 0], [0, 70], [0, -70]].some(([dx, dy]) => isLand(x + dx, y + dy));
   }
   // 폭풍 속을 항해하면 하루마다 돛이 5~15 찢김. 부적의 행운만큼 멀쩡한 날도 있음
   stormDays(n){
     const pl = this.player; if(!pl || !pl.alive || !this.weather.storm) return;
     let dmg = 0;
-    const x = pl.img.x, y = pl.img.y, stuck = Math.abs(pl.st.speed) < 15 && [[70, 0], [-70, 0], [0, 70], [0, -70]].some(([dx, dy]) => isLand(x + dx, y + dy));
+    const stuck = this.anchored();
     for(let i = 0; i < n; i++) if(Math.random() >= itemFx('luck')) dmg += stuck ? 5 : 5 + Math.floor(Math.random() * 11); // 육지에 붙어 멈춰 있으면 5
     if(!dmg){ this.floatText(pl.img.x, pl.img.y - 30, '돛이 버텼다!', '#bfe3ff'); return; }
     pl.sail = Math.max(0, pl.sail - dmg); this.floatText(pl.img.x, pl.img.y - 30, `폭풍 · 돛 -${dmg}`, '#f3ecd9');
@@ -426,7 +433,7 @@ class Sea extends Phaser.Scene {
     this.fx.push({ t:'flash', x, y, age:0, life:0.25 }, { t:'smoke', x, y, vx:0, vy:-10, age:0, life:1.2 });
     if(r < 0.6){ t.hull -= dmg; this.floatText(x, y, `선체 -${dmg}`, '#e8c172'); for(let i=0;i<3;i++) this.fx.push({ t:'chip', x, y, vx:(Math.random()-.5)*120, vy:(Math.random()-.5)*120, age:0, life:0.6 }); }
     else if(r < 0.85){ t.sail = Math.max(0, t.sail - 12); this.floatText(x, y, '돛 -12', '#f3ecd9'); }
-    else if(t.crew > 0){ t.crew -= 1; this.floatText(x, y, '선원 -1', '#ff9a85'); }
+    else if(t.crew > 0){ t.crew -= 1; const hurt = t.isPlayer && Hurt.battle(1); this.floatText(x, y, hurt ? '선원 부상 -1' : '선원 -1', '#ff9a85'); }
     else t.hull -= dmg;
     if(!t.torn && t.sail < 50){ t.torn = true; t.img.setTexture(t.key + '_torn'); }
     if(t.isPlayer && this.shakeCool <= 0){ this.cameras.main.shake(90, 0.005); this.shakeCool = 0.2; }
@@ -561,12 +568,23 @@ class Sea extends Phaser.Scene {
       this.tweens.add({ targets:e.img, alpha:0, duration:1200, onComplete:() => { e.img.destroy(); this.enemies = this.enemies.filter(x => x !== e); } });
       if(e.bossLabel){ e.bossLabel.destroy(); e.bossLabel = null; }
       this.addKill(this.killGold(GOLD_CAPTURE, e, 12), e.bossId ? `${BOSSES[e.bossId].nm} 나포!` : '나포 성공!');
+      const before = pl.crew + seatVal('bos'); // 백병전에서 쓰러진 선원은 절반쯤 다침 (약 상자로 치료)
       this.repair(pl);
       pl.crew = Math.min(pl.maxCrew, res.survivors + 3);
+      Hurt.battle(Math.max(0, before - res.survivors));
       this.loot();
+      this.lootSupply();
       Items.boardingDrop(e);
       if(e.bossId) Story.onBossDown(e.bossId);
     } else this.time.delayedCall(500, () => this.gameOver('백병전 패배'));
+  }
+
+  // 나포한 배의 식량·물: 창고 10~20칸어치 (1칸 = 식량 2 · 물 2)
+  lootSupply(){
+    const k = 10 + Math.floor(Math.random() * 11), c = Supply.cap(), s = save.sup;
+    const f = Math.max(0, Math.min(k * SUP_PER, c - s.food)), w = Math.max(0, Math.min(k * SUP_PER, c - s.water));
+    s.food += f; s.water += w; if(f || w) s.w = 0; persist();
+    this.time.delayedCall(3200, () => toast(f || w ? `나포한 배의 식량·물 ${k}칸 · 식량 +${f} · 물 +${w}` : '식량·물 창고가 가득 차 나포한 배의 보급은 못 실었다'));
   }
 
   // 나포한 배의 짐 (가장 가까운 항구의 특산품)
@@ -630,7 +648,7 @@ class Sea extends Phaser.Scene {
         }
       }
       const SW2 = this.scale.width, SH2 = this.scale.height, wx = Math.cos(this.wind.a)*0.4;
-      sg.lineStyle(1, 0xbfdbe6, 0.35);
+      sg.lineStyle(1.6, 0xd2e6ef, 0.6);
       for(const r of this.rain){
         r.y += r.s*dt; r.x += r.s*wx*dt;
         if(r.y > SH2){ r.y = -20; r.x = Math.random()*(SW2 + 200) - 100; }
@@ -658,10 +676,11 @@ class Sea extends Phaser.Scene {
       const bd = Math.hypot(b.x - pl.img.x, b.y - pl.img.y);
       if(pl.alive && bd < 42){
         this.barrels.splice(i, 1);
-        // 떠다니는 통: 금화 · 수리 자재(가게 것의 절반 효과) · 식량이나 물 조금
+        // 떠다니는 통: 금화 45% · 수리 자재(가게 것의 절반 효과) 20% · 식량이나 물 조금 25% · 표류자(선원 +1) 10%
         const roll = Math.random();
-        if(roll < 0.5){ addGold(15); this.floatText(b.x, b.y, '+15 금화', '#c9a24a'); }
-        else if(roll < 0.75){ const r = Items.fix(pl, 0.5); this.floatText(b.x, b.y, `수리 자재! 선체 +${r.hull} · 돛 +${r.sail}`, '#bfe3c0'); }
+        if(roll >= 0.9 && pl.crew < pl.maxCrew){ Cond.hire(pl.crew, 1); pl.crew += 1; persist(); this.floatText(b.x, b.y, '통에 매달린 표류자 구조! 선원 +1', '#bfe3ff'); } // 10%: 선원 한 명
+        else if(roll < 0.45 || roll >= 0.9){ addGold(15); this.floatText(b.x, b.y, '+15 금화', '#c9a24a'); }
+        else if(roll < 0.65){ const r = Items.fix(pl, 0.5); this.floatText(b.x, b.y, `수리 자재! 선체 +${r.hull} · 돛 +${r.sail}`, '#bfe3c0'); }
         else {
           const k = Math.random() < 0.5 ? 'food' : 'water', n = Math.min(2 + Math.floor(Math.random() * 3), Supply.cap() - save.sup[k]);
           if(n > 0) Supply.add(k, n);
@@ -684,7 +703,7 @@ class Sea extends Phaser.Scene {
       if(d < PORT_FIND_R * (1 + 0.1*seatVal('look') + itemFx('find'))) this.discover(p);
       if(d < 1000) portClose = true;
       if(d < PORT_DOCK_R && d < nearD){ near = p; nearD = d; }
-      if(p.id === this.leftPort && d > 320) this.leftPort = null;
+      if(p.id === this.leftPort && (d > 320 || save.day > (this.leftDay ?? save.day))) this.leftPort = null; // 멀어지거나 하루가 지나면 다시 입항 가능
     }
 
     // 6) 해적 등장·사라짐

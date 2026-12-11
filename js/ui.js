@@ -83,7 +83,7 @@ function spaceNote(){
   Dialog.playLines(lines);
 }
 
-$dock.addEventListener('click', () => { const sea = seaScene(); if(sea.nearPort){ Calendar.add(2); openPort(sea, sea.nearPort); } }); // 입항하면 이틀이 지남
+$dock.addEventListener('click', () => { const sea = seaScene(); if(sea.nearPort){ Calendar.add(2); openPort(sea, sea.nearPort); Cond.dock(); } }); // 입항하면 이틀이 지남 · 선원이 쉬어 컨디션 회복
 
 $('pSupply').addEventListener('click', () => {
   const pay = Supply.refill(); if(!pay) return;
@@ -134,7 +134,7 @@ $('pLeave').addEventListener('click', () => {
   if(!leaveArmed && Math.min(save.sup.food, save.sup.water) < Supply.cap() * 0.5){
     leaveArmed = true; $('pLeave').textContent = `⚠ 보급 ${days}일치 · 그래도 출항`; $('pLeave').classList.add('armed'); return;
   }
-  $port.hidden = true; sea.inPort = null; sea.leftPort = p ? p.id : null;
+  $port.hidden = true; sea.inPort = null; sea.leftPort = p ? p.id : null; sea.leftDay = save.day; // 하루가 지나면 같은 항구에 다시 들어갈 수 있음
   hintShown = true; $hint.style.opacity = 1;
 });
 

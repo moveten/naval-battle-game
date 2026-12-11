@@ -8,12 +8,32 @@
 const FOOD_PRICE = 2, WATER_PRICE = 1, MIN_CREW = 3;
 
 // ---------- 선원 컨디션 (숨은 값 0~100, 처음 80) ----------
-// 항구에서 하루 +5 · 바다에서 맑은 날 +1, 안개 -1, 폭풍 -5 · 굶주림 하루 -25 · 해전 승리 +10
-// 탐험 성공 +5, 실패 -10 · 새 선원은 80으로 들어와 평균을 냄 · 10 이하면 날마다 선원이 쓰러짐
+// 입항할 때 60 미만이면 round((80-컨디션)/4), 60 이상이면 +5 · 항구에서 하루 +5
+// 바다에서 맑은 날 +1, 안개 -1, 폭풍 -5 (육지에 붙어 멈춰 있으면 -2) · 굶주림 하루 -25 · 해전 승리 +10
+// 탐험 성공 +5, 실패 -20 · 새 선원은 80으로 들어와 평균을 냄 · 10 이하면 날마다 선원이 쓰러짐
+// 항해사와 갑판장이 둘 다 앉아 있으면 왼쪽 위 계기판에 '상태'로 보임 (config.js hudBars)
 const Cond = {
   v: () => save.cond ?? 80,
   add(n){ save.cond = Math.max(0, Math.min(100, Cond.v() + n)); },
   hire(now, n){ if(n > 0) save.cond = Math.round((Cond.v() * Math.max(0, now) + 80 * n) / (Math.max(0, now) + n)); },
+  dock(){ const c = Cond.v(); Cond.add(c < 60 ? Math.round((80 - c) / 4) : 5); persist(); },
+  shown: () => typeof Crew !== 'undefined' && !!save.seats && ['nav', 'bos'].every(k => save.seats[k] && Crew.has(save.seats[k])),
+};
+
+// ---------- 다친 선원 (약 상자로만 치료) ----------
+// 해전에서 쓰러진 선원은 절반쯤 다치고 절반쯤 죽음 · 탐험 실패로 잃은 선원은 다침
+// 굶주림·괴혈병으로 쓰러지거나 보트를 타고 달아난 선원은 돌아오지 않음
+// 다친 선원은 빈 선원 자리만큼만 남음 (선원을 새로 모아 자리가 차면 항구에 내려 둔 셈)
+const Hurt = {
+  n(){
+    const sea = seaScene(), pl = sea && sea.player; if(!pl) return save.hurt || 0;
+    const k = Math.max(0, Math.min(save.hurt || 0, pl.maxCrew - pl.crew));
+    if(k !== (save.hurt || 0)) save.hurt = k;
+    return k;
+  },
+  add(k){ if(k > 0) save.hurt = (save.hurt || 0) + k; },
+  // 쓰러진 선원 lost명 중 절반쯤은 다친 것 (해전)
+  battle(lost){ let k = 0; for(let i = 0; i < lost; i++) if(Math.random() < 0.5) k++; this.add(k); return k; },
 };
 
 const Supply = {
@@ -56,7 +76,7 @@ const Supply = {
       const u = this.use(pl.crew, lat);
       s.food = Math.max(0, s.food - u.food); s.water = Math.max(0, s.water - u.water);
       // 선원 컨디션: 날씨, 굶주림
-      Cond.add(sea.weather.storm ? -5 : Events.fx(sea).fog > 0 ? -1 : 1);
+      Cond.add(sea.weather.storm ? (sea.anchored() ? -2 : -5) : Events.fx(sea).fog > 0 ? -1 : 1); // 폭풍 속에 육지에 붙어 멈춰 있으면 덜 지침
       if(this.out()) Cond.add(-25);
       // 컨디션이 10 이하면 선원이 쓰러짐 (0명이 되면 끝: ending.js Fate)
       if(Cond.v() <= 10 && pl.crew > 0){

@@ -61,7 +61,8 @@ const ITEMS = {
   pearl:     { nm:'흑진주', slot:'chm', g:'e', fx:{ luck:.20, trade:.04 }, ds:'남쪽 바다에서 난다는 검은 진주.' },
   thomas:    { nm:'성 토마스의 십자가', slot:'chm', g:'l', fx:{ luck:.30, hp:30 }, nosell:true, ds:'사도 토마스가 인도로 가는 길에 소코트라에 남겼다고 전해지는 십자가.' },
   // ---- 소모품 ----
-  // ---- 보물지도 (영웅): 이것이 있어야 그 탐험지에서 전설을 찾을 수 있음 · 정해진 항구 잡화점에 한 장뿐(비쌈), 또는 다른 탐험지에서 ----
+  // ---- 보물지도 (영웅): 이것이 있어야 그 탐험지에서 전설을 찾을 수 있음 · 새 이야기마다 절반은 아무 항구 잡화점(비쌈), 나머지는 아무 탐험지에 숨겨짐 (Maps) ----
+  // port·mapDrop(SITES)은 예전 저장에서 쓰던 원래 자리
   tmap_kibir:   { nm:'알카세르 키비르의 지도', map:'kibir', g:'e', price:3200, port:'seville', ds:'1578년 전장 어딘가에 왕의 검이 묻힌 자리를 표시한 낡은 지도.' },
   tmap_socotra: { nm:'소코트라의 순례 지도', map:'socotra', g:'e', price:3200, port:'cochin', ds:'사도 토마스의 십자가가 남은 곳을 그린 순례자의 지도.' },
   tmap_makran:  { nm:'마크란 성채의 설계도', map:'makran', g:'e', price:3600, port:'hormuz', ds:'무너진 페르시아 성채의 지하 통로가 그려진 양피지.' },
@@ -69,7 +70,7 @@ const ITEMS = {
   tmap_mactan:  { nm:'마젤란 선원의 일지', map:'mactan', g:'e', price:4000, port:'manila', ds:'막탄에서 살아남은 선원이 마젤란의 물건을 숨긴 곳을 적어 둔 일지.' },
   tmap_kumano:  { nm:'구마노 폐사찰의 그림', map:'kumano', g:'e', price:4000, port:'sakai', ds:'저주받은 칼이 봉인된 자리를 그린 오래된 절 그림.' },
   repair:    { nm:'수리 자재', use:'repair', g:'c', price:60, shop:ALL, ds:'선체와 돛의 파손을 일부 수리한다.' },
-  medicine:  { nm:'약 상자', use:'medicine', g:'u', price:150, shop:['eu', 'in', 'cn'], ds:'다친 선원 3명을 다시 일하게 한다.' },
+  medicine:  { nm:'약 상자', use:'medicine', g:'u', price:150, shop:['eu', 'in', 'cn'], ds:'다친 선원(해전·탐험에서 다친 사람) 3명까지 다시 일하게 한다.' },
 };
 const FX_NM = { atk:'공격', hp:'체력', speed:'속도', find:'탐험', sup:'식량·물 절약', luck:'행운', trade:'교역' };
 const fxText = it => it.use || !it.fx ? it.ds : Object.entries(it.fx).map(([k, v]) => k === 'hp' ? `${FX_NM[k]} ${v > 0 ? '+' : ''}${v}` : `${FX_NM[k]} +${Math.round(v*100)}%`).join(' · ');
@@ -102,16 +103,18 @@ const Items = {
       if(pl.hull >= pl.maxHull && pl.sail >= 100){ toast('선체와 돛이 이미 멀쩡해요'); return; }
       const r = Items.fix(pl, 1); toast(`수리 자재로 고쳤어요 · 선체 +${r.hull} · 돛 +${r.sail}`);
     }
-    if(it.use === 'medicine'){
-      if(pl.crew >= pl.maxCrew){ toast('선원이 모두 멀쩡해요'); return; }
-      pl.crew = Math.min(pl.maxCrew, pl.crew + 3); toast('선원 3명이 다시 일어났어요');
+    if(it.use === 'medicine'){ // 다친 선원만 치료 (굶주림·괴혈병으로 쓰러지거나 달아난 선원은 못 돌아옴)
+      const n = Math.min(3, Hurt.n());
+      if(n <= 0){ toast('다친 선원이 없어요'); return; }
+      pl.crew += n; save.hurt -= n; toast(`다친 선원 ${n}명이 다시 일어났어요${Hurt.n() ? ` · 아직 다친 선원 ${Hurt.n()}명` : ''}`);
     }
     this.take(id);
+    hudBars(pl); // 왼쪽 위 계기판에 바로 반영
   },
-  // 수리 자재: 선체 +24 × 쉬는 동료 수 (일손), 돛 +20%. 바다에 떠다니는 수리 자재는 절반(k = 0.5)
+  // 수리 자재: 선체 +20 × (쉬는 동료 수 + 1) (일손), 돛 +20%. 바다에 떠다니는 수리 자재는 절반(k = 0.5)
   fix(pl, k){
     const h0 = pl.hull, s0 = pl.sail;
-    pl.hull = Math.min(pl.maxHull, pl.hull + 24 * Crew.idle() * k);
+    pl.hull = Math.min(pl.maxHull, pl.hull + 20 * (Crew.idle() + 1) * k);
     pl.sail = Math.min(100, pl.sail + 20 * k);
     if(pl.torn && pl.sail >= 50){ pl.torn = false; pl.img.setTexture(pl.key); }
     return { hull:Math.round(pl.hull - h0), sail:Math.round(pl.sail - s0) };
@@ -149,7 +152,7 @@ function shopItems(portId){
   const rs = regionOf(portId);
   return Object.keys(ITEMS).filter(id => ITEMS[id].price && (
     (ITEMS[id].shop && ITEMS[id].shop.some(r => rs.includes(r))) ||
-    (ITEMS[id].port === portId && Explore.mapForSale(id)))); // 보물지도: 그 항구에 한 장뿐
+    (ITEMS[id].map && Maps.portOf(id) === portId && Explore.mapForSale(id)))); // 보물지도: 그 항구에 한 장뿐
 }
 function renderItemShop(){
   const p = seaScene().inPort;
@@ -161,7 +164,7 @@ function renderItemShop(){
     $('isList').innerHTML = shopItems(p.id).map(id => {
       const it = ITEMS[id], c = Items.count(id) + Object.values(save.eq).filter(x => x === id).length;
       return row(id, `<button data-buy="${id}" ${save.gold < it.price ? 'disabled' : ''}>${it.price} 금화${c ? `<small>가진 것 ${c}</small>` : ''}</button>`);
-    }).join('') + '<p class="rTip">영웅·전설 등급은 가게에서 팔지 않아요 (보물지도만 정해진 항구에 한 장씩). 탐험지나 백병전에서 찾아보세요.</p>';
+    }).join('') + '<p class="rTip">영웅·전설 등급은 가게에서 팔지 않아요 (보물지도만 어느 항구 잡화점에 한 장씩 숨어 있어요). 탐험지나 백병전에서 찾아보세요.</p>';
   } else {
     const ids = Object.keys(save.inv);
     $('isList').innerHTML = ids.length ? ids.map(id => {
@@ -193,7 +196,7 @@ function renderItemsPane(){
     const it = ITEMS[id];
     const btn = it.use ? `<button class="primary" data-use="${id}">쓰기</button>` : `<button class="primary" data-eq="${id}">장착</button>`;
     return `<div class="rMate"><div class="mi"><div class="mn">${gname(it)} <small>${it.slot ? SLOTS[it.slot] : '소모품'} · ${GRADES[it.g].nm} · ${save.inv[id]}개</small></div>
-      <div class="sk"><span class="hi">${fxText(it)}</span></div><div class="ms">${it.slot ? it.ds : ''}</div></div>${btn}</div>`;
+      <div class="sk"><span class="hi">${fxText(it)}</span></div><div class="ms">${it.slot ? it.ds : it.use === 'medicine' ? `지금 다친 선원 ${Hurt.n()}명` : ''}</div></div>${btn}</div>`;
   }).join('') : '<p class="rTip">가진 물건이 없어요. 항구 잡화점에서 사거나, 탐험지와 백병전에서 얻을 수 있어요.</p>';
   const hpB = Items.fx('hp'), atkB = Items.fx('atk');
   $('rEqSum').textContent = `선장 체력 ${90 + hpB} · 공격 +${Math.round(atkB*100)}%`;
@@ -274,6 +277,44 @@ for(const s of SITES){
 // 이야기에서 들은 탐험지 (곁가지 이야기가 그곳을 말해 줌)
 const STORY_SITES = { kibir:() => !!(save.side && save.side.sebastian) };
 
+// ---------- 보물지도 자리 ----------
+// 새 이야기를 시작할 때 정함: 보물지도 N장 중 round(N/2)장은 아무 항구 잡화점, 나머지는 아무 탐험지(그 지도가 가리키는 곳 말고)
+// save.mapPlace = { tmap_x:{ port:'goa' } 또는 { site:'borneo' } } · 예전 저장은 원래 자리(ITEMS.port · SITES.mapDrop) 그대로
+// 전설이 늘어도 ITEMS에 map이 붙은 지도를 모두 찾아 자리를 정함 (나중에 생긴 지도도 비어 있으면 채움)
+const Maps = {
+  ids: () => Object.keys(ITEMS).filter(id => ITEMS[id].map),
+  pick: a => a[Math.floor(Math.random() * a.length)],
+  // 예전 저장: 항구와 탐험지 두 곳 모두에서 나옴
+  legacy(){ const P = {}; for(const id of this.ids()){ const s = SITES.find(x => x.mapDrop === id); if(ITEMS[id].port || s) P[id] = { port:ITEMS[id].port, site:s && s.id }; } return P; },
+  // ids를 무작위로 다시 놓음 (되도록 서로 다른 항구·탐험지에)
+  place(ids){
+    const P = save.mapPlace || (save.mapPlace = {});
+    const list = ids.slice().sort(() => Math.random() - 0.5), nPort = Math.round(list.length / 2);
+    const others = Object.entries(P).filter(([id]) => !list.includes(id)).map(([, v]) => v);
+    const usedP = new Set(others.map(v => v.port).filter(Boolean)), usedS = new Set(others.map(v => v.site).filter(Boolean));
+    list.forEach((id, i) => {
+      if(i < nPort){
+        const free = PORTS.filter(p => !usedP.has(p.id)), p = this.pick(free.length ? free : PORTS);
+        usedP.add(p.id); P[id] = { port:p.id };
+      } else {
+        const ok = SITES.filter(x => x.id !== ITEMS[id].map), free = ok.filter(x => !usedS.has(x.id)), x = this.pick(free.length ? free : ok);
+        usedS.add(x.id); P[id] = { site:x.id };
+      }
+    });
+    persist();
+  },
+  init(){
+    if(!save.mapPlace) save.mapPlace = save.introSeen ? this.legacy() : {}; // 하던 게임은 원래 자리 · 새 게임은 아래에서 무작위
+    const missing = this.ids().filter(id => !save.mapPlace[id]);
+    if(missing.length) this.place(missing);
+  },
+  portOf(id){ return (save.mapPlace[id] || {}).port; },
+  atSite(s){ return this.ids().filter(id => (save.mapPlace[id] || {}).site === s.id); },
+  // 해전 패배로 잃은 지도는 다시 무작위로 놓음 (다시 살 수 있게)
+  lost(ids){ if(!ids.length) return; for(const id of ids) if(save.mapsGot) delete save.mapsGot[id]; this.place(ids); },
+};
+Maps.init();
+
 const Explore = {
   st(id){ return save.sites[id] || (save.sites[id] = {}); },
   wait(s){ const st = this.st(s.id), t = st.last; return t === undefined ? 0 : Math.max(0, (st.wait || SITE_WAIT) - (save.day - t)); },
@@ -343,14 +384,14 @@ const Explore = {
     const ok = Math.random() < this.chance(deep);
     // 다시 탐험: 성공하면 4~6개월, 실패하면 3~4개월 뒤
     st.last = save.day; st.wait = ok ? 120 + Math.floor(Math.random() * 61) : 90 + Math.floor(Math.random() * 31); persist(); sea.siteShown = null;
-    Cond.add(ok ? 5 : -10); // 선원 컨디션
-    if(!ok){
-      if(!deep) return [['narr', '해안을 한참 뒤졌지만 쓸 만한 것은 나오지 않았다.'], ['sys', `${days}일이 지났다`]];
-      const lost = Math.min(Math.max(0, pl.crew - 3), 1 + Math.floor(Math.random() * 2));
-      pl.crew -= lost; pl.hull = Math.max(1, pl.hull - pl.maxHull * 0.1);
+    Cond.add(ok ? 5 : -20); // 선원 컨디션 (실패하면 크게 지침)
+    if(!ok){ // 실패 패널티 (예전의 2배): 컨디션 -20 · 깊이 탐험이면 선원 2~4명 부상, 선체 -20%
+      if(!deep) return [['narr', '해안을 한참 뒤졌지만 쓸 만한 것은 나오지 않았다. 헛걸음에 다들 지쳤다.'], ['sys', `${days}일이 지났다 · 선원들이 많이 지쳤다`]];
+      const lost = Math.min(Math.max(0, pl.crew - 3), 2 * (1 + Math.floor(Math.random() * 2)));
+      pl.crew -= lost; Hurt.add(lost); pl.hull = Math.max(1, pl.hull - pl.maxHull * 0.2);
       return [
         ['narr', Math.random() < 0.5 ? '깊이 들어간 탐험대가 길을 잃었다. 겨우 돌아왔지만 다친 사람이 많다.' : '어둠 속에서 누군가 탐험대를 덮쳤다! 허겁지겁 배로 도망쳐 왔다.'],
-        ['sys', `${days}일이 지났다 · 선원 -${lost} · 선체가 조금 상했다`],
+        ['sys', `${days}일이 지났다 · 선원 ${lost}명 부상 (약 상자로 치료) · 선체가 상했다`],
       ];
     }
     // 성공
@@ -365,8 +406,8 @@ const Explore = {
       for(let i = 0; i < n; i++){ const id = Items.rollItem(s.tier + (deep ? 1 : 0)); Items.add(id); got.push(`${ITEMS[id].nm}(${GRADES[ITEMS[id].g].nm})`); }
       out.push(['narr', deep ? '탐험대가 짐을 잔뜩 지고 돌아왔다. 깊은 곳에 숨겨진 물건들이다.' : '해안 가까이에서 쓸 만한 물건을 찾아냈다.']);
     }
-    const md = s.mapDrop;
-    if(md && this.mapForSale(md) && Math.random() < (deep ? 0.35 : 0.12)){ // 다른 탐험지의 보물지도
+    const mds = Maps.atSite(s).filter(id => this.mapForSale(id)), md = mds[Math.floor(Math.random() * mds.length)];
+    if(md && Math.random() < (deep ? 0.175 : 0.06)){ // 이 탐험지에 숨겨진 다른 탐험지의 보물지도
       Items.add(md); this.gotMap(md); got.push(`${ITEMS[md].nm}(영웅)`);
       out.push(['narr', '돌 틈에 끼워 둔 기름 먹인 가죽 통에서, 낡은 지도 한 장이 나왔다.']);
     }

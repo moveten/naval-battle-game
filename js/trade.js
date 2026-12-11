@@ -200,7 +200,7 @@ function renderTrade(){
       <div class="gInfo">
         <div class="gName">${g.nm}<span class="tag cat ${g.cat}">${CAT_NM[g.cat]}</span>${newsMul(p.id, g.id) !== 1 ? `<span class="tag news">📰 ${newsMul(p.id, g.id) > 1 ? '값 2배' : '값 절반'}</span>` : ''}</div>
         <div class="gPrice">${bp !== null ? `살 때 <b>${bp}</b> · ` : ''}팔 때 <b class="${cls}">${sp}</b></div>
-        <div class="gHold">${q ? `보유 ${q} · 평균 ${avg}` : '보유 없음'}</div>
+        ${q ? `<div class="gHold">보유 ${q} · 평균 ${avg}</div>` : ''}
       </div>
       ${bp !== null ? `<button class="buy" data-g="${g.id}" ${canBuy ? '' : 'disabled'}>사기</button>` : '<span></span>'}
       <button class="sell" data-g="${g.id}" ${q ? '' : 'disabled'}>팔기</button>

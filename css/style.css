@@ -544,3 +544,9 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
 /* 입항 버튼: 화면 가운데 아래, 회전 버튼 위 (위쪽 알림 글자와 겹치지 않게) */
 #dockBtn{ top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 150px); padding:12px 26px; z-index:35; }
 @media (max-height:520px){ #dockBtn{ bottom:calc(env(safe-area-inset-bottom,0px) + 104px); padding:10px 22px; font-size:.98rem; } }
+
+/* 선원 상태(컨디션): 항해사·갑판장이 둘 다 있을 때 보임 · 25 이하 빨강, 75 이상 하늘색 */
+#condRow[hidden]{ display:none; }
+#condF{ background:#b9b07a; }
+#condF.low{ background:#e8513f; } #condN.low{ color:#ff9b85; }
+#condF.good{ background:#7fd0ef; } #condN.good{ color:#a8e2f7; }
