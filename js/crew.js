@@ -91,7 +91,7 @@ const MATES = {
     ] },
   linmei:  { ch:'linmei', from:'월항', port:'yuegang', fee:500, best:'nav', sk:{ nav:3, bat:2, gun:2, sur:3, trd:3, ck:1 },
     ds:'아버지의 정크선을 물려받은 월항의 여선장. 동쪽 바다를 잘 안다.',
-    cond:{ get t(){ return save.hero === 'blom' ? '포르투갈 선장 주앙을 이긴 선장 (4장)' : '네덜란드 선장 블롬을 이긴 선장 (4장)'; }, ok:() => !!save.story.flags[save.hero === 'blom' ? 'down_joao2' : 'down_blom2'] },
+    cond:{ get t(){ return save.hero === 'blom' ? '포르투갈 선장 주앙을 한 번이라도 이긴 선장' : '네덜란드 선장 블롬을 한 번이라도 이긴 선장'; }, ok:() => { const f = save.story.flags, k = save.hero === 'blom' ? 'joao' : 'blom'; return !!(f['down_' + k + '1'] || f['down_' + k + '2'] || f['down_' + k + '3']); } }, // 3장이든 4장이든 한 번 이기면 됨
     meet:[
       ['narr', '월항의 정크선 부두. 붉은 돛 아래 젊은 여인이 선원들에게 지시를 내린다.'],
       ['linmei', '아버지 배를 물려받아 이 바다를 오간 지 5년이야.'],

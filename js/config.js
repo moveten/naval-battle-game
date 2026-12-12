@@ -140,7 +140,7 @@ const shipHull = (sh, lv) => Math.round(sh.hull * (1 + 0.2*lv));
 // 강화 규칙
 //  · 대포·장전·사거리·돛: 값 2배 · 주인공이 시작한 도시의 조선소에서만 주문 · 만드는 데 ORDER_DAYS일 → 그 뒤 다시 들르면 달아 줌
 //                       배를 바꿔도 그대로. 장전·사거리는 그 배의 대포 수(문)만큼의 단계까지만 효과가 남
-//  · 선체: 아무 조선소 · 5일 걸림 · 그 배에만 남음 · 단계마다 최고 속도 -4%
+//  · 선체: 아무 조선소 · 5일 걸림 · 그 배에만 남음 · 단계마다 최고 속도 -2%
 //  · 선창 확장: 큰 배만 · 10일 걸림 · 그 배에만 남음 · 단계마다 속도 -5% · 두 단계 모두면 동료 자리 +1 (Space)
 //  · 대포·장전·사거리는 '포' 강화 5칸을 나눠 씀 (셋을 합쳐 5단계). 값도 합친 단계로 오름. 한 번에 하나만 주문
 //    돛은 따로 (동시에 주문 가능)
@@ -216,7 +216,8 @@ const stat = {
   dmg:     () => Math.round((8 + 2*save.up.cannon) * (1 + 0.05*seatVal('gun'))),
   reload:  () => RELOAD_P * (1 - 0.1*gunLv('reload')) * (1 - 0.04*seatVal('gun')),
   range:   () => RANGE + 30*gunLv('range'),
-  speedMul:() => SHIP().speed * (1 + 0.08*save.up.sail) * (1 - 0.04*save.up.hull) * (1 - 0.05*(save.roomLv || 0)) * (1 + 0.03*seatVal('nav')) * (1 + itemFx('speed')),
+  // 속도: 돛 강화 +8% · 항해사 +3% · 항해 도구 + · 선체 강화 −2% · 선창 확장 −5% 를 모두 더한 뒤 배 속도에 곱함
+  speedMul:() => SHIP().speed * (1 + 0.08*save.up.sail + 0.03*seatVal('nav') + itemFx('speed') - 0.02*save.up.hull - 0.05*(save.roomLv || 0)),
   turn:    () => SHIP().turn * (1 + 0.03*seatVal('nav')),
   guns:    () => SHIP().guns,
   hull:    () => shipHull(SHIP(), save.up.hull),
@@ -228,7 +229,7 @@ const UPG = [
   { k:'reload', nm:'장전',   ds:lv => `장전 ${(RELOAD_P*(1 - 0.1*lv)).toFixed(2)}초` },
   { k:'range',  nm:'사거리', ds:lv => `사거리 ${RANGE + 30*lv}` },
   { k:'sail',   nm:'돛',     ds:lv => `최고 속도 +${lv*8}%` },
-  { k:'hull',   nm:'선체',   ds:lv => `내구도 ${shipHull(SHIP(), lv)}${lv ? ` · 포탄 피해 −${lv} · 속도 −${4*lv}%` : ''}` },
+  { k:'hull',   nm:'선체',   ds:lv => `내구도 ${shipHull(SHIP(), lv)}${lv ? ` · 포탄 피해 −${lv} · 속도 −${2*lv}%` : ''}` },
 ];
 
 // ================= 화면 도우미 =================

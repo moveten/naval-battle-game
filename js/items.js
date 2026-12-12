@@ -216,7 +216,7 @@ function renderItemsPane(){
   const hpB = Items.fx('hp'), atkB = Items.fx('atk');
   $('rEqSum').textContent = `선장 체력 ${90 + hpB} · 공격 +${Math.round(atkB*100)}%`;
 }
-$('rEq').addEventListener('click', e => { const b = e.target.closest('[data-un]'); if(!b) return; Items.unequip(b.dataset.un); renderItemsPane(); });
+$('rEq').addEventListener('click', e => { const b = e.target.closest('[data-un]'); if(!b) return; Items.unequip(b.dataset.un); renderItemsPane(); renderRoom(); }); // 빼면 속도 등 바로 다시 표시
 $('rInv').addEventListener('click', e => {
   const eq = e.target.closest('[data-eq]'), use = e.target.closest('[data-use]');
   if(eq){ Items.equip(eq.dataset.eq); toast(`${ITEMS[eq.dataset.eq].nm} 장착`); }

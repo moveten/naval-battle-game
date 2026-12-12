@@ -267,6 +267,21 @@ class Sea extends Phaser.Scene {
     return PIRATE_ZONES.find(z => Math.hypot(lon - z.lon, lat - z.lat) < z.r) || null;
   }
   pirateMul(){ return this.pirateZone() ? 0.4 : 1; }
+  // 해적이 안 나오는 '항구 근처' 거리: 금화 15000 이상이면 없음 · 카리브해·서아시아·동남아·동북아와 해적 출몰 바다는 300 · 그 밖은 1000
+  quietR(){
+    if(save.gold >= 15000) return 0;
+    const pl = this.player.img, [lon, lat] = toLonLat(pl.x, pl.y);
+    if(crowdedSea(lon, lat) || this.pirateZone()) return 300;
+    let near = null, nd = Infinity;
+    for(const p of this.ports){ const d = Math.hypot(p.x - pl.x, p.y - pl.y); if(d < nd){ nd = d; near = p; } }
+    return near && ['wa', 'sea', 'nea', 'am'].includes(ZONE[near.id]) ? 300 : 1000;
+  }
+  // 두 점 사이가 모두 바다인지 (해적·보스가 땅 건너편에서 나오지 않게)
+  seaLine(x1, y1, x2, y2){
+    const n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 40);
+    for(let i = 1; i < n; i++){ const t = i / n; if(isLand(x1 + (x2 - x1)*t, y1 + (y2 - y1)*t)) return false; }
+    return true;
+  }
   checkPirateZone(){
     const z = this.pirateZone(), id = z ? z.nm : null;
     if(id === this.zoneNow) return;
@@ -318,11 +333,12 @@ class Sea extends Phaser.Scene {
 
   spawnEnemy(){
     const p = this.player.img;
-    for(let t = 0; t < 30; t++){
-      const a = Math.random()*PI*2, d = 800 + Math.random()*300;
+    for(let t = 0; t < 40; t++){
+      const a = Math.random()*PI*2, d = 700 + Math.random()*400;
       const x = p.x + Math.cos(a)*d, y = p.y + Math.sin(a)*d;
       if(x < 100 || y < 100 || x > WORLD_W - 100 || y > WORLD_H - 100) continue;
       if(isLand(x, y) || [0,1,2,3].some(i => isLand(x + Math.cos(i*PI/2)*90, y + Math.sin(i*PI/2)*90))) continue;
+      if(!this.seaLine(x, y, p.x, p.y)) continue; // 내 배까지 바다로 이어진 곳만 (흑해 같은 막힌 바다에서 안 나오게)
       const e = this.makeShip(x, y, 'enemy', false, this.enemyLevel(x, y));
       e.st.heading = Math.atan2(p.y - y, p.x - x);
       this.enemies.push(e);
@@ -735,7 +751,7 @@ class Sea extends Phaser.Scene {
 
     // 5) 항구 발견·입항
     let near = null, nearD = Infinity, portClose = false;
-    const quietR = crowdedSea(...toLonLat(pl.img.x, pl.img.y)) ? 300 : 1000; // 이 거리 안에 항구가 있으면 해적이 안 나옴
+    const quietR = this.quietR(); // 이 거리 안에 항구가 있으면 해적이 안 나옴
     for(const p of this.ports){
       const d = Math.hypot(p.x - pl.img.x, p.y - pl.img.y);
       if(d < Admin.portR() * (1 + 0.02*seatVal('look') + itemFx('find'))) this.discover(p); // 파수꾼 능력 1마다 +2%

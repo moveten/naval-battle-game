@@ -161,10 +161,15 @@ const Story = {
     const e = sea.enemies.find(e => e.bossId === id && e.alive);
     if(!e){
       if(Math.hypot(pl.x - bx, pl.y - by) < 1500 && !sea.enemies.some(x => x.alive)){
-        // 보스 출몰 지점에 이미 와 있으면, 조금 떨어진 바다에서 나타남
-        let sx = bx, sy = by;
+        // 보스 출몰 지점에 이미 와 있으면, 조금 떨어진 바다에서 나타남 · 늘 내 배와 바다로 곧게 이어진 곳 (반도 건너편 X)
+        let sx = bx, sy = by, found = false;
+        if(!sea.seaLine(pl.x, pl.y, bx, by)) return; // 보스 자리와 내 배 사이에 땅이 있으면(반도 건너편) 아직 안 나옴
         if(Math.hypot(pl.x - bx, pl.y - by) < 600){
-          for(let i = 0; i < 16; i++){ const a = sea.player.st.heading + i*PI/8; const x = pl.x + Math.cos(a)*700, y = pl.y + Math.sin(a)*700; if(!isLand(x, y) && !isLand(x + 60, y) && !isLand(x - 60, y)){ sx = x; sy = y; break; } }
+          for(const r of [700, 550, 400]) for(let i = 0; i < 16 && !found; i++){
+            const a = sea.player.st.heading + i*PI/8, x = pl.x + Math.cos(a)*r, y = pl.y + Math.sin(a)*r;
+            if(!isLand(x, y) && !isLand(x + 60, y) && !isLand(x - 60, y) && sea.seaLine(pl.x, pl.y, x, y)){ sx = x; sy = y; found = true; }
+          }
+          if(!found) return; // 알맞은 바다가 없으면 조금 더 움직인 뒤에
         }
         sea.spawnBoss(id, b, sx, sy);
         if(b.appear && !save.story.flags['appear_' + id]){
