@@ -332,7 +332,7 @@ const Maps = {
         const free = PORTS.filter(p => !usedP.has(p.id)), p = this.pick(free.length ? free : PORTS);
         usedP.add(p.id); P[id] = { port:p.id };
       } else {
-        const ok = SITES.filter(x => x.id !== ITEMS[id].map), free = ok.filter(x => !usedS.has(x.id)), x = this.pick(free.length ? free : ok);
+        const ok = SITES.filter(x => !x.legend), free = ok.filter(x => !usedS.has(x.id)), x = this.pick(free.length ? free : ok); // 전설이 있는 탐험지에는 어떤 지도도 숨기지 않음
         usedS.add(x.id); P[id] = { site:x.id };
       }
     });
@@ -340,9 +340,12 @@ const Maps = {
   },
   init(){
     if(!save.mapPlace) save.mapPlace = save.introSeen ? this.legacy() : {}; // 하던 게임은 원래 자리 · 새 게임은 아래에서 무작위
+    // 전설 탐험지에 숨겨진 지도(예전 규칙)는 아직 못 찾았으면 다른 곳으로 옮김
+    const onLegend = this.ids().filter(id => { const v = save.mapPlace[id]; const st = v && v.site && SITES.find(x => x.id === v.site); return st && st.legend && this.free(id); });
     const missing = this.ids().filter(id => !save.mapPlace[id]);
-    if(missing.length) this.place(missing);
+    if(missing.length || onLegend.length) this.place([...missing, ...onLegend]);
   },
+  free(id){ return !(save.mapsGot || {})[id] && !(save.inv && save.inv[id]); }, // 아직 아무도 못 찾은 지도
   portOf(id){ return (save.mapPlace[id] || {}).port; },
   atSite(s){ return this.ids().filter(id => (save.mapPlace[id] || {}).site === s.id); },
   // 해전 패배로 잃은 지도는 다시 무작위로 놓음 (다시 살 수 있게)
@@ -377,11 +380,11 @@ const Explore = {
   // 바다에서 매 프레임: 발견, 탐험 버튼
   update(sea, pl, enemyD){
     // 발견: 이야기나 같은 지역 소문으로 들은 곳 + 측량사의 측량과 파수꾼의 관측을 합쳐 4 이상 + 찾는 거리 안
-    const r = Admin.siteR() * (1 + 0.02*seatVal('look') + Items.fx('find')), eyes = seatVal('sur') + seatVal('look'); // 찾는 거리: 원래 SITE_FIND_R (테스트 모드 '기본 시야')
+    const r = Admin.siteR() * (1 + 0.02*seatVal('look') + Items.fx('find')), eyes = seatVal('sur') + seatVal('look'); // 찾는 거리: 기본 160 (테스트 모드 '기본 시야')
     let near = null, nd = Infinity;
     for(const s of SITES){
       const d = Math.hypot(s.x - pl.img.x, s.y - pl.img.y);
-      if(d < r && !this.st(s.id).found && this.heard(s)){
+      if(d < r && !this.st(s.id).found && this.heard(s) && sea.seaLine(pl.img.x, pl.img.y, s.x, s.y, 60)){ // 섬·반도 건너편이면 안 보임 (해안 60px는 땅이어도 됨)
         if(eyes > 3) this.discover(sea, s);
         else if(!(sea.siteMiss || (sea.siteMiss = {}))[s.id]){ sea.siteMiss[s.id] = true; toast(`이 근처에 ${s.nm}이 있다던데… 측량사와 파수꾼의 눈이 더 필요해요 (측량+관측 4 이상)`); }
       }
@@ -420,15 +423,22 @@ const Explore = {
   },
   result(sea, s, deep){
     const pl = sea.player, days = deep ? DEEP_DAYS : SAFE_DAYS, st = this.st(s.id);
-    // 다시 탐험할 때가 안 됐는데 왔으면: 금화만 조금(상태 +1) 아니면 실패 · 다시 기다리는 시간도 처음부터
-    // (보물지도를 들고 깊이 들어가면 전설은 그대로 찾을 수 있음)
-    const early = this.wait(s) > 0 && !(deep && s.legend && !st.legend && this.hasMap(s));
+    // 다시 탐험할 때가 안 됐는데 왔으면: 성공해도 금화 조금(상태 +1)뿐 · 실패면 실패 · 다시 기다리는 시간도 처음부터
+    //  · 보물지도를 들고 깊이 들어가면 성공했을 때 전설(반쯤) 아니면 금화 조금
+    //  · 금화 조금일 때, 이 탐험지에 숨은 보물지도가 남아 있으면 가끔(5%) 같이 나옴
+    const early = this.wait(s) > 0;
     Supply.day(days); Calendar.add(days);
     const ok = Math.random() < this.chance(deep);
     if(early && ok){
       st.last = save.day; st.wait = 120 + Math.floor(Math.random() * 61); persist(); sea.siteShown = null;
-      Cond.add(1); const gold = Math.round((5 + Math.random() * 15) * s.tier * (deep ? 2 : 1)); addGold(gold);
-      return [['narr', '이미 누가 다 뒤지고 간 자리다. 바닥에 흘린 동전 몇 닢만 주웠다.'], ['sys', `${days}일이 지났다 · 금화 +${gold}`]];
+      Cond.add(1);
+      if(deep && s.legend && !st.legend && this.hasMap(s) && Math.random() < 0.5) return [...this.giveLegend(sea, s, st), ['sys', `${days}일이 지났다`]];
+      const gold = Math.round((5 + Math.random() * 15) * s.tier * (deep ? 2 : 1)); addGold(gold);
+      const out = [['narr', '이미 누가 다 뒤지고 간 자리다. 바닥에 흘린 동전 몇 닢만 주웠다.']], got = [];
+      const mds = Maps.atSite(s).filter(id => this.mapForSale(id)), md = mds[Math.floor(Math.random() * mds.length)];
+      if(md && Math.random() < 0.05){ Items.add(md); this.gotMap(md); got.push(ITEMS[md].nm); out.push(['narr', '돌아 나오는 길에, 바위틈에 끼워 둔 가죽 통에서 낡은 지도 한 장이 나왔다.']); }
+      out.push(['sys', `${days}일이 지났다 · ${got.length ? got.join(', ') + ' · ' : ''}금화 +${gold}`]);
+      return out;
     }
     // 다시 탐험: 성공하면 4~6개월, 실패하면 3~4개월 뒤
     st.last = save.day; st.wait = ok ? 120 + Math.floor(Math.random() * 61) : 90 + Math.floor(Math.random() * 31); persist(); sea.siteShown = null;
@@ -445,10 +455,7 @@ const Explore = {
     // 성공
     const out = [], got = [];
     if(deep && s.legend && !st.legend && this.hasMap(s) && Math.random() < 0.5){ // 보물지도가 있으면 깊이 탐험해서 반쯤 확률로
-      st.legend = true; Items.take('tmap_' + s.id); persist(); Items.add(s.legend); this.draw(sea);
-      const it = ITEMS[s.legend];
-      out.push(['narr', '탐험대가 무너진 돌 틈에서 무언가를 들고 돌아왔다. 모두의 숨이 멎는다.'], ['title', `전설 · ${it.nm}`], ['narr', it.ds]);
-      got.push(it.nm);
+      out.push(...this.giveLegend(sea, s, st)); got.push(ITEMS[s.legend].nm);
     } else {
       const n = deep ? 2 : 1;
       for(let i = 0; i < n; i++){ const id = Items.rollItem(s.tier + (deep ? 1 : 0), true); Items.add(id); got.push(`${ITEMS[id].nm}(${GRADES[ITEMS[id].g].nm})`); }
@@ -463,6 +470,11 @@ const Explore = {
     addGold(gold);
     out.push(['sys', `${days}일이 지났다 · 얻은 것: ${got.join(', ')} · 금화 +${gold}`]);
     return out;
+  },
+  giveLegend(sea, s, st){
+    st.legend = true; Items.take('tmap_' + s.id); persist(); Items.add(s.legend); this.draw(sea);
+    const it = ITEMS[s.legend];
+    return [['narr', '탐험대가 무너진 돌 틈에서 무언가를 들고 돌아왔다. 모두의 숨이 멎는다.'], ['title', `전설 · ${it.nm}`], ['narr', it.ds]];
   },
   // 주점 소문: 이 항구에서 가까운 아직 못 찾은 탐험지
   // 주점 소문: 이 항구와 같은 지역의 아직 못 찾은 탐험지 (들은 것으로 표시)

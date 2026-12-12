@@ -32,7 +32,7 @@ const store = {
 const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
 const KNOT_PX = 12; // 계기판 속도: 1노트 = 초당 12픽셀
 const ADMIN_KEY = 'naval-admin';
-const ADMIN_DEF = { view:160, daySec:4, knot:16, sailDmg:0.2, night:false }; // night: 밤낮 (테스트 모드에서 켬) // 게임 기본값: 탐험지 찾는 거리 160px · 하루 4초 · 순풍 16노트 · 돛 피해 ×0.2
+const ADMIN_DEF = { view:160, daySec:4, knot:16, sailDmg:0.2 }; // 돛 피해 ×0.2는 고정 (관리자 창에서 뺌) · 밤낮은 모두에게 // 게임 기본값: 탐험지 찾는 거리 160px · 하루 4초 · 순풍 16노트 · 돛 피해 ×0.2
 const ADMIN_RANGE = { view:[1, 320, 1], daySec:[1, 20, 1], knot:[10, 20, 1], sailDmg:[0.1, 2, 0.1] };
 const Admin = {
   s: (() => { try { return JSON.parse(store.get(ADMIN_KEY)) || {}; } catch(e) { return {}; } })(),
@@ -45,7 +45,7 @@ const Admin = {
   siteR(){ return this.get('view'); },               // 탐험지 찾는 기본 거리 (기본 160)
   portR(){ return this.get('view') * 1.25; },        // 항구 찾는 거리 = 탐험지 거리 × 1.25 (기본 200)
   maxSpeed(){ return this.get('knot') * KNOT_PX / 1.25; }, // 배 속도 100%로 순풍(바람 +25%)일 때 knot노트가 되게 (기본 16노트)
-  sailHit(){ return Math.max(1, Math.round(12 * this.get('sailDmg'))); }, // 포탄이 돛에 맞으면 12 × 배율 (기본 ×0.2 = 2)
+  sailHit(){ return Math.max(1, Math.round(12 * ADMIN_DEF.sailDmg)); }, // 포탄이 돛에 맞으면 12 × 배율 (기본 ×0.2 = 2)
 };
 try { // 예전 저장: 주앙 칸에 블롬 저장이 들어 있으면 블롬 칸으로 옮김
   const o = JSON.parse(store.get(SLOT.joao));

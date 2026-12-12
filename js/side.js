@@ -140,6 +140,18 @@ const SIDE = {
     ],
     reward:{ skill:['shinsuke', 'bat'], items:{ yoroi:1 } } },
 
+  yara: { nm:'할머니의 섬', mate:'yara', start:'any',
+    intro:[
+      ['yara', '선장, 부탁이 있어. 우리 할머니는 북쪽 루카요 섬들에서 태어났대. 스페인 사람들이 섬 사람들을 모두 진주 바다로 데려가기 전에.'],
+      ['yara', '할머니가 늘 말하던 섬, 과나하니. 콜럼버스가 처음 내린 그 섬을 내 눈으로 보고 싶어.'],
+    ],
+    steps:[{ goal:'바하마의 과나하니 섬 앞바다로', reach:{ lon:-74.45, lat:24.1, r:160, nm:'과나하니' }, scene:[
+      ['narr', '낮은 산호섬 위로 야자나무가 흔들린다. 사람 사는 연기는 보이지 않는다.'],
+      ['yara', '…아무도 없네. 그래도 할머니가 말한 그대로야. 하얀 모래, 초록 바다.'],
+      ['yara', '고마워, 선장. 이제 어떤 수평선이든 더 잘 보일 것 같아.'],
+    ] }],
+    reward:{ skill:['yara', 'eye'], items:{ crossstaff:1 }, gold:200 } },
+
   linmei: { nm:'아버지의 바다', mate:'linmei', start:'any',
     intro:[['linmei', '선장, 우리 아버지 배는 펑후 섬 앞바다에서 왜구에게 가라앉았어. 거기 가서 아버지께 인사드리고 싶어.']],
     steps:[
@@ -314,7 +326,7 @@ const Side = {
   ready(id){
     if(!this.can(id)) return false;
     const stp = this.step(id), s = this.st(id), pl = seaScene().player.img;
-    if(stp.reach){ const [x, y] = geo(stp.reach.lon, stp.reach.lat); return Math.hypot(x - pl.x, y - pl.y) < stp.reach.r; }
+    if(stp.reach){ const [x, y] = geo(stp.reach.lon, stp.reach.lat); return Math.hypot(x - pl.x, y - pl.y) < ringR(stp.reach.lon, stp.reach.lat, stp.reach.r) + 14; } // 노란 고리 안에 들어가야
     if(stp.south !== undefined) return toLonLat(pl.x, pl.y)[1] < stp.south;
     if(stp.kills) return (save.kills || 0) - s.k0 >= stp.kills;
     if(stp.sites) return Object.values(save.sites || {}).filter(x => x.found).length >= stp.sites;

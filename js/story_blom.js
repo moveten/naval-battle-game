@@ -338,7 +338,7 @@ Object.assign(STEPS, {
     reach:{ lon:145.75, lat:35.0, r:150, scene:'b6_island', next:'b_end', after:'ending' } },
 
   b_end:  { chap:6, goal:'엔딩', target:null, ending:true },
-  b_free: { chap:'항해 중', goal:'자유 항해 · 엔딩 뒤에도 바다는 이어져요', target:null },
+  b_free: { chap:'자유 항해', goal:'엔딩 뒤에도 바다는 이어져요', target:null },
 });
 
 Object.assign(STORY_RUN, {

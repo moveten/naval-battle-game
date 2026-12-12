@@ -39,6 +39,7 @@ const CHARS = {
   aman:    { nm:'아만',     look:'tengkolok', bg:'#5a4a2a' },
   shinsuke:{ nm:'신스케',   look:'samurai',   bg:'#3a3a4a' },
   linmei:  { nm:'린메이',   look:'bun',       bg:'#7a3a3a' },
+  yara:    { nm:'야라',     look:'taino',     bg:'#2f6b5a' },
   title:   { nm:'' },
 };
 
@@ -517,7 +518,7 @@ const STEPS = {
 
   // 엔딩을 보는 중 (다시 켜면 엔딩 화면으로)
   c6_end: { chap:6, goal:'엔딩', target:null, ending:true },
-  free:   { chap:'항해 중', goal:'자유 항해 · 엔딩 뒤에도 바다는 이어져요', target:null },
+  free:   { chap:'자유 항해', goal:'엔딩 뒤에도 바다는 이어져요', target:null },
 };
 
 // 이야기 속 동작

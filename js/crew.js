@@ -100,10 +100,18 @@ const MATES = {
       ? [['linmei', '난 아무 배에나 타지 않아. 요즘 이 바다를 휘젓는 포르투갈 선장 주앙, 그 사람을 이긴 선장이라면 모를까.']]
       : [['linmei', '난 아무 배에나 타지 않아. 요즘 이 바다를 휘젓는 네덜란드 선장 블롬, 그 사람을 이긴 선장이라면 모를까.']],
     yes:() => [['linmei', `${save.hero === 'blom' ? '주앙' : '블롬'}을 이겼다고? 좋아, 당신 배라면 타 줄게. 동쪽 바다는 내가 안내하지.`]] },
+  // 신대륙: 산토도밍고의 타이노 여인 · 관측이 뛰어남
+  yara:    { ch:'yara', from:'산토도밍고', port:'santodomingo', fee:450, best:'look', sk:{ nav:2, bat:1, gun:1, sur:2, trd:1, ck:2 },
+    ds:'에스파뇰라에서 자란 타이노 여인. 진주 바다에서 잠수하며 자라 누구보다 먼 수평선을 본다.',
+    meet:[
+      ['narr', '산토도밍고 부두 끝. 맨발의 젊은 여인이 수평선을 가리킨다.'],
+      ['yara', '저기, 돛이 셋. 아직 당신들 눈엔 안 보이겠지만.'],
+      ['yara', '나는 야라. 마르가리타 진주 바다에서 잠수하며 자랐어. 망대에 올려 주면 누구보다 먼저 땅과 배를 찾아 줄게.'],
+    ] },
 };
 
 // 관측(파수꾼): 먼 수평선의 돛과 해안을 먼저 알아보는 눈
-const EYE = { manuel:3, cornelis:3, yasube:4, antonio:1, ines:1, horhe:2, marco:2, ibrahim:3, farhad:1, aman:4, shinsuke:3, linmei:3 };
+const EYE = { manuel:3, cornelis:3, yasube:4, antonio:1, ines:1, horhe:2, marco:2, ibrahim:3, farhad:1, aman:4, shinsuke:3, linmei:3, yara:5 };
 for(const [id, v] of Object.entries(EYE)) if(MATES[id]) MATES[id].sk.eye = v;
 const Crew = {
   init(){

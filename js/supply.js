@@ -60,7 +60,7 @@ const Supply = {
   },
 
   hot: lat => Math.abs(lat) < 23.5,
-  use(crew, lat){ const k = crew / 10 * (1 - 0.03*seatVal('cook')) * (1 - itemFx('sup')); // 요리사 능력 1마다 3% 덜 먹음
+  use(crew, lat){ const k = crew / 10 * Math.max(0.1, 1 - 0.03*seatVal('cook') - itemFx('sup')); // 요리사(3%/능력)와 물건 효과를 더한 뒤 한 번만 곱함
     return { food:k, water:k * (this.hot(lat) ? 1.5 : 1) }; },
   daysLeft(crew, lat){
     const u = this.use(crew, lat), s = save.sup;

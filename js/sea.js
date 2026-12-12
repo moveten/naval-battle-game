@@ -1,5 +1,6 @@
 // 밤의 어둡기: f = 하루 중 지난 몫 (0~1)
 const NIGHT_A = 0.55;
+const GOAL_RING = 56; // 이야기 목표(바다의 한 곳) 노란 고리 반지름 · 이 안에 들어가면 일어남
 function nightAlpha(f){
   const t = Math.max(0, Math.min(20, f * 20));
   if(t < 3) return NIGHT_A;                          // 밤
@@ -91,6 +92,7 @@ class Sea extends Phaser.Scene {
     showGold();
     this.grapple = 0; this.boarding = false; this.inPort = null; this.mapOpen = false;
     this.moored = false; this.anchorKey = null; this.mooredHintT = 0; // 정박 (anchorBtn)
+    this.sailsOpen = false; this.sailKey = null; // 돛: 접기(멈춤) / 전개(전속) (sailBtn)
     this.leftPort = null; this.dockShown = null; this.nearestDist = Infinity; this.posT = 0;
 
     this.water = this.add.tileSprite(0, 0, this.scale.width, this.scale.height, 'waves').setOrigin(0).setScrollFactor(0);
@@ -147,7 +149,7 @@ class Sea extends Phaser.Scene {
     this.joy = { id:null, bx:0, by:0, dx:0, dy:0 };
     this.gasId = null; this.gasPos = { x:0, y:0 };
     this.input.on('pointerdown', p => {
-      if(this.gasId === null && p.x < this.scale.width * 0.55){ this.gasId = p.id; this.gasPos = { x:p.x, y:p.y }; hideHint(); }
+      // 가속은 왼쪽 아래 ⛵ 돛 버튼으로 (화면을 누르고 있지 않아도 됨)
     });
     this.input.on('pointermove', p => { if(p.id === this.gasId) this.gasPos = { x:p.x, y:p.y }; });
     const gasOff = p => { if(p.id === this.gasId) this.gasId = null; };
@@ -277,9 +279,10 @@ class Sea extends Phaser.Scene {
     return near && ['wa', 'sea', 'nea', 'am'].includes(ZONE[near.id]) ? 300 : 1000;
   }
   // 두 점 사이가 모두 바다인지 (해적·보스가 땅 건너편에서 나오지 않게)
-  seaLine(x1, y1, x2, y2){
-    const n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 40);
-    for(let i = 1; i < n; i++){ const t = i / n; if(isLand(x1 + (x2 - x1)*t, y1 + (y2 - y1)*t)) return false; }
+  // skipEnd: 끝에서 이만큼은 땅이어도 됨 (해안의 탐험지·항구)
+  seaLine(x1, y1, x2, y2, skipEnd = 0){
+    const L = Math.hypot(x2 - x1, y2 - y1), n = Math.ceil(L / 40);
+    for(let i = 1; i < n; i++){ const t = i / n; if(L * (1 - t) < skipEnd) break; if(isLand(x1 + (x2 - x1)*t, y1 + (y2 - y1)*t)) return false; }
     return true;
   }
   checkPirateZone(){
@@ -298,7 +301,7 @@ class Sea extends Phaser.Scene {
     if(e.fog > 0){ e.fog = Math.max(0, e.fog - n); if(e.fog === 0){ Events.fogOff(this, true); if(this.inPort) toast('안개가 걷혔어요'); } }
   }
   // 폭풍 속에 육지 가까이 붙어 멈춰 있음 (정박): 돛이 덜 찢기고 선원도 덜 지침
-  anchored(){ return !!this.moored; } // ⚓ 정박 버튼으로 닻을 내린 상태
+  anchored(){ return !!this.moored && !this.sailsOpen; } // ⚓ 정박 + 돛 접기를 해야 폭풍 피해가 줄어듦
   // 연안: 배 둘레 90픽셀 안에 땅이 있음 (여기서만 정박할 수 있음)
   coastal(){
     const pl = this.player; if(!pl || !pl.img) return false;
@@ -312,23 +315,39 @@ class Sea extends Phaser.Scene {
     else toast('⛵ 닻을 올렸어요');
     this.anchorKey = null;
   }
+  setSails(open){ this.sailsOpen = open; this.sailKey = null; if(open) hideHint(); }
+  sailUI(){
+    const key = this.sailsOpen ? 'o' : 'c'; if(key === this.sailKey) return; this.sailKey = key;
+    const b = $('sailBtn'); b.innerHTML = this.sailsOpen ? '<b>⛵</b><span>접기</span>' : '<b>⛵</b><span>전개</span>'; b.classList.toggle('on', this.sailsOpen);
+  }
   anchorUI(){
     const pl = this.player, key = !pl.alive ? 'x' : this.moored ? 'm' : this.coastal() ? 'c' : 'x';
     if(key === this.anchorKey) return; this.anchorKey = key;
     const b = $('anchorBtn');
-    b.textContent = key === 'm' ? '⛵ 출항' : '⚓ 정박';
+    b.innerHTML = key === 'm' ? '<b>⚓</b><span>출항</span>' : '<b>⚓</b><span>정박</span>';
     b.classList.toggle('moored', key === 'm');
     b.disabled = key === 'x';
   }
   // 폭풍 속을 항해하면 하루마다 돛이 5~15 찢김. 부적의 행운만큼 멀쩡한 날도 있음
   stormDays(n){
     const pl = this.player; if(!pl || !pl.alive || !this.weather.storm) return;
+    if(!pl.alive){ this.stormEnemies(n); return; }
     let dmg = 0;
     const stuck = this.anchored();
     for(let i = 0; i < n; i++) if(Math.random() >= itemFx('luck')) dmg += stuck ? 5 : 5 + Math.floor(Math.random() * 11); // 정박(⚓) 중이면 5
     if(!dmg){ this.floatText(pl.img.x, pl.img.y - 30, '돛이 버텼다!', '#bfe3ff'); return; }
     pl.sail = Math.max(0, pl.sail - dmg); this.floatText(pl.img.x, pl.img.y - 30, `폭풍 · 돛 -${dmg}`, '#f3ecd9');
     if(!pl.torn && pl.sail < 50){ pl.torn = true; pl.img.setTexture(pl.key + '_torn'); }
+    this.stormEnemies(n);
+  }
+  // 해적선도 폭풍에 돛이 찢김 (하루 5~15)
+  stormEnemies(n){
+    for(const e of this.enemies){
+      if(!e.alive) continue;
+      let d = 0; for(let i = 0; i < n; i++) d += 5 + Math.floor(Math.random() * 11);
+      e.sail = Math.max(0, e.sail - d); this.floatText(e.img.x, e.img.y - 30, `돛 -${d}`, '#f3ecd9');
+      if(!e.torn && e.sail < 50){ e.torn = true; e.img.setTexture(e.key + '_torn'); }
+    }
   }
 
   spawnEnemy(){
@@ -521,7 +540,7 @@ class Sea extends Phaser.Scene {
     if(t.isPlayer) this.time.delayedCall(1800, () => this.gameOver('침몰했습니다'));
     else {
       if(t.bossLabel){ t.bossLabel.destroy(); t.bossLabel = null; }
-      this.addKill(this.killGold(GOLD_SINK, t, 8), t.bossId ? `${BOSSES[t.bossId].nm} 격침!` : '해적선 격침!'); this.repair(this.player);
+      this.addKill(this.killGold(GOLD_SINK, t, 8), t.bossId ? `${BOSSES[t.bossId].nm} 격침!` : '해적선 격침!'); // 이겨도 저절로 수리되지 않음
       if(t.bossId) Story.onBossDown(t.bossId);
     }
   }
@@ -615,7 +634,8 @@ class Sea extends Phaser.Scene {
       if(e.bossLabel){ e.bossLabel.destroy(); e.bossLabel = null; }
       this.addKill(this.killGold(GOLD_CAPTURE, e, 12), e.bossId ? `${BOSSES[e.bossId].nm} 나포!` : '나포 성공!');
       const before = pl.crew + seatVal('bos'); // 백병전에서 쓰러진 선원은 절반쯤 다침 (약 상자로 치료)
-      this.repair(pl);
+      const kits = 1 + Math.floor(Math.random() * 2); Items.add('repair', kits); // 나포한 배에서 수리 자재 1~2개 (저절로 수리는 안 됨)
+      this.time.delayedCall(4400, () => toast(`나포한 배에서 수리 자재 ${kits}개를 챙겼어요`));
       pl.crew = Math.min(pl.maxCrew, res.survivors + 3);
       Hurt.battle(Math.max(0, before - res.survivors));
       this.loot();
@@ -652,7 +672,7 @@ class Sea extends Phaser.Scene {
     // 1) 내 배
     let throttle = 0;
     if(pl.alive){
-      if(k.up.isDown || w.W.isDown || this.gasId !== null) throttle = 1;
+      if(this.sailsOpen || k.up.isDown || w.W.isDown) throttle = 1; // ⛵ 돛 전개 = 전속 (키보드 ↑는 누르는 동안)
       let spin = 0;
       if(k.left.isDown || w.A.isDown || held.L) spin -= 1;
       if(k.right.isDown || w.D.isDown || held.R) spin += 1;
@@ -662,9 +682,9 @@ class Sea extends Phaser.Scene {
         if((throttle || spin) && this.mooredHintT <= 0){ this.mooredHintT = 4; toast('정박 중이에요 · ⛵ 출항을 누르면 움직여요'); }
       } else if(this.stepShip(pl, throttle, 0, dt, time, spin)) cam.shake(120, 0.004);
     }
-    this.anchorUI();
-    // 밤낮 (테스트 모드에서 켬): 하루를 20칸으로 나눠 밤 3 · 새벽 2 · 낮 10 · 저녁 2 · 밤 3, 그다음 날짜가 바뀜
-    const na = Admin.get('night') ? nightAlpha(Calendar.acc / DAY_SEC) : 0;
+    this.anchorUI(); this.sailUI();
+    // 밤낮: 하루를 20칸으로 나눠 밤 3 · 새벽 2 · 낮 10 · 저녁 2 · 밤 3, 그다음 날짜가 바뀜
+    const na = nightAlpha(Calendar.acc / DAY_SEC); // 밤낮 (모두에게)
     if(Math.abs(this.nightRect.alpha - na) > 0.002) this.nightRect.setAlpha(na);
 
     // 2) 바람 (천천히 바뀜)
@@ -754,7 +774,7 @@ class Sea extends Phaser.Scene {
     const quietR = this.quietR(); // 이 거리 안에 항구가 있으면 해적이 안 나옴
     for(const p of this.ports){
       const d = Math.hypot(p.x - pl.img.x, p.y - pl.img.y);
-      if(d < Admin.portR() * (1 + 0.02*seatVal('look') + itemFx('find'))) this.discover(p); // 파수꾼 능력 1마다 +2%
+      if(!save.found[p.id] && d < Admin.portR() * (1 + 0.02*seatVal('look') + itemFx('find')) && this.seaLine(pl.img.x, pl.img.y, p.x, p.y, 40)) this.discover(p); // 파수꾼 +2%/능력 · 섬·반도 건너편이면 안 보임
       if(d < quietR) portClose = true;
       if(d < PORT_DOCK_R && d < nearD){ near = p; nearD = d; }
       if(p.id === this.leftPort && (d > 320 || save.day > (this.leftDay ?? save.day))) this.leftPort = null; // 멀어지거나 하루가 지나면 다시 입항 가능
@@ -911,7 +931,7 @@ class Sea extends Phaser.Scene {
       const gx = goal.x - cam.scrollX, gy = goal.y - cam.scrollY;
       if(gx > 0 && gx < SW && gy > 0 && gy < SH){
         if(!goal.boss){
-          const r = (goal.zone ? 150 : 48) + Math.sin(time/250)*6;
+          const r = (goal.zone ? 150 : (goal.r || GOAL_RING)) + Math.sin(time/250)*6; // 이 고리 안에 들어가면 이야기가 이어짐
           ug.lineStyle(3, 0xf3c95a, 0.75).strokeCircle(gx, gy, r);
           // 목표가 항구면 항구 이름이 이미 있으니 고리만 (이름이 겹쳐 보이지 않게)
           const isPort = this.ports.some(p => p.nm === goal.nm && Math.hypot(p.x - goal.x, p.y - goal.y) < 20);
@@ -938,7 +958,6 @@ class Sea extends Phaser.Scene {
 
     // 14) 계기판
     $spd.textContent = Math.round(Math.hypot(s.vx, s.vy) / KNOT_PX);
-    $state.textContent = throttle > 0 ? '전속' : '정지';
     $needle.style.transform = `rotate(${s.heading*180/PI + 90}deg)`;
     $('windArrow').style.transform = `rotate(${this.wind.a*180/PI + 90}deg)`;
     hudBars(pl);

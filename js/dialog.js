@@ -35,6 +35,8 @@ function portrait(c){
     tengkolok: `<path d="M30 37 L34 22 Q50 14 66 22 L70 37 Q50 29 30 37 Z" fill="#8a6a1a"/><path d="M60 21 L73 12 L69 25 Z" fill="#8a6a1a"/><path d="M34 31 L66 31" stroke="#5a2a1a" stroke-width="2"/>`,
     // 무사: 상투 + 옷깃
     samurai: `<rect x="45" y="17" width="10" height="13" rx="3" fill="${ink}"/><path d="M45 21 L58 18" stroke="${ink}" stroke-width="4"/><path d="M36 76 L50 94 L64 76" stroke="#8a8f9a" stroke-width="4" fill="none"/><path d="M70 74 L86 52" stroke="#c9a24a" stroke-width="3"/>`,
+    // 타이노: 긴 머리 + 조개 목걸이 + 깃털
+    taino: `<path d="M31 62 Q28 26 50 26 Q72 26 69 62 Q66 40 50 38 Q34 40 31 62 Z" fill="#0a0e10"/><path d="M60 28 Q70 12 76 14 Q70 20 64 32 Z" fill="#d9a441"/><path d="M38 76 Q50 84 62 76" stroke="#f3ecd9" stroke-width="3" fill="none" stroke-dasharray="3 3"/>`,
     // 쪽 찐 머리 + 비녀
     bun: `<circle cx="50" cy="26" r="9" fill="${ink}"/><path d="M40 22 L62 18" stroke="#c9a24a" stroke-width="2.5"/><path d="M38 78 Q50 70 62 78" stroke="#c9533b" stroke-width="4" fill="none"/>`,
     // 해녀: 흰 물수건

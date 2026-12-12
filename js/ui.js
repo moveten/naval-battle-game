@@ -135,7 +135,7 @@ $('pLeave').addEventListener('click', () => {
     leaveArmed = true; $('pLeave').textContent = `⚠ 보급 ${days}일치 · 그래도 출항`; $('pLeave').classList.add('armed'); return;
   }
   $port.hidden = true; sea.inPort = null; sea.leftPort = p ? p.id : null; sea.leftDay = save.day; // 하루가 지나면 같은 항구에 다시 들어갈 수 있음
-  sea.moored = false; sea.anchorKey = null;
+  sea.moored = false; sea.anchorKey = null; sea.setSails(false); // 출항하면 돛은 접힌 채로
   hintShown = true; $hint.style.opacity = 1;
 });
 
@@ -496,8 +496,6 @@ const ADMIN_ROWS = [
   { k:'view',    nm:'기본 시야', ds:'탐험지를 찾는 거리', fmt:v => `${v}px` },
   { k:'daySec',  nm:'바다의 하루', ds:'바다에서 하루가 지나는 시간', fmt:v => `${v}초` },
   { k:'knot',    nm:'순풍 속도', ds:'배 속도 100%로 바람을 등지고 갈 때', fmt:v => `${v}노트` },
-  { k:'night',   nm:'밤낮 구현', ds:'하루 = 밤 3 · 새벽 2 · 낮 10 · 저녁 2 · 밤 3 (20등분)', toggle:true },
-  { k:'sailDmg', nm:'돛 피해 배율', ds:'대포에 돛을 맞았을 때', fmt:v => `×${Number(v).toFixed(1)} (돛 -${Math.max(1, Math.round(12 * v))})` },
 ];
 function renderAdmin(){
   $('admBuild').textContent = `v.${BUILD}`;
@@ -536,6 +534,7 @@ if(window.ResizeObserver){
 }
 
 // ⚓ 정박 / ⛵ 출항 (연안에서만)
+$('sailBtn').addEventListener('click', () => { const sea = seaScene(); if(!sea || sea.inPort || sea.boarding || !sea.player.alive) return; sea.setSails(!sea.sailsOpen); });
 $('anchorBtn').addEventListener('click', () => {
   const sea = seaScene(); if(!sea || sea.inPort || sea.boarding) return;
   if(sea.moored) sea.setMoored(false); else if(sea.coastal()) sea.setMoored(true);

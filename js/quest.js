@@ -10,6 +10,18 @@ if(save.story.step === 'c4_wait'){ save.story.step = 'c4_macau'; persist(); }   
 if(save.story.step === 'c5_wait'){ save.story.step = 'c5_sail'; persist(); }    // 5장 준비 중이던 저장 이어받기
 if(save.story.step === 'c6_wait'){ save.story.step = 'c6_east'; persist(); }    // 6장 준비 중이던 저장 이어받기
 
+// 이야기 목표 노란 고리의 반지름: 바다 위 지점이면 GOAL_RING
+// 섬 한가운데처럼 땅 위 지점이면, 가장 가까운 바다까지 거리 + GOAL_RING (배가 들어갈 수 있게) · 예전 도착 거리(max)보다 크지 않게
+const _ringC = {};
+function ringR(lon, lat, max = 999){
+  const key = lon + ',' + lat;
+  if(_ringC[key] === undefined){
+    const [x, y] = geo(lon, lat); let d = 0;
+    if(isLand(x, y)) for(d = 10; d < 400; d += 10){ let sea = false; for(let a = 0; a < 24 && !sea; a++) sea = !isLand(x + Math.cos(a/24*Math.PI*2)*d, y + Math.sin(a/24*Math.PI*2)*d); if(sea) break; }
+    _ringC[key] = d + GOAL_RING;
+  }
+  return Math.min(max, _ringC[key]);
+}
 const Story = {
   // 없는 단계면 1장으로 돌아가지 않고 '자유 항해'로 둠
   step(){ return STEPS[save.story.step] || { chap:'-', goal:'자유 항해', target:null }; },
@@ -48,7 +60,7 @@ const Story = {
       const st = this.step().storm, [x, y] = geo(st.passLon + 1.5, -36);
       return { x, y, nm:`동경 ${st.passLon}°` };
     }
-    if(t.pt){ const [x, y] = geo(t.pt.lon, t.pt.lat); return { x, y, nm:t.pt.nm }; }
+    if(t.pt){ const [x, y] = geo(t.pt.lon, t.pt.lat), rc = this.step().reach; return { x, y, nm:t.pt.nm, r:ringR(t.pt.lon, t.pt.lat, rc ? rc.r : 999) }; }
     if(t.boss){
       const b = BOSSES[t.boss], e = sea.enemies.find(e => e.bossId === t.boss && e.alive);
       if(e) return { x:e.img.x, y:e.img.y, nm:b.nm, boss:true };
@@ -110,7 +122,7 @@ const Story = {
     const r = this.step().reach;
     if(!r || !sea.player.alive || sea.enemies.some(e => e.alive)) return;
     const [x, y] = geo(r.lon, r.lat), pl = sea.player.img;
-    if(Math.hypot(pl.x - x, pl.y - y) < r.r) this.fire(r);
+    if(Math.hypot(pl.x - x, pl.y - y) < ringR(r.lon, r.lat, r.r) + 14) this.fire(r); // 노란 고리 안에 들어가야 일어남
   },
 
   // 황금의 섬 둘레의 안개: 가까이 갈수록 짙어짐 (화면 가장자리부터)

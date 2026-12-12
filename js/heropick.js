@@ -60,3 +60,14 @@ document.querySelectorAll('#heroPick [data-a]').forEach(b => b.addEventListener(
 if(save.hero === 'blom') $('piecesBtn').textContent = '📜 단서';
 
 $('buildNo').textContent = `(v.${BUILD})`; // 제목 옆 빌드 번호 (js/version.js)
+
+// 주인공 선택: 엔딩 목록 (모은 엔딩은 이름, 못 본 엔딩은 ???)
+$('endListBtn').addEventListener('click', () => {
+  const box = $('endList'), open = box.hidden; box.hidden = !open;
+  $('endListBtn').textContent = open ? '🏁 엔딩 목록 닫기' : '🏁 엔딩 목록';
+  if(!open) return;
+  const seen = Ending.seen(), all = Object.keys(ENDINGS), n = all.filter(k => seen[k]).length;
+  const chip = ([k, e]) => `<span class="eChip${seen[k] ? ' on' : ''}">${seen[k] ? e.nm : '???'}</span>`;
+  $('endListN').textContent = `모은 엔딩 ${n}/${all.length}`;
+  $('endListRows').innerHTML = ENDING_ROWS.map(([h, nm]) => `<div class="eRow"><small>${nm}</small>${Object.entries(ENDINGS).filter(([, e]) => e.hero === h).map(chip).join('')}</div>`).join('');
+});

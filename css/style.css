@@ -55,7 +55,7 @@ button{ font-family:inherit; }
 #dhud .vs{ font-weight:700; color:var(--brass); }
 
 body:not(.boarding) #bhud, body:not(.duel) #dhud, body:not(.duel) #duelBtns{ display:none; }
-body.boarding #left, body.boarding #right, body.boarding #goal, body.boarding #turn, body.boarding #mapBtn, body.boarding #dockBtn, body.boarding #anchorBtn{ display:none; }
+body.boarding #left, body.boarding #right, body.boarding #goal, body.boarding #turn, body.boarding #mapBtn, body.boarding #dockBtn, body.boarding #leftBtns{ display:none; }
 body.duel #bhud{ display:none; }
 
 #hint{ position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 112px); transform:translateX(-50%);
@@ -586,15 +586,21 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
 /* 세로 화면: 계기판 키가 바뀌면 목표 글자를 그 아래로 (상태·바람 줄이 보였다 숨었다 해도 겹치지 않게) */
 @media (max-width:640px){ #goal{ top:var(--goalTop, calc(env(safe-area-inset-top,0px) + 170px)); } }
 
-/* 정박 / 출항 버튼: 회전 버튼 위 (연안에서만 누를 수 있음) */
-#anchorBtn{ position:fixed; right:calc(env(safe-area-inset-right,0px) + 16px); bottom:calc(env(safe-area-inset-bottom,0px) + 106px); width:162px; padding:9px 0; border-radius:22px;
-  border:1px solid var(--brass); background:var(--panel); color:var(--ink); font:700 .95rem "Gowun Batang",serif; cursor:pointer; z-index:30; }
-#anchorBtn:disabled{ opacity:.35; border-color:var(--line); cursor:default; }
-#anchorBtn.moored{ background:var(--brass); color:#2a1a0c; }
-body.duel #anchorBtn{ display:none; }
 
 .admTog{ padding:5px 14px; border-radius:14px; border:1px solid var(--line); background:transparent; color:var(--ink); font:700 .85rem "Gowun Batang",serif; cursor:pointer; }
 .admTog.on{ background:var(--brass); border-color:var(--brass); color:#2a1a0c; }
 
 #shopTabs button[hidden]{ display:none; } /* 배를 안 파는 조선소는 '함선 바꾸기' 탭 없음 */
 .rCargo{ opacity:.95; }
+
+/* 왼쪽 아래: ⛵ 돛 접기/전개 · ⚓ 정박/출항 (오른쪽 회전 버튼과 같은 동그라미) */
+#leftBtns{ position:fixed; left:calc(env(safe-area-inset-left,0px) + 16px); bottom:calc(env(safe-area-inset-bottom,0px) + 20px); display:flex; gap:14px; z-index:30; }
+#leftBtns .tbtn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font:700 .78rem "Gowun Batang",serif; }
+#leftBtns .tbtn b{ font-size:1.35rem; line-height:1; }
+#anchorBtn:disabled{ opacity:.35; cursor:default; }
+#anchorBtn.moored{ background:var(--brass); color:#2a1a0c; }
+body.duel #leftBtns{ display:none; }
+
+.endListBtn{ display:block; margin:10px auto 4px; padding:7px 16px; border-radius:20px; border:1px solid var(--line); background:transparent; color:var(--ink); font:700 .85rem "Gowun Batang",serif; cursor:pointer; }
+.endList{ margin:6px 0 4px; }
+.endList .eCount{ text-align:center; font-size:.8rem; opacity:.8; margin:0 0 6px; }
