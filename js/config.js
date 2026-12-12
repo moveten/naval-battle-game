@@ -32,7 +32,7 @@ const store = {
 const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
 const KNOT_PX = 12; // 계기판 속도: 1노트 = 초당 12픽셀
 const ADMIN_KEY = 'naval-admin';
-const ADMIN_DEF = { view:160, daySec:4, knot:16, sailDmg:0.2 }; // 게임 기본값: 탐험지 찾는 거리 160px · 하루 4초 · 순풍 16노트 · 돛 피해 ×0.2
+const ADMIN_DEF = { view:160, daySec:4, knot:16, sailDmg:0.2, night:false }; // night: 밤낮 (테스트 모드에서 켬) // 게임 기본값: 탐험지 찾는 거리 160px · 하루 4초 · 순풍 16노트 · 돛 피해 ×0.2
 const ADMIN_RANGE = { view:[1, 320, 1], daySec:[1, 20, 1], knot:[10, 20, 1], sailDmg:[0.1, 2, 0.1] };
 const Admin = {
   s: (() => { try { return JSON.parse(store.get(ADMIN_KEY)) || {}; } catch(e) { return {}; } })(),
@@ -43,7 +43,7 @@ const Admin = {
   turn(on){ this.s.on = on; this.save(); },
   // 실제로 쓰는 값
   siteR(){ return this.get('view'); },               // 탐험지 찾는 기본 거리 (기본 160)
-  portR(){ return PORT_FIND_R; },                    // 항구 찾는 거리는 그대로 400
+  portR(){ return this.get('view') * 1.25; },        // 항구 찾는 거리 = 탐험지 거리 × 1.25 (기본 200)
   maxSpeed(){ return this.get('knot') * KNOT_PX / 1.25; }, // 배 속도 100%로 순풍(바람 +25%)일 때 knot노트가 되게 (기본 16노트)
   sailHit(){ return Math.max(1, Math.round(12 * this.get('sailDmg'))); }, // 포탄이 돛에 맞으면 12 × 배율 (기본 ×0.2 = 2)
 };
@@ -111,6 +111,9 @@ const SHIPS = {
   caravel: { nm:'카라벨', org:'Caravela', speed:1.02, turn:1.05, hull:100, hold:40,  crew:20, guns:3, price:960, sup:30, seats:3,
     sold:['lisbon','seville','madeira','elmina','luanda','goa','havana','pernambuco'], look:{ len:80, beam:30, masts:[0.36, 0.64], sail:'lateen' },
     desc:'대항해시대를 연 작고 날렵한 배. 삼각돛이라 바람을 잘 탄다.' },
+  xebec:   { nm:'지벡', org:'Xebec (Jabeque)', speed:1.10, turn:1.16, hull:110, hold:34, crew:24, guns:4, price:2600, sup:24, seats:3,
+    sold:['algiers','venice','seville'], look:{ len:86, beam:26, masts:[0.24, 0.5, 0.76], sail:'lateen', narrow:true },
+    desc:'지중해 바르바리 해적들이 즐겨 타는 날렵한 배. 삼각돛 세 개로 빠르고 잘 돌며, 작은 몸집에 대포를 많이 싣는다. 짐칸은 작다.' },
   dhow:    { nm:'다우', org:'Dhow', speed:1.14, turn:1.10, hull:85, hold:55, crew:16, guns:2, price:1680, sup:24, seats:3,
     sold:['aden','muscat','hormuz','mogadishu','mombasa'], look:{ len:76, beam:26, masts:[0.5], sail:'lateen' },
     desc:'인도양 아랍 상인의 배. 커다란 삼각돛 하나로 가장 빠르다. 대신 약하다.' },
@@ -162,6 +165,7 @@ const ROOM = { //   칸  최소선원 최대선원 최소보급 개조단계
   jacht:   [ 36,  6, 16,  3, 0 ],
   barca:   [ 38,  6, 16,  3, 0 ],
   caravel: [ 74, 12, 28,  5, 0 ],
+  xebec:   [ 80, 14, 30,  5, 0 ],
   dhow:    [ 68, 10, 22,  4, 0 ],
   carrack: [160, 22, 44,  8, 2 ],
   junk:    [146, 18, 36,  7, 2 ],

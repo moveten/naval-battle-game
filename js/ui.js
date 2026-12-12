@@ -145,7 +145,8 @@ const resale = () => save.noShip ? 0 : Math.floor(SHIP().price / 2); // 배를 �
 function shopOpen(){
   const p = seaScene().inPort;
   const ready = p && p.id === homeId() && Object.values(save.orders || {}).some(o => o.ready <= save.day);
-  shopTab = save.noShip ? 'ships' : ready ? 'up' : Object.entries(SHIPS).some(([id, sh]) => id !== save.ship && p && sh.sold.includes(p.id)) ? 'ships' : 'up'; // 주문한 강화가 다 됐으면 강화 탭부터
+  // 배를 파는 조선소만 '함선 바꾸기' 탭이 있음 · 주문한 강화가 다 됐으면 강화 탭부터 · 배를 안 팔면 공간 나누기부터
+  shopTab = save.noShip ? 'ships' : ready ? 'up' : shipsHere() ? 'ships' : 'lay';
   buyArmed = null; layDraft = null; collectOrders(); renderShop();
 }
 // 시작 도시 조선소에 다시 오면, 다 만들어진 강화를 달아 줌
@@ -157,8 +158,12 @@ function collectOrders(){
   }
   if(done.length){ persist(); seaScene().applyUpgrades(); toast(`주문한 강화를 달았어요 · ${done.join(', ')}`); }
 }
+const shipsHere = () => { const p = seaScene().inPort; return !!p && Object.values(SHIPS).some(sh => sh.sold.includes(p.id)); };
 function renderShop(){
   showGold();
+  const showShips = save.noShip || shipsHere();
+  document.querySelector('#shopTabs button[data-t="ships"]').hidden = !showShips;
+  if(!showShips && shopTab === 'ships') shopTab = 'lay';
   document.querySelectorAll('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === shopTab));
   $('shipPane').hidden = shopTab !== 'ships'; $('upPane').hidden = shopTab !== 'up'; $('layPane').hidden = shopTab !== 'lay';
   if(shopTab === 'ships') renderShips(); else if(shopTab === 'lay') renderLay(); else renderUps();
@@ -225,7 +230,8 @@ function renderShips(){
   $('shipNow').innerHTML = save.noShip ? '타고 있는 배가 없어요 · 새로운 배를 구입' : `금화 <b>${resale()}</b>에 ${cur.nm}${josa(cur.nm, '을', '를')} 팔고 새로운 배를 구입`;
   const portName = id => (PORTS.find(q => q.id === id) || {}).nm || id;
   const cmp = (v, c, txt) => `<span class="${v > c ? 'better' : v < c ? 'worse' : ''}">${txt}</span>`;
-  $('shipList').innerHTML = Object.entries(SHIPS).map(([id, sh]) => {
+  // 지금 타는 배와 이 항구에서 파는 배만 보여 줌
+  $('shipList').innerHTML = Object.entries(SHIPS).filter(([id, sh]) => (!save.noShip && id === save.ship) || (p && sh.sold.includes(p.id))).map(([id, sh]) => {
     const mine = !save.noShip && id === save.ship, here = p && sh.sold.includes(p.id);
     const hull = shipHull(sh, 0), room = roomOf(sh, 0);
     const stats = [
@@ -245,9 +251,8 @@ function renderShips(){
     else if(over > 0) btn = `<button disabled>짐 ${over}칸 초과</button>`;
     else if(save.gold < net) btn = `<button disabled>${net} 금화</button>`;
     else btn = `<button data-ship="${id}" class="${buyArmed === id ? 'armed' : ''}">${buyArmed === id ? '한 번 더 누르면 구입' : net < 0 ? `${-net} 금화 받기` : net + ' 금화'}</button>`; // 지금 배가 더 비싸면 차액을 받음
-    const tag = here ? '<span class="tag">이 항구에서 판매</span>' : '';
     return `<div class="shipRow${mine ? ' mine' : ''}">
-      <div class="sInfo"><div class="nm">${sh.nm} <small>${sh.org}</small> ${tag}</div>
+      <div class="sInfo"><div class="nm">${sh.nm} <small>${sh.org}</small></div>
       <div class="ds">${sh.desc}</div><div class="st">${stats}</div></div>${btn}</div>`;
   }).join('');
 }
@@ -490,11 +495,14 @@ const ADMIN_ROWS = [
   { k:'view',    nm:'기본 시야', ds:'탐험지를 찾는 거리', fmt:v => `${v}px` },
   { k:'daySec',  nm:'바다의 하루', ds:'바다에서 하루가 지나는 시간', fmt:v => `${v}초` },
   { k:'knot',    nm:'순풍 속도', ds:'배 속도 100%로 바람을 등지고 갈 때', fmt:v => `${v}노트` },
+  { k:'night',   nm:'밤낮 구현', ds:'하루 = 밤 3 · 새벽 2 · 낮 10 · 저녁 2 · 밤 3 (20등분)', toggle:true },
   { k:'sailDmg', nm:'돛 피해 배율', ds:'대포에 돛을 맞았을 때', fmt:v => `×${Number(v).toFixed(1)} (돛 -${Math.max(1, Math.round(12 * v))})` },
 ];
 function renderAdmin(){
   $('admBuild').textContent = `v.${BUILD}`;
   $('admRows').innerHTML = ADMIN_ROWS.map(r => {
+    if(r.toggle){ const on = !!(Admin.s[r.k] ?? ADMIN_DEF[r.k]);
+      return `<div class="admRow"><div class="admTop"><b>${r.nm}</b><button class="admTog${on ? ' on' : ''}" data-tog="${r.k}">${on ? '켜짐' : '꺼짐'}</button></div><div class="admDs">${r.ds}</div></div>`; }
     const [lo, hi, st] = ADMIN_RANGE[r.k], v = Admin.s[r.k] ?? ADMIN_DEF[r.k];
     return `<div class="admRow"><div class="admTop"><b>${r.nm}</b><span class="admVal" id="admV_${r.k}">${r.fmt(Admin.s[r.k] ?? ADMIN_DEF[r.k])}</span></div>
       <div class="admDs">${r.ds}</div>
@@ -508,6 +516,8 @@ $('admRows').addEventListener('input', e => {
   Admin.set(k, v); $('admV_' + k).textContent = ADMIN_ROWS.find(r => r.k === k).fmt(v);
 });
 $('admRows').addEventListener('click', e => {
+  const t = e.target.closest('button[data-tog]');
+  if(t){ const k = t.dataset.tog; Admin.set(k, !(Admin.s[k] ?? ADMIN_DEF[k])); renderAdmin(); return; }
   const b = e.target.closest('button[data-def]'); if(!b) return;
   delete Admin.s[b.dataset.def]; Admin.save(); renderAdmin();
 });

@@ -26,7 +26,7 @@ const REG = {
 };
 const ALL = Object.keys(REG);
 
-// shop: 파는 지역 · price: 가게 값 (없으면 팔지 않음) · nosell: 팔 수 없음
+// shop: 파는 지역 · price: 가게 값 (없으면 팔지 않음) · nosell: 팔 수 없음 (아버지의 물건) · 전설도 잡화점에 팔 수 있음 (4800 금화)
 const ITEMS = {
   // ---- 무기 ----
   fdagger:   { nm:'아버지의 단검', slot:'wpn', g:'c', fx:{ atk:.10 }, nosell:true, ds:'알메이다 가문의 문장이 새겨진 낡은 단검.' },
@@ -37,8 +37,8 @@ const ITEMS = {
   katana:    { nm:'명품 일본도', slot:'wpn', g:'r', fx:{ atk:.40 }, price:1300, shop:['jp'], ds:'이름난 대장장이가 벼린 일본 칼.' },
   machete:   { nm:'마체테', slot:'wpn', g:'c', fx:{ atk:.14, hp:3 }, price:150, shop:['am'], ds:'사탕수수와 밀림 덩굴을 베는 넓적한 칼. 싸움에도 쓴다.' },
   pirate:    { nm:'해적왕의 커틀러스', slot:'wpn', g:'e', fx:{ atk:.55, hp:10 }, ds:'수많은 배를 턴 해적 두목이 쓰던 칼. 손잡이에 금이 박혀 있다.' },
-  sebastiao: { nm:'세바스티앙 왕의 검', slot:'wpn', g:'l', fx:{ atk:.80, hp:20 }, nosell:true, ds:'1578년 알카세르 키비르에서 사라진 포르투갈 왕의 검이라 전해진다.' },
-  muramasa:  { nm:'무라마사', slot:'wpn', g:'l', fx:{ atk:1.0, hp:-10 }, nosell:true, ds:'피를 부른다는 저주받은 명검. 누구보다 날카롭지만 지닌 사람도 다치게 한다.' },
+  sebastiao: { nm:'세바스티앙 왕의 검', slot:'wpn', g:'l', fx:{ atk:.80, hp:20 }, ds:'1578년 알카세르 키비르에서 사라진 포르투갈 왕의 검이라 전해진다.' },
+  muramasa:  { nm:'무라마사', slot:'wpn', g:'l', fx:{ atk:1.0, hp:-10 }, ds:'피를 부른다는 저주받은 명검. 누구보다 날카롭지만 지닌 사람도 다치게 한다.' },
   // ---- 방어구 ----
   leather:   { nm:'가죽 조끼', slot:'arm', g:'c', fx:{ hp:15 }, price:110, shop:ALL, ds:'두꺼운 소가죽 조끼.' },
   chain:     { nm:'사슬 갑옷', slot:'arm', g:'u', fx:{ hp:30 }, price:420, shop:['eu', 'me', 'in'], ds:'쇠고리를 엮어 만든 갑옷.' },
@@ -46,7 +46,7 @@ const ITEMS = {
   cuirass:   { nm:'강철 흉갑', slot:'arm', g:'r', fx:{ hp:50 }, price:1150, shop:['eu'], ds:'총알도 막는다는 두꺼운 가슴 갑옷.' },
   yoroi:     { nm:'일본 갑옷', slot:'arm', g:'r', fx:{ hp:45, atk:.05 }, price:1150, shop:['jp'], ds:'가볍고 움직이기 편한 일본 무사의 갑옷.' },
   scale:     { nm:'명나라 장수의 비늘 갑옷', slot:'arm', g:'e', fx:{ hp:70 }, ds:'쇠 비늘을 촘촘히 꿰맨 명나라 장수의 갑옷.' },
-  immortal:  { nm:'불사 부대의 비늘 갑옷', slot:'arm', g:'l', fx:{ hp:90, atk:.10 }, nosell:true, ds:'옛 페르시아 왕을 지키던 \'불사 부대\'의 황금 비늘 갑옷이라 전해진다.' },
+  immortal:  { nm:'불사 부대의 비늘 갑옷', slot:'arm', g:'l', fx:{ hp:90, atk:.10 }, ds:'옛 페르시아 왕을 지키던 \'불사 부대\'의 황금 비늘 갑옷이라 전해진다.' },
   // ---- 항해 도구 ----
   bcompass:  { nm:'아버지의 나침반', slot:'tool', g:'c', fx:{ speed:.03, find:.05 }, nosell:true, ds:'바렌츠 원정에서 코르넬리스가 가지고 돌아온 얀 블롬의 나침반.' },
   hourglass: { nm:'모래시계', slot:'tool', g:'c', fx:{ speed:.02 }, price:90, shop:ALL, ds:'배의 속도를 재는 데 쓴다.' },
@@ -54,8 +54,8 @@ const ITEMS = {
   crossstaff:{ nm:'직각기', slot:'tool', g:'u', fx:{ speed:.02, find:.15 }, price:480, shop:['eu'], ds:'별의 높이를 재어 위도를 알아내는 막대.' },
   astrolabe: { nm:'아스트롤라베', slot:'tool', g:'u', fx:{ speed:.05, find:.08 }, price:520, shop:['eu', 'me', 'in'], ds:'해와 별로 위치를 재는 놋쇠 원반.' },
   portolan:  { nm:'포르톨라노 해도', slot:'tool', g:'e', fx:{ speed:.06, find:.20, sup:.08 }, ds:'해안선과 바람 길을 꼼꼼히 그린 옛 해도.' },
-  zhenghe:   { nm:'정화의 나침반', slot:'tool', g:'l', fx:{ speed:.10, find:.20, sup:.15 }, nosell:true, ds:'200년 전 명나라 함대를 이끈 정화가 쓰던 나침반이라 전해진다.' },
-  magellan:  { nm:'마젤란의 아스트롤라베', slot:'tool', g:'l', fx:{ speed:.08, find:.30, sup:.05 }, nosell:true, ds:'1521년 막탄 섬에서 쓰러진 마젤란이 지녔던 아스트롤라베라 전해진다.' },
+  zhenghe:   { nm:'정화의 나침반', slot:'tool', g:'l', fx:{ speed:.10, find:.20, sup:.15 }, ds:'200년 전 명나라 함대를 이끈 정화가 쓰던 나침반이라 전해진다.' },
+  magellan:  { nm:'마젤란의 아스트롤라베', slot:'tool', g:'l', fx:{ speed:.08, find:.30, sup:.05 }, ds:'1521년 막탄 섬에서 쓰러진 마젤란이 지녔던 아스트롤라베라 전해진다.' },
   // ---- 부적 ----
   medal:     { nm:'성 크리스토퍼 메달', slot:'chm', g:'c', fx:{ luck:.05 }, price:90, shop:['eu', 'am'], ds:'여행자를 지켜 준다는 성인의 메달.' },
   shark:     { nm:'상어 이빨 목걸이', slot:'chm', g:'c', fx:{ atk:.05, luck:.03 }, price:100, shop:['af', 'sea'], ds:'바다의 힘을 빌린다는 목걸이.' },
@@ -63,8 +63,8 @@ const ITEMS = {
   obsidian:  { nm:'흑요석 거울', slot:'chm', g:'u', fx:{ luck:.08, find:.05 }, price:380, shop:['am'], ds:'누에바 에스파냐의 옛 사제들이 점을 칠 때 들여다보던 검은 돌 거울.' },
   coral:     { nm:'붉은 산호 부적', slot:'chm', g:'r', fx:{ luck:.15, trade:.02 }, price:950, shop:['me'], ds:'지중해의 붉은 산호를 깎아 만든 부적.' },
   pearl:     { nm:'흑진주', slot:'chm', g:'e', fx:{ luck:.20, trade:.04 }, ds:'남쪽 바다에서 난다는 검은 진주.' },
-  thomas:    { nm:'성 토마스의 십자가', slot:'chm', g:'l', fx:{ luck:.30, hp:30 }, nosell:true, ds:'사도 토마스가 인도로 가는 길에 소코트라에 남겼다고 전해지는 십자가.' },
-  smaria:    { nm:'산타 마리아호의 종', slot:'chm', g:'l', fx:{ luck:.25, speed:.05, sup:.10 }, nosell:true, ds:'1492년 크리스마스 밤, 에스파뇰라 북쪽 여울에서 부서진 콜럼버스의 기함 산타 마리아호에 달려 있던 종이라 전해진다.' },
+  thomas:    { nm:'성 토마스의 십자가', slot:'chm', g:'l', fx:{ luck:.30, hp:30 }, ds:'사도 토마스가 인도로 가는 길에 소코트라에 남겼다고 전해지는 십자가.' },
+  smaria:    { nm:'산타 마리아호의 종', slot:'chm', g:'l', fx:{ luck:.25, speed:.05, sup:.10 }, ds:'1492년 크리스마스 밤, 에스파뇰라 북쪽 여울에서 부서진 콜럼버스의 기함 산타 마리아호에 달려 있던 종이라 전해진다.' },
   // ---- 소모품 ----
   // ---- 보물지도 (영웅): 이것이 있어야 그 탐험지에서 전설을 찾을 수 있음 · 새 이야기마다 절반은 아무 항구 잡화점(비쌈), 나머지는 아무 탐험지에 숨겨짐 (Maps) ----
   // port·mapDrop(SITES)은 예전 저장에서 쓰던 원래 자리
@@ -125,19 +125,21 @@ const Items = {
     if(pl.torn && pl.sail >= 50){ pl.torn = false; pl.img.setTexture(pl.key); }
     return { hull:Math.round(pl.hull - h0), sail:Math.round(pl.sail - s0) };
   },
-  sellPrice(id){ const it = ITEMS[id]; if(it.nosell) return 0; return Math.floor((it.price || { c:60, u:200, r:500, e:1200, l:0 }[it.g]) * 0.4); },
+  sellPrice(id){ const it = ITEMS[id]; if(it.nosell) return 0; return Math.floor((it.price || { c:60, u:200, r:500, e:1200, l:12000 }[it.g]) * 0.4); }, // 전설은 4800
 
   // 등급 뽑기: tier 1~4, luck만큼 한 번 더 뽑아 좋은 쪽
-  rollGrade(tier){
-    const T = { 1:[60, 30, 9, 1], 2:[30, 40, 22, 8], 3:[10, 35, 35, 20], 4:[0, 25, 45, 30] }[Math.min(4, Math.max(1, tier))];
+  // explore: 탐험지 표 (희귀 이상이 더 드묾)
+  rollGrade(tier, explore){
+    const T = (explore ? { 1:[72, 25, 3, 0], 2:[45, 42, 11, 2], 3:[25, 45, 24, 6], 4:[10, 45, 35, 10] }
+                       : { 1:[60, 30, 9, 1], 2:[30, 40, 22, 8], 3:[10, 35, 35, 20], 4:[0, 25, 45, 30] })[Math.min(4, Math.max(1, tier))];
     const once = () => { let r = Math.random() * 100; for(let i = 0; i < 4; i++){ r -= T[i]; if(r <= 0) return i; } return 3; };
     let g = once();
     if(Math.random() < this.fx('luck') + 0.05*seatVal('sur')) g = Math.max(g, once());
     return GRADE_ORDER[g];
   },
   // 그 등급의 물건 하나 (전설·아버지 단검 제외, 일반 등급은 소모품도 나옴)
-  rollItem(tier){
-    const g = this.rollGrade(tier);
+  rollItem(tier, explore){
+    const g = this.rollGrade(tier, explore);
     const pool = Object.keys(ITEMS).filter(id => ITEMS[id].g === g && id !== 'fdagger' && id !== 'bcompass' && !ITEMS[id].map); // 보물지도는 정해진 곳에서만
     return pool[Math.floor(Math.random() * pool.length)];
   },
@@ -183,7 +185,12 @@ $('isTabs').addEventListener('click', e => { const b = e.target.closest('[data-m
 $('isList').addEventListener('click', e => {
   const buy = e.target.closest('[data-buy]'), sell = e.target.closest('[data-sell]');
   if(buy){ const id = buy.dataset.buy, it = ITEMS[id]; if(save.gold < it.price) return; addGold(-it.price); Items.add(id); if(it.map) Explore.gotMap(id); toast(`${it.nm} 구입`); }
-  if(sell){ const id = sell.dataset.sell, v = Items.sellPrice(id); if(!v) return; Items.take(id); addGold(v); toast(`${ITEMS[id].nm} 판매 +${v} 금화`); }
+  if(sell){
+    const id = sell.dataset.sell, v = Items.sellPrice(id); if(!v) return;
+    const doSell = () => { Items.take(id); addGold(v); toast(`${ITEMS[id].nm} 판매 +${v} 금화`); renderItemShop(); };
+    if(ITEMS[id].g === 'l'){ askConfirm({ title:`${ITEMS[id].nm}${josa(ITEMS[id].nm, '을', '를')} 팔까요?`, text:`전설 물건은 다시 구할 수 없어요. ${v} 금화를 받아요.`, yes:'팔기' }, doSell); return; } // 전설은 한 번 더 물어봄
+    doSell(); return;
+  }
   renderItemShop();
 });
 $('pShop').addEventListener('click', () => { $port.hidden = true; shopMode = 'buy'; renderItemShop(); $('itemShop').hidden = false; });
@@ -429,7 +436,7 @@ const Explore = {
       got.push(it.nm);
     } else {
       const n = deep ? 2 : 1;
-      for(let i = 0; i < n; i++){ const id = Items.rollItem(s.tier + (deep ? 1 : 0)); Items.add(id); got.push(`${ITEMS[id].nm}(${GRADES[ITEMS[id].g].nm})`); }
+      for(let i = 0; i < n; i++){ const id = Items.rollItem(s.tier + (deep ? 1 : 0), true); Items.add(id); got.push(`${ITEMS[id].nm}(${GRADES[ITEMS[id].g].nm})`); }
       out.push(['narr', deep ? '탐험대가 짐을 잔뜩 지고 돌아왔다. 깊은 곳에 숨겨진 물건들이다.' : '해안 가까이에서 쓸 만한 물건을 찾아냈다.']);
     }
     const mds = Maps.atSite(s).filter(id => this.mapForSale(id)), md = mds[Math.floor(Math.random() * mds.length)];

@@ -196,22 +196,31 @@ const EVENTS = {
       const g = pick(far.length ? far : sold);
       const price = Math.round(g.base * 1.6);
       const q = Math.min(10, cargoSpace(), Math.floor(save.gold / price));
-      const rumor = marketRumor(here) || '요즘 바다가 조용하니 장사하기 좋은 때요.';
-      const choices = [];
-      if(q > 0) choices.push({ t:`${g.nm} ${q}개를 산다 (개당 ${price})`, reply:[{ run:() => {
+      const rumor = marketRumor(here); // 장사 소문 (쓸 만한 게 없으면 소문은 안 팜)
+      const RUMOR_COST = 10;
+      // 물건 사기 · 소문 사기 · 지나가기 (소문을 들은 뒤에도 물건은 살 수 있음)
+      const buyGoods = () => ({ t:`${g.nm} ${q}개 사기 (개당 ${price} 금화)`, reply:[{ run:() => {
         addGold(-price * q); addCargo(g.id, q, price * q); persist();
-        return [['trader', '좋은 거래였소! 이 물건, 제대로 된 항구에 가면 몇 배는 받을 거요.'], sys(`${g.nm} ${q}개 · -${price * q} 금화`)];
+        return [sys(`${g.nm} ${q}개 · -${price * q} 금화`), ['trader', '고맙소! 제대로 된 항구에 가져가면 몇 배는 받을 거요.']];
       }}]});
-      if(save.gold >= 10) choices.push({ t:'소문을 산다 (10 금화)', reply:[{ run:() => { addGold(-10); return [['trader', rumor]]; } }] });
-      choices.push({ t:'인사만 하고 지나친다', reply:[['trader', '순풍이 함께하길!']] });
+      const pass = t => ({ t, reply:[['trader', '순풍이 함께하길!']] });
+      const choices = [];
+      if(q > 0) choices.push(buyGoods());
+      if(rumor && save.gold >= RUMOR_COST) choices.push({ t:`장사 소문 듣기 (${RUMOR_COST} 금화)`, reply:[{ run:() => {
+        addGold(-RUMOR_COST);
+        const after = []; if(q > 0 && save.gold >= price * q) after.push(buyGoods()); after.push(pass('고맙다고 하고 지나간다'));
+        return [sys(`-${RUMOR_COST} 금화`), ['trader', '좋소, 오다가 들은 이야기를 하나 해 주지.'], ['trader', rumor], { choice:after }];
+      }}]});
+      choices.push(pass('그냥 지나간다'));
       const pl = c.pl.img, h = c.pl.st.heading;
       const n = c.sea.spawnNeutral('dutch', '떠돌이 상선', pl.x + Math.cos(h + 1) * 240, pl.y + Math.sin(h + 1) * 240, h);
-      return [
-        ['narr', '작은 상선 한 척이 깃발을 흔들며 다가온다.'],
-        ['trader', `먼 바다에서 온 ${g.nm}${ga(g.nm)} 있소. 항구까지 가기 귀찮다면 여기서 사 가시오.`],
-        { choice:choices },
-        { run:() => { n.leaving = true; } },
-      ];
+      // 첫 인사: 살 수 있으면 물건 권유, 못 사면 그 까닭 + 소문 권유
+      const hi = q > 0 ? `먼 바다에서 온 ${g.nm}${ga(g.nm)} 있소. 항구까지 가기 귀찮다면 여기서 사 가시오.`
+        : cargoSpace() <= 0 ? `${g.nm}${eul(g.nm)} 팔려 했는데, 짐칸이 꽉 찼구려.`
+        : `${g.nm}${eul(g.nm)} 팔려 했는데, 지금은 주머니가 가벼워 보이는구려.`;
+      const lines = [['narr', '작은 상선 한 척이 깃발을 흔들며 다가온다.'], ['trader', hi]];
+      if(rumor && save.gold >= RUMOR_COST) lines.push(['trader', `${q > 0 ? '오다가 들은 장사 소문도 있소' : '대신 오다가 들은 장사 소문이 있소'}. ${RUMOR_COST} 금화면 알려 주지.`]);
+      return [...lines, { choice:choices }, { run:() => { n.leaving = true; } }];
     } },
 
   // 보급 이벤트: 빗물로 물을, 물고기로 식량을 채움

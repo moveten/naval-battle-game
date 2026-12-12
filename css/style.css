@@ -592,3 +592,9 @@ body.boarding #exploreBtn, body.duel #exploreBtn{ display:none !important; }
 #anchorBtn:disabled{ opacity:.35; border-color:var(--line); cursor:default; }
 #anchorBtn.moored{ background:var(--brass); color:#2a1a0c; }
 body.duel #anchorBtn{ display:none; }
+
+.admTog{ padding:5px 14px; border-radius:14px; border:1px solid var(--line); background:transparent; color:var(--ink); font:700 .85rem "Gowun Batang",serif; cursor:pointer; }
+.admTog.on{ background:var(--brass); border-color:var(--brass); color:#2a1a0c; }
+
+#shopTabs button[hidden]{ display:none; } /* 배를 안 파는 조선소는 '함선 바꾸기' 탭 없음 */
+.rCargo{ opacity:.95; }

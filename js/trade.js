@@ -311,12 +311,12 @@ function marketRumor(here){
   const ports = PORTS.filter(p => save.found[p.id] && p.id !== here);
   if(!ports.length) return null;
   let best = null;
-  for(let i = 0; i < 12; i++){
+  for(let i = 0; i < 30; i++){
     const p = ports[Math.floor(Math.random() * ports.length)], g = GOODS[Math.floor(Math.random() * GOODS.length)];
-    if(isLocal(g, p.id)) continue;
+    if(isLocal(g, p.id) || !g.from.length) continue; // 살 곳이 없는 물건(인삼)은 소문으로 안 냄
     const ratio = sellPrice(g, p.id) / g.base;
     if(!best || ratio > best.ratio) best = { p, g, ratio };
   }
-  if(!best) return null;
-  return `${best.p.nm}에서는 ${best.g.nm}${eul(best.g.nm)} 산지보다 ${best.ratio.toFixed(1)}배 값에 사 준다더군.`;
+  if(!best || best.ratio < 1.5) return null; // 쓸모없는 소문은 안 함
+  return `${best.p.nm}에서는 ${best.g.nm}${eul(best.g.nm)} 산지 값의 ${best.ratio.toFixed(1)}배로 사 준다더군.`;
 }

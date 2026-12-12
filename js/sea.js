@@ -1,3 +1,13 @@
+// 밤의 어둡기: f = 하루 중 지난 몫 (0~1)
+const NIGHT_A = 0.55;
+function nightAlpha(f){
+  const t = Math.max(0, Math.min(20, f * 20));
+  if(t < 3) return NIGHT_A;                          // 밤
+  if(t < 5) return NIGHT_A * (1 - (t - 3) / 2);      // 새벽: 점점 밝아짐
+  if(t < 15) return 0;                               // 낮
+  if(t < 17) return NIGHT_A * (t - 15) / 2;          // 저녁: 점점 어두워짐
+  return NIGHT_A;                                    // 밤 (끝나면 날짜가 바뀜)
+}
 // ================= 바다 (세계 지도) =================
 class Sea extends Phaser.Scene {
   constructor(){ super('sea'); }
@@ -119,6 +129,7 @@ class Sea extends Phaser.Scene {
     this.uiG = this.add.graphics().setScrollFactor(0).setDepth(20);
     this.goalLabel = this.add.text(0, 0, '', { fontFamily:FONT, fontSize:'14px', fontStyle:'bold', color:'#f3dfa0', stroke:'#0b1e26', strokeThickness:4 }).setScrollFactor(0).setDepth(21).setOrigin(0.5);
     this.dark = this.add.rectangle(0, 0, 4000, 4000, 0x061018, 1).setOrigin(0).setScrollFactor(0).setDepth(15).setAlpha(0);
+    this.nightRect = this.add.rectangle(0, 0, 4000, 4000, 0x040b22, 1).setOrigin(0).setScrollFactor(0).setDepth(14.5).setAlpha(0); // 밤 (테스트 모드 '밤낮')
     this.stormG = this.add.graphics().setScrollFactor(0).setDepth(16);
     this.rain = Array.from({ length:260 }, () => ({ x:Math.random()*2000, y:Math.random()*1200, s:500 + Math.random()*300 })); // 폭풍 빗금
     this.shakeCool = 0;
@@ -636,6 +647,9 @@ class Sea extends Phaser.Scene {
       } else if(this.stepShip(pl, throttle, 0, dt, time, spin)) cam.shake(120, 0.004);
     }
     this.anchorUI();
+    // 밤낮 (테스트 모드에서 켬): 하루를 20칸으로 나눠 밤 3 · 새벽 2 · 낮 10 · 저녁 2 · 밤 3, 그다음 날짜가 바뀜
+    const na = Admin.get('night') ? nightAlpha(Calendar.acc / DAY_SEC) : 0;
+    if(Math.abs(this.nightRect.alpha - na) > 0.002) this.nightRect.setAlpha(na);
 
     // 2) 바람 (천천히 바뀜)
     const [plon, plat] = toLonLat(pl.img.x, pl.img.y), mon = this.forceStorm ? null : Calendar.monsoon(plon, plat);

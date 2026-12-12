@@ -216,10 +216,13 @@ function closeRoom(){
 function renderRoom(){
   const sea = seaScene(), pl = sea.player, sh = SHIP(), lat = sea.inPort ? sea.inPort.lat : toLonLat(pl.img.x, pl.img.y)[1];
   $('rShip').textContent = `${sh.nm} (${sh.org})`;
+  // 첫 줄: 배 상태 · 둘째 줄: 짐 (많이 실은 교역품 2가지까지)
+  const top = Object.entries(save.cargo).filter(([, c]) => c.q > 0).sort((a, b) => b[1].q - a[1].q);
+  const goods = top.slice(0, 2).map(([g, c]) => `${GOOD[g].nm} ${c.q}`).join(' · ') + (top.length > 2 ? ` 외 ${top.length - 2}가지` : '');
   $('rStats').innerHTML = [
     `선체 <b>${Math.ceil(pl.hull)}/${pl.maxHull}</b>`, `선원 <b>${pl.crew}/${pl.maxCrew}</b>`, `대포 <b>${stat.guns()}문</b>`,
-    `짐 <b>${cargoUsed()}/${stat.hold()}</b>`, `보급 <b>${Supply.daysLeft(pl.crew, lat)}일</b>`, `속도 <b>${Math.round(stat.speedMul()*100)}%</b>`,
-  ].join(' · ');
+    `보급 <b>${Supply.daysLeft(pl.crew, lat)}일</b>`, `속도 <b>${Math.round(stat.speedMul()*100)}%</b>`,
+  ].join(' · ') + `<br><span class="rCargo">짐 <b>${cargoUsed()}/${stat.hold()}</b>${goods ? ` · ${goods}` : ' · 비어 있음'}</span>`;
   $('rUsed').textContent = `${Crew.used()}/${Crew.max()}`;
   // 자리 카드
   const hero = `<div class="rSeat cap">${face('hero')}<div><span class="sn">선장</span><b>${HERO()}</b><small>배 전체를 이끈다</small></div></div>`;
