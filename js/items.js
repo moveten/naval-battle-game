@@ -80,7 +80,8 @@ const ITEMS = {
 };
 const FX_NM = { atk:'공격', hp:'체력', speed:'속도', find:'탐험', sup:'식량·물 절약', luck:'행운', trade:'교역' };
 const fxText = it => it.use || !it.fx ? it.ds : Object.entries(it.fx).map(([k, v]) => k === 'hp' ? `${FX_NM[k]} ${v > 0 ? '+' : ''}${v}` : `${FX_NM[k]} +${Math.round(v*100)}%`).join(' · ');
-const gname = it => `<b style="color:${GRADES[it.g].col}">${it.nm}</b>`;
+const gname = it => `<b style="color:${GRADES[it.g].col}">${it.nm}</b>`; // 등급은 글자색으로만 보여 줌
+const itemKind = it => it.slot ? SLOTS[it.slot] : it.map ? '보물지도' : '소모품';
 
 const Items = {
   init(){
@@ -125,7 +126,8 @@ const Items = {
     if(pl.torn && pl.sail >= 50){ pl.torn = false; pl.img.setTexture(pl.key); }
     return { hull:Math.round(pl.hull - h0), sail:Math.round(pl.sail - s0) };
   },
-  sellPrice(id){ const it = ITEMS[id]; if(it.nosell) return 0; return Math.floor((it.price || { c:60, u:200, r:500, e:1200, l:12000 }[it.g]) * 0.4); }, // 전설은 4800
+  // 파는 값: 가게 값의 40% · 전설은 4800 · 보물지도와 아버지의 물건은 팔 수 없음
+  sellPrice(id){ const it = ITEMS[id]; if(it.nosell || it.map) return 0; return Math.floor((it.price || { c:60, u:200, r:500, e:1200, l:12000 }[it.g]) * 0.4); },
 
   // 등급 뽑기: tier 1~4, luck만큼 한 번 더 뽑아 좋은 쪽
   // explore: 탐험지 표 (희귀 이상이 더 드묾)
@@ -167,7 +169,7 @@ function renderItemShop(){
   $('isGold').textContent = save.gold;
   $('isTitle').textContent = `${p.nm} 잡화점`;
   document.querySelectorAll('#isTabs button').forEach(b => b.classList.toggle('on', b.dataset.m === shopMode));
-  const row = (id, btn) => { const it = ITEMS[id]; return `<div class="iRow"><div class="ii">${gname(it)} <small>${it.slot ? SLOTS[it.slot] : '소모품'} · ${GRADES[it.g].nm}</small><div class="fx">${fxText(it)}</div><div class="ds">${it.slot ? it.ds : ''}</div></div>${btn}</div>`; };
+  const row = (id, btn) => { const it = ITEMS[id]; return `<div class="iRow"><div class="ii">${gname(it)} <small>${itemKind(it)}</small><div class="fx">${fxText(it)}</div><div class="ds">${it.slot ? it.ds : ''}</div></div>${btn}</div>`; };
   if(shopMode === 'buy'){
     $('isList').innerHTML = shopItems(p.id).map(id => {
       const it = ITEMS[id], c = Items.count(id) + Object.values(save.eq).filter(x => x === id).length;
@@ -208,7 +210,7 @@ function renderItemsPane(){
   $('rInv').innerHTML = ids.length ? ids.map(id => {
     const it = ITEMS[id];
     const btn = it.use ? `<button class="primary" data-use="${id}">쓰기</button>` : `<button class="primary" data-eq="${id}">장착</button>`;
-    return `<div class="rMate"><div class="mi"><div class="mn">${gname(it)} <small>${it.slot ? SLOTS[it.slot] : '소모품'} · ${GRADES[it.g].nm} · ${save.inv[id]}개</small></div>
+    return `<div class="rMate"><div class="mi"><div class="mn">${gname(it)} <small>${itemKind(it)} · ${save.inv[id]}개</small></div>
       <div class="sk"><span class="hi">${fxText(it)}</span></div><div class="ms">${it.slot ? it.ds : it.use === 'medicine' ? `지금 다친 선원 ${Hurt.n()}명` : ''}</div></div>${btn}</div>`;
   }).join('') : '<p class="rTip">가진 물건이 없어요. 항구 잡화점에서 사거나, 탐험지와 백병전에서 얻을 수 있어요.</p>';
   const hpB = Items.fx('hp'), atkB = Items.fx('atk');
@@ -301,7 +303,7 @@ const SITES = [
     hint:'1492년 크리스마스 밤, 콜럼버스의 기함 산타 마리아호가 이 앞 여울에서 부서졌다고 합니다. 그 배의 종이 아직 모래 속에 있다는 이야기가 있습니다.',
     rumor:'에스파뇰라 북쪽 해안에 콜럼버스가 처음 세운 마을 터가 있다네. 다들 저주받은 곳이라고 피하지.' },
 ];
-const SITE_FIND_R = 320, SITE_NEAR = 170, SITE_WAIT = 150, DEEP_DAYS = 3, SAFE_DAYS = 1; // 다시 탐험: 4~6개월 (st.wait)
+const SITE_FIND_R = 320, SITE_NEAR = 85, SITE_WAIT = 150, DEEP_DAYS = 3, SAFE_DAYS = 1, SITE_FRESH = 120; // SITE_NEAR: 탐험 버튼이 뜨는 거리 · 다시 탐험: 성공 4~6개월, 실패 3~4개월 (st.wait)
 for(const s of SITES){
   const [x, y] = geo(s.lon, s.lat); s.x = x; s.y = y;
   const near = PORTS.slice().sort((a, b) => Math.hypot(a.lon - s.lon, a.lat - s.lat) - Math.hypot(b.lon - s.lon, b.lat - s.lat))[0];
@@ -375,7 +377,7 @@ const Explore = {
   // 바다에서 매 프레임: 발견, 탐험 버튼
   update(sea, pl, enemyD){
     // 발견: 이야기나 같은 지역 소문으로 들은 곳 + 측량사의 측량과 파수꾼의 관측을 합쳐 4 이상 + 찾는 거리 안
-    const r = Admin.siteR() * (1 + 0.1*seatVal('look') + Items.fx('find')), eyes = seatVal('sur') + seatVal('look'); // 찾는 거리: 원래 SITE_FIND_R (테스트 모드 '기본 시야')
+    const r = Admin.siteR() * (1 + 0.02*seatVal('look') + Items.fx('find')), eyes = seatVal('sur') + seatVal('look'); // 찾는 거리: 원래 SITE_FIND_R (테스트 모드 '기본 시야')
     let near = null, nd = Infinity;
     for(const s of SITES){
       const d = Math.hypot(s.x - pl.img.x, s.y - pl.img.y);
@@ -385,23 +387,28 @@ const Explore = {
       }
       if(d < SITE_NEAR && d < nd && this.st(s.id).found){ near = s; nd = d; }
     }
-    const ok = pl.alive && near && enemyD > 600 ? near : null, key = ok ? ok.id + ':' + this.wait(ok) : null;
+    const ok = pl.alive && near && enemyD > 600 ? near : null, key = ok ? ok.id : null;
     if(key !== sea.siteShown){
       sea.siteShown = key;
       const b = $('exploreBtn'); b.hidden = !ok;
-      if(ok){ const w = this.wait(ok); b.textContent = w ? `🧭 ${ok.nm} · ${w}일 뒤 다시` : `🧭 ${ok.nm} 탐험`; b.classList.toggle('off', !!w); }
+      if(ok){ b.textContent = `🧭 ${ok.nm} 탐험`; b.classList.remove('off'); } // 언제든 탐험할 수 있음 (너무 일찍 오면 소득이 없음)
     }
     sea.nearSite = ok;
   },
 
+  // 지난 탐험 뒤 며칠 지났는지로 짐작만 알려 줌 (정확한 날짜는 안 알려 줌)
+  freshLine(s){
+    const t = this.st(s.id).last; if(t === undefined) return null;
+    return save.day - t <= SITE_FRESH ? '얼마 전에 뒤진 곳이다. 지금 가 봐야 별 소득이 없을 것 같다.' : '한동안 아무도 손대지 않은 것 같다. 탐험해 보는 게 좋겠다.';
+  },
   start(sea, s){
-    const w = this.wait(s);
-    if(w){ toast(`얼마 전에 다 뒤졌어요. ${w}일 뒤에 다시 와 보세요`); return; }
     sea.gasId = null; held.L = held.R = false;
+    const fresh = this.freshLine(s);
     const pct = d => Math.round(this.chance(d) * 100) + '%';
     const legendLeft = s.legend && !this.st(s.id).legend && this.hasMap(s); // 전설 이야기는 보물지도가 있을 때만
     Dialog.playLines([
       ['narr', s.intro],
+      ...(fresh ? [['narr', fresh]] : []),
       ...(legendLeft ? [['manuel', save.hero === 'blom' && s.hintB ? s.hintB : s.hint], ['sys', `${ITEMS['tmap_' + s.id].nm}가 이곳을 가리키고 있다.`]] : []),
       ['sys', `깊이 탐험: ${DEEP_DAYS}일 · 성공 ${pct(true)} / 가볍게: ${SAFE_DAYS}일 · 성공 ${pct(false)}${legendLeft ? ' · 전설은 깊이 탐험해야 찾을 수 있어요' : ''}`],
       { choice:[
@@ -413,8 +420,16 @@ const Explore = {
   },
   result(sea, s, deep){
     const pl = sea.player, days = deep ? DEEP_DAYS : SAFE_DAYS, st = this.st(s.id);
+    // 다시 탐험할 때가 안 됐는데 왔으면: 금화만 조금(상태 +1) 아니면 실패 · 다시 기다리는 시간도 처음부터
+    // (보물지도를 들고 깊이 들어가면 전설은 그대로 찾을 수 있음)
+    const early = this.wait(s) > 0 && !(deep && s.legend && !st.legend && this.hasMap(s));
     Supply.day(days); Calendar.add(days);
     const ok = Math.random() < this.chance(deep);
+    if(early && ok){
+      st.last = save.day; st.wait = 120 + Math.floor(Math.random() * 61); persist(); sea.siteShown = null;
+      Cond.add(1); const gold = Math.round((5 + Math.random() * 15) * s.tier * (deep ? 2 : 1)); addGold(gold);
+      return [['narr', '이미 누가 다 뒤지고 간 자리다. 바닥에 흘린 동전 몇 닢만 주웠다.'], ['sys', `${days}일이 지났다 · 금화 +${gold}`]];
+    }
     // 다시 탐험: 성공하면 4~6개월, 실패하면 3~4개월 뒤
     st.last = save.day; st.wait = ok ? 120 + Math.floor(Math.random() * 61) : 90 + Math.floor(Math.random() * 31); persist(); sea.siteShown = null;
     Cond.add(ok ? 5 : -20); // 선원 컨디션 (실패하면 크게 지침)

@@ -9,7 +9,7 @@ const RELOAD_E = 2.4;      // 적 장전 시간
 const FRONT_BLIND = 0.45;  // 정면·꼬리 못 쏘는 각도
 const GRAPPLE_TIME = 1.5;  // 붙어 있어야 백병전
 const GOLD_SINK = 55, GOLD_CAPTURE = 90, GOLD_DISCOVER = 20; // 해적선 격침·나포 기본 보상 (해적이 셀수록 더: sea.js killGold)
-const PORT_DOCK_R = 200;   // 이 거리 안이면 입항 가능
+const PORT_DOCK_R = 100;   // 이 거리 안이면 입항 버튼이 뜸
 const PORT_FIND_R = 400;   // 이 거리 안이면 항구 발견
 const CREW_COST = 12;      // 선원 1명 모집 비용
 
@@ -112,7 +112,7 @@ const SHIPS = {
     sold:['lisbon','seville','madeira','elmina','luanda','goa','havana','pernambuco'], look:{ len:80, beam:30, masts:[0.36, 0.64], sail:'lateen' },
     desc:'대항해시대를 연 작고 날렵한 배. 삼각돛이라 바람을 잘 탄다.' },
   xebec:   { nm:'지벡', org:'Xebec (Jabeque)', speed:1.10, turn:1.16, hull:110, hold:34, crew:24, guns:4, price:2600, sup:24, seats:3,
-    sold:['algiers','venice','seville'], look:{ len:86, beam:26, masts:[0.24, 0.5, 0.76], sail:'lateen', narrow:true },
+    sold:['algiers','venice','seville','aden','hormuz'], look:{ len:86, beam:26, masts:[0.24, 0.5, 0.76], sail:'lateen', narrow:true },
     desc:'지중해 바르바리 해적들이 즐겨 타는 날렵한 배. 삼각돛 세 개로 빠르고 잘 돌며, 작은 몸집에 대포를 많이 싣는다. 짐칸은 작다.' },
   dhow:    { nm:'다우', org:'Dhow', speed:1.14, turn:1.10, hull:85, hold:55, crew:16, guns:2, price:1680, sup:24, seats:3,
     sold:['aden','muscat','hormuz','mogadishu','mombasa'], look:{ len:76, beam:26, masts:[0.5], sail:'lateen' },
@@ -127,7 +127,7 @@ const SHIPS = {
     sold:['amsterdam'], look:{ len:100, beam:34, masts:[0.3, 0.56, 0.8], sail:'square', narrow:true },
     desc:'몇 해 전 네덜란드에서 새로 나온 화물선. 적은 선원으로 가장 많이 싣는다. 싸움엔 약하다.' },
   galleon: { nm:'갤리온', org:'Galeón', speed:0.74, turn:0.64, hull:230, hold:75, crew:42, guns:5, price:9880, sup:40, seats:5,
-    sold:['seville','lisbon','manila','havana'], look:{ len:110, beam:38, masts:[0.22, 0.42, 0.62, 0.82], sail:'square', castle:true },
+    sold:['seville','lisbon','banten','havana'], look:{ len:110, beam:38, masts:[0.22, 0.42, 0.62, 0.82], sail:'square', castle:true },
     desc:'스페인 은 함대의 군함 겸 상선. 대포가 가장 많고 가장 튼튼하다.' },
 };
 if(!SHIPS[save.ship]) save.ship = 'caravel';

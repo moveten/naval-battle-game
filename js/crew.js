@@ -9,9 +9,9 @@ const SEATS = [
   { id:'bos',  nm:'갑판장', sk:'bat', ds:n => `백병전 아군 +${n}명` },
   { id:'gun',  nm:'포술장', sk:'gun', ds:n => `포탄 피해 +${5*n}% · 장전 ${4*n}% 빠르게` },
   { id:'sur',  nm:'측량사', sk:'sur', ds:n => `배 위치를 ${surStep(n)}° 단위로 앎 · 탐험 성공 +${5*n}%` },
-  { id:'look', nm:'파수꾼', sk:'eye', ds:n => `항구·탐험지 찾는 거리 +${10*n}% · 발견 보상 +${25*n}%` },
+  { id:'look', nm:'파수꾼', sk:'eye', ds:n => `항구·탐험지 찾는 거리 +${2*n}% · 발견 보상 +${25*n}%` },
   { id:'pur',  nm:'주계장', sk:'trd', ds:n => `살 때 ${2*n}% 싸게 · 팔 때 ${2*n}% 비싸게` },
-  { id:'cook', nm:'요리사', sk:'ck',  ds:n => `식량·물 ${6*n}% 덜 먹음` },
+  { id:'cook', nm:'요리사', sk:'ck',  ds:n => `식량·물 ${3*n}% 덜 먹음` },
 ];
 const SEAT = Object.fromEntries(SEATS.map(s => [s.id, s]));
 // 측량사 능력이 높을수록 위치를 촘촘히 앎: 측량 n이면 (9-n)/2도 단위 (8 이상은 0.5도, 측량사가 없으면 ???)

@@ -158,7 +158,8 @@ function collectOrders(){
   }
   if(done.length){ persist(); seaScene().applyUpgrades(); toast(`주문한 강화를 달았어요 · ${done.join(', ')}`); }
 }
-const shipsHere = () => { const p = seaScene().inPort; return !!p && Object.values(SHIPS).some(sh => sh.sold.includes(p.id)); };
+// 이 조선소에서 지금 배 말고 다른 배를 파는지 (지금 배만 팔면 '함선 바꾸기' 탭 없음)
+const shipsHere = () => { const p = seaScene().inPort; return !!p && Object.entries(SHIPS).some(([id, sh]) => sh.sold.includes(p.id) && (save.noShip || id !== save.ship)); };
 function renderShop(){
   showGold();
   const showShips = save.noShip || shipsHere();

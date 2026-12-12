@@ -714,6 +714,7 @@ class Sea extends Phaser.Scene {
       if(pl.alive && bd < 42){
         this.barrels.splice(i, 1);
         // 떠다니는 통: 금화 45% · 수리 자재(가게 것의 절반 효과) 20% · 식량이나 물 조금 25% · 표류자(선원 +1) 10%
+        Cond.add(1); // 떠다니는 통을 건지면 선원들 기분이 조금 좋아짐
         const roll = Math.random();
         if(roll >= 0.9 && pl.crew < pl.maxCrew){ Cond.hire(pl.crew, 1); pl.crew += 1; persist(); this.floatText(b.x, b.y, '통에 매달린 표류자 구조! 선원 +1', '#bfe3ff'); } // 10%: 선원 한 명
         else if(roll < 0.45 || roll >= 0.9){ addGold(15); this.floatText(b.x, b.y, '+15 금화', '#c9a24a'); }
@@ -737,7 +738,7 @@ class Sea extends Phaser.Scene {
     const quietR = crowdedSea(...toLonLat(pl.img.x, pl.img.y)) ? 300 : 1000; // 이 거리 안에 항구가 있으면 해적이 안 나옴
     for(const p of this.ports){
       const d = Math.hypot(p.x - pl.img.x, p.y - pl.img.y);
-      if(d < Admin.portR() * (1 + 0.1*seatVal('look') + itemFx('find'))) this.discover(p); // 원래 PORT_FIND_R
+      if(d < Admin.portR() * (1 + 0.02*seatVal('look') + itemFx('find'))) this.discover(p); // 파수꾼 능력 1마다 +2%
       if(d < quietR) portClose = true;
       if(d < PORT_DOCK_R && d < nearD){ near = p; nearD = d; }
       if(p.id === this.leftPort && (d > 320 || save.day > (this.leftDay ?? save.day))) this.leftPort = null; // 멀어지거나 하루가 지나면 다시 입항 가능
