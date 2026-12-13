@@ -10,6 +10,8 @@
 html{ scroll-padding-top:env(safe-area-inset-top,0px); }
 html,body{ height:100%; margin:0; background:var(--sea); overflow:hidden; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 body{ font-family:"Gowun Batang","Nanum Myeongjo","AppleMyungjo",serif; color:var(--ink); }
+/* 실제로 보이는 영역(visualViewport)에 맞춤 (js/viewport.js) · transform 때문에 안쪽 position:fixed는 모두 body 기준 */
+body{ position:fixed; left:var(--vvL,0px); top:var(--vvT,0px); width:var(--vvW,100%); height:var(--vvH,100%); transform:translate(0,0); }
 #game{ position:fixed; inset:0; }
 button{ font-family:inherit; }
 .hud{ position:fixed; top:calc(env(safe-area-inset-top,0px) + 12px); background:var(--panel); border:1px solid var(--line);
@@ -604,3 +606,6 @@ body.duel #leftBtns{ display:none; }
 .endListBtn{ display:block; margin:10px auto 4px; padding:7px 16px; border-radius:20px; border:1px solid var(--line); background:transparent; color:var(--ink); font:700 .85rem "Gowun Batang",serif; cursor:pointer; }
 .endList{ margin:6px 0 4px; }
 .endList .eCount{ text-align:center; font-size:.8rem; opacity:.8; margin:0 0 6px; }
+
+/* 아주 좁은 화면(접는 폰 바깥 화면, 확대한 화면): 왼쪽·오른쪽 아래 버튼 4개가 겹치지 않게 작게 */
+#turn .tbtn, #leftBtns .tbtn{ width:min(74px, calc((var(--vvW, 100vw) - 64px) / 4.3)); height:min(74px, calc((var(--vvW, 100vw) - 64px) / 4.3)); }
