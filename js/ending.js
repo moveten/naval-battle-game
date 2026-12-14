@@ -28,6 +28,7 @@ const ENDINGS = {
   bad_sea:    { hero:'all', nm:'바다에 잠든 꿈', desc:'배를 잃고 다시 일어설 밑천도 남지 않았다. 선장의 이름은 부두의 소문 속에서 잊혔다.' },
   bad_hunger: { hero:'all', nm:'굶주린 바다', desc:'마지막 선원이 쓰러진 뒤, 배는 주인 없이 바다를 떠돌았다.' },
   bad_time:   { hero:'all', nm:'늦어 버린 항해', desc:'1625년. 스물다섯 해가 흘렀지만 황금의 섬은 끝내 찾지 못했다.' },
+  bad_broke:  { hero:'all', nm:'빈털터리 선장', desc:'급료도 줄 수 없게 된 배에서 선원들이 하나둘 떠났다. 남은 것은 빈 금고와 빈 배뿐이었다.' },
   retire:     { hero:'all', nm:'부자 선장의 은퇴', desc:'금화 10만 닢을 모아 고향 항구에 닻을 내렸다. 황금의 섬은 다른 이의 꿈으로 남겨 두었다.' },
 };
 const ENDING_ROWS = [['joao', '주앙'], ['blom', '블롬'], ['emilia', '에밀리아나'], ['haegang', '윤해강'], ['all', '공통']];
@@ -36,6 +37,7 @@ const COMMON_LINES = {
   bad_sea:    () => [['narr', '배는 가라앉았고, 다시 일어설 밑천도 남지 않았다.'], ['narr', `${HERO()}${josa(HERO(), '은', '는')} 항구의 싸구려 여관에서 다른 배의 선원 자리를 알아보았지만, 아무도 침몰한 선장을 태우려 하지 않았다.`], ['narr', '해도 조각은 낡은 궤짝 바닥에서 바래 갔다.']],
   bad_hunger: () => [['narr', '식량도 물도 떨어진 지 오래였다. 선원들은 하나둘 갑판에 쓰러졌다.'], ['narr', `마지막까지 키를 잡던 ${HERO()}도 끝내 눈을 감았다.`], ['narr', '몇 달 뒤, 주인 없는 배 한 척이 먼 해안에서 발견되었다.']],
   bad_time:   () => [['narr', '1625년 새해. 처음 바다에 나선 지 스물다섯 해가 흘렀다.'], ['narr', `${HERO()}의 머리는 하얗게 세었고, 해도 조각을 맞추던 손은 떨렸다.`], ['narr', '황금의 섬은 끝내 수평선 너머에 있었다. 이제는 젊은 선장들의 이야기다.']],
+  bad_broke:  () => [['narr', '밀린 급료를 줄 금화도, 팔 짐도 남지 않았다.'], ['narr', `선원들은 하나둘 배를 떠났고, ${HERO()}${josa(HERO(), '은', '는')} 부두에 홀로 남았다.`], ['narr', '빚쟁이들이 배를 끌어가던 날, 바다는 여느 때처럼 반짝였다.']],
   retire:     () => [['narr', `${HERO()}${josa(HERO(), '은', '는')} ${portName(HEROES[HERO_ID()].start)} 언덕 위에 큰 집을 짓고, 다시는 배에 오르지 않았다.`], ['narr', '저녁마다 창가에 앉아 들어오는 배들을 세었다. 가끔은 황금의 섬 생각도 났다.'], ['narr', '…그래도 금화 10만 닢이면, 충분히 좋은 항해였다.']],
 };
 const portName = id => (PORTS.find(p => p.id === id) || {}).nm || id;
@@ -341,7 +343,7 @@ const Fate = {
     Maps.lost(lostMaps);
     save.sup = { food:0, water:0, w:0, h:0 };
     save.noShip = !save.rental; save.up.hull = 0; save.roomLv = 0; // 빌린 정크는 상단이 다시 빌려줌
-    save.lastPort = H.start; save.day += 365; save.cond = 80; Cap.full(); Econ.check({ pay:false }); // 쉬는 1년 동안 급료는 없음 // 1년 쉬고 다시 시작: 선장 체력도 회복
+    save.lastPort = H.start; save.day += 365; save.cond = 80; Cap.full(); save.wageDue = 0; Econ.check({ pay:false }); // 쉬는 1년 동안 급료는 없음 // 1년 쉬고 다시 시작: 선장 체력도 회복
     const sea = seaScene(); if(sea && sea.player) sea.player.crew = 0;
     save.crewN = 0; persist();
     this.busy = false; $over.hidden = true;

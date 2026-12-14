@@ -572,7 +572,7 @@ const Explore = {
   // 바다에서 매 프레임: 발견, 탐험 버튼
   update(sea, pl, enemyD){
     // 발견: 이야기나 같은 지역 소문으로 들은 곳 + 측량사의 측량과 파수꾼의 관측을 합쳐 4 이상 + 찾는 거리 안
-    const r = Admin.siteR() * (1 + 0.02*seatVal('look') + Items.fx('find')), eyes = seatVal('sur') + seatVal('look'); // 찾는 거리: 기본 160 (테스트 모드 '기본 시야')
+    const r = Admin.siteR() * (1 + 0.10*seatVal('look') + Items.fx('find')), eyes = seatVal('sur') + seatVal('look'); // 찾는 거리: 파수꾼 관측 1마다 +10% · 기본 80 (테스트 모드 '기본 시야')
     let near = null, nd = Infinity;
     for(const s of SiteSet.list()){
       const d = Math.hypot(s.x - pl.img.x, s.y - pl.img.y);

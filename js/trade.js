@@ -228,8 +228,9 @@ function renderTrade(){
     return `<div class="good">
       <div class="gInfo">
         <div class="gName">${g.nm}<span class="tag cat ${g.cat}">${CAT_NM[g.cat]}</span>${newsMul(p.id, g.id) !== 1 ? `<span class="tag news">📰 ${newsMul(p.id, g.id) > 1 ? '값 2배' : '값 절반'}</span>` : ''}</div>
-        <div class="gPrice">${bp !== null ? `살 때 <b>${bp}</b> · ` : ''}팔 때 <b class="${cls}">${sp}</b>${bp !== null ? ` · <span class="gStock${st < 20 ? ' low' : ''}">재고 ${st}</span>` : ''}</div>
+        <div class="gPrice">${bp !== null ? `살 때 <b>${bp}</b> · ` : ''}팔 때 <b class="${cls}">${sp}</b>${bp !== null ? ` · <span class="gStock${st < 10 ? ' low' : ''}">재고 ${st}/${Econ.max(p.id, g.id)}</span>` : ''}</div>
         ${q ? `<div class="gHold">보유 ${q} · 평균 ${avg}</div>` : ''}
+        ${bp !== null && Econ.canInvest(p.id, g.id) ? `<button class="invest${investArm === g.id ? ' armed' : ''}" data-inv="${g.id}" ${save.gold >= Econ.investCost(p.id, g.id) ? '' : 'disabled'}>${investArm === g.id ? `정말 투자? 금화 ${Econ.investCost(p.id, g.id)} · ${INVEST_DAYS}일` : `📈 재고 최대 +${STOCK_STEP} · 금화 ${Econ.investCost(p.id, g.id)} · ${INVEST_DAYS}일`}</button>` : ''}
       </div>
       ${bp !== null ? `<button class="buy" data-g="${g.id}" ${canBuy ? '' : 'disabled'}>사기</button>` : '<span></span>'}
       <button class="sell" data-g="${g.id}" ${q ? '' : 'disabled'}>팔기</button>
@@ -269,7 +270,19 @@ function doSell(gid, want){
   renderTrade();
 }
 
+// 재고 최대치 투자 (economy.js) · 두 번 눌러야 투자
+let investArm = null;
 $('tList').addEventListener('click', e => {
+  const iv = e.target.closest('button[data-inv]');
+  if(iv){
+    if(iv.disabled) return;
+    const gid = iv.dataset.inv, p = seaScene().inPort;
+    if(investArm !== gid){ investArm = gid; renderTrade(); return; }
+    investArm = null;
+    if(Econ.invest(p.id, gid)) toast(`${GOOD[gid].nm} 재고 최대치가 ${Econ.max(p.id, gid)}이 되었어요 · ${INVEST_DAYS}일이 지났어요`);
+    renderTrade(); showGold(); return;
+  }
+  investArm = null;
   const b = e.target.closest('button[data-g]'); if(!b || b.disabled) return;
   Qty.open(b.classList.contains('buy') ? 'buy' : 'sell', b.dataset.g);
 });

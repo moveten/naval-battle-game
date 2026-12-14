@@ -618,3 +618,8 @@ body.duel #leftBtns{ display:none; }
 
 .gStock{ opacity:.8; }
 .gStock.low{ color:#f0a08f; opacity:1; }
+
+#port .menu button.wage{ border-color:#e0a050; background:rgba(224,160,80,.22); color:#ffd9a0; }
+.good button.invest{ grid-column:1 / -1; margin-top:4px; padding:5px 8px; font-size:.74rem; border-radius:8px; border:1px dashed rgba(201,162,74,.6); background:rgba(201,162,74,.08); color:#f3dfa0; cursor:pointer; }
+.good button.invest.armed{ background:rgba(201,162,74,.3); border-style:solid; }
+.good button.invest:disabled{ opacity:.45; cursor:default; }

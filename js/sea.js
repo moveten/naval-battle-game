@@ -776,7 +776,7 @@ class Sea extends Phaser.Scene {
     const quietR = this.quietR(); // 이 거리 안에 항구가 있으면 해적이 안 나옴
     for(const p of this.ports){
       const d = Math.hypot(p.x - pl.img.x, p.y - pl.img.y);
-      if(!save.found[p.id] && d < Admin.portR() * (1 + 0.02*seatVal('look') + itemFx('find')) && this.seaLine(pl.img.x, pl.img.y, p.x, p.y, 40)) this.discover(p); // 파수꾼 +2%/능력 · 섬·반도 건너편이면 안 보임
+      if(!save.found[p.id] && d < Admin.portR() * (1 + 0.10*seatVal('look') + itemFx('find')) && this.seaLine(pl.img.x, pl.img.y, p.x, p.y, 40)) this.discover(p); // 파수꾼 +10%/관측 · 섬·반도 건너편이면 안 보임
       if(d < quietR) portClose = true;
       if(d < PORT_DOCK_R && d < nearD){ near = p; nearD = d; }
       if(p.id === this.leftPort && (d > 320 || save.day > (this.leftDay ?? save.day))) this.leftPort = null; // 멀어지거나 하루가 지나면 다시 입항 가능
