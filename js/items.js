@@ -48,6 +48,7 @@ const ITEMS = {
   scale:     { nm:'명나라 장수의 비늘 갑옷', slot:'arm', g:'e', fx:{ hp:70 }, ds:'쇠 비늘을 촘촘히 꿰맨 명나라 장수의 갑옷.' },
   immortal:  { nm:'불사 부대의 비늘 갑옷', slot:'arm', g:'l', fx:{ hp:90, atk:.10 }, ds:'옛 페르시아 왕을 지키던 \'불사 부대\'의 황금 비늘 갑옷이라 전해진다.' },
   // ---- 항해 도구 ----
+  vquadrant: { nm:'아버지의 사분의', slot:'tool', g:'c', fx:{ speed:.02, find:.08 }, nosell:true, ds:'디에고 벨레스가 별의 높이를 재던 놋쇠 사분의. 손때가 반질반질하다.' },
   bcompass:  { nm:'아버지의 나침반', slot:'tool', g:'c', fx:{ speed:.03, find:.05 }, nosell:true, ds:'바렌츠 원정에서 코르넬리스가 가지고 돌아온 얀 블롬의 나침반.' },
   hourglass: { nm:'모래시계', slot:'tool', g:'c', fx:{ speed:.02 }, price:90, shop:ALL, ds:'배의 속도를 재는 데 쓴다.' },
   compass:   { nm:'나침반', slot:'tool', g:'c', fx:{ speed:.03, find:.05 }, price:170, shop:['eu', 'in', 'cn', 'am'], ds:'바늘이 늘 북쪽을 가리킨다.' },
@@ -189,7 +190,7 @@ function shopItems(portId){
   const rs = regionOf(portId);
   return Object.keys(ITEMS).filter(id => ITEMS[id].price && (
     (ITEMS[id].shop && ITEMS[id].shop.some(r => rs.includes(r))) ||
-    (ITEMS[id].map && Maps.portOf(id) === portId && Explore.mapForSale(id)))); // 보물지도: 그 항구에 한 장뿐
+    (ITEMS[id].map && Maps.portOf(id) === portId && Explore.mapForSale(id) && !(typeof EmMaps !== 'undefined' && EmMaps.locked(id))))); // 보물지도: 그 항구에 한 장뿐 · 에밀리아나는 소식을 들은 지도만
 }
 function renderItemShop(){
   const p = seaScene().inPort;

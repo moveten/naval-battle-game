@@ -16,13 +16,17 @@ const ENDINGS = {
   secret: { hero:'blom', nm:'두 아버지의 바다', desc:'린스호턴의 메모와 해도는 재가 되었다. 섬은 다시 안개 속으로 사라졌다.' },
   jrival: { hero:'blom', nm:'숨은 장면 · 두 선장' },
   north:  { hero:'blom', nm:'숨은 장면 · 북쪽의 오두막' },
+  royal:  { hero:'emilia', nm:'왕실의 지도책', desc:'첫 여성 우주지학자가 되었지만, 「놀라운 바다의 책」은 카사의 비밀 금고에 잠겼다.' },
+  open:   { hero:'emilia', nm:'모두의 바다', desc:'「놀라운 바다의 책」은 수백 부로 찍혀 세상의 항구로 흩어졌다. 왕실은 그녀를 반역자라 불렀다.' },
+  east:   { hero:'emilia', nm:'숨은 장면 · 동쪽에서 온 배' },
+  codex:  { hero:'emilia', nm:'숨은 장면 · 토나티우의 그림책' },
   // 공통 엔딩 (어느 주인공이든) · 보고 나면 그 주인공 저장이 지워짐
   bad_sea:    { hero:'all', nm:'바다에 잠든 꿈', desc:'배를 잃고 다시 일어설 밑천도 남지 않았다. 선장의 이름은 부두의 소문 속에서 잊혔다.' },
   bad_hunger: { hero:'all', nm:'굶주린 바다', desc:'마지막 선원이 쓰러진 뒤, 배는 주인 없이 바다를 떠돌았다.' },
   bad_time:   { hero:'all', nm:'늦어 버린 항해', desc:'1625년. 스물다섯 해가 흘렀지만 황금의 섬은 끝내 찾지 못했다.' },
   retire:     { hero:'all', nm:'부자 선장의 은퇴', desc:'금화 10만 닢을 모아 고향 항구에 닻을 내렸다. 황금의 섬은 다른 이의 꿈으로 남겨 두었다.' },
 };
-const ENDING_ROWS = [['joao', '주앙'], ['blom', '블롬'], ['all', '공통']];
+const ENDING_ROWS = [['joao', '주앙'], ['blom', '블롬'], ['emilia', '에밀리아나'], ['all', '공통']];
 // 공통 엔딩 대사
 const COMMON_LINES = {
   bad_sea:    () => [['narr', '배는 가라앉았고, 다시 일어설 밑천도 남지 않았다.'], ['narr', `${HERO()}는 항구의 싸구려 여관에서 다른 배의 선원 자리를 알아보았지만, 아무도 침몰한 선장을 태우려 하지 않았다.`], ['narr', '해도 조각은 낡은 궤짝 바닥에서 바래 갔다.']],
@@ -33,6 +37,7 @@ const COMMON_LINES = {
 const portName = id => (PORTS.find(p => p.id === id) || {}).nm || id;
 const ENDING_NOTE = {
   joao:'안토니오 코레아는 실존 인물을 바탕으로 했지만, 게임 속 이야기는 지어낸 것이에요. 실제 안토니오는 이탈리아로 건너간 것으로 전해져요.',
+  emilia:'에밀리아나와 그 가족, 라몬, 미겔, 아라나, 윤해강·나비·마르그리트는 지어낸 인물이에요. 카사 데 콘트라타시온(1503), 펠리페 2세의 지리 보고서와 원주민 화가들의 지도(1577~86), 마요르카의 카탈루냐 지도(1375), 마닐라 갤리온 무역은 실제 역사예요.',
   blom:'블롬과 그 가족, 코르넬리스, 야스베에, 편지는 지어낸 이야기예요. 바렌츠 원정(1596~97), 리프더호(1600), 동인도회사(1602), 바렌츠 오두막 발견(1871), 크바스트의 금은도 탐색(1639)은 실제 역사예요.',
 };
 
@@ -44,6 +49,42 @@ const VIZCAINO = ['narr', '1611년, 스페인 왕실은 탐험가 비스카이�
 const QUAST = ['narr', '1639년, 동인도회사는 크바스트와 타스만을 보내 일본 동쪽 바다에서 금의 섬과 은의 섬을 찾게 했다. 넉 달 넘게 헤맨 끝에, 그해 10월 크바스트는 빈손으로 뱃머리를 돌렸다.'];
 
 const ENDING_LINES = {
+  // ---- 에밀리아나 ----
+  royal: () => [
+    ['narr', '에밀리아나는 완성된 책과 전설 다섯 가지를 아라나에게 건넸다.'],
+    ['arana', '현명한 선택이다. 폐하께서 기뻐하실 것이다.'],
+    ['sys', Ending.reward],
+    ['narr', '1602년, 세비야. 에밀리아나 벨레스는 카사 데 콘트라타시온의 첫 여성 우주지학자가 되었다.'],
+    ['narr', '「놀라운 바다의 책」은 왕실의 비밀 지도와 함께 카사 깊은 금고에 잠겼다. 그 책을 본 사람은 몇 되지 않았다.'],
+    ['miguel', '선장님… 아니, 우주지학자님. 선생님의 책은 이제 안전한 거죠?'],
+    ['hero', '안전하지. 너무 안전해서 아무도 못 보지만. …그래도 언젠가 이 금고가 열리는 날이 오겠지.'],
+    ['narr', '200년 가까이 지난 1785년, 카사의 문서들은 세비야의 「인디아스 문서고」로 옮겨졌다. 그러나 그 책은 목록에 없었다.'],
+  ],
+  open: () => [
+    ['hero', '이 책은 아버지 것도, 왕의 것도 아니에요. 바다를 건너는 모든 사람의 것이에요.'],
+    ['arana', '…반역이다! 폐하께 알리겠다!'],
+    ['narr', '그날 밤, 크레스케스 노인의 공방에서 인쇄기가 돌기 시작했다.'],
+    ['sys', Ending.reward],
+    ['narr', '「놀라운 바다의 책」은 수백 부로 찍혀 리스본, 암스테르담, 베네치아, 고아, 나가사키의 항구로 흩어졌다.'],
+    ['narr', '에밀리아나는 스페인으로 돌아가지 못했다. 그러나 바다 어디서든 그 책을 펼친 뱃사람들이 그녀의 이름을 알았다.'],
+    ['ramon', '아가씨, 이제 어디로 가시렵니까?'],
+    ['hero', '책에 아직 빈 바다가 많아, 라몬. 그걸 채우러 가야지.'],
+  ],
+  east: () => [
+    ['title', '숨은 장면 · 동쪽에서 온 배'],
+    ['narr', '몇 해 뒤, 팔마 항구. 낯선 모양의 돛을 단 배 한 척이 닻을 내렸다.'],
+    ['nabi', '선장님! 정말로 여기 계셨네요!'],
+    ['haegang', '그때 구해 준 배로 여기까지 왔소. 조선 바다에서 시작해, 세상을 한 바퀴 돌아서.'],
+    ['marguerite', '약속했잖아요. 우리 이야기도 책에 넣어 준다고. 이번 이야기는… 꽤 길어요.'],
+    ['narr', '그날 밤 공방에서는 동쪽 바다의 새 이야기가 그려지기 시작했다.'],
+  ],
+  codex: () => [
+    ['title', '숨은 장면 · 토나티우의 그림책'],
+    ['narr', '미겔은 할머니의 그림책을 품에 안고 누에바 에스파냐로 돌아갔다.'],
+    ['miguel', '할머니, 이제 이 책에 바다 그림도 넣을게요. 선장님과 함께 본 세상을요.'],
+    ['narr', '그의 그림책에는 나우아 그림 글자로 그린 세상의 바다와 다섯 가지 전설, 그리고 모자 쓴 여자 선장이 있었다.'],
+    ['narr', '그 책은 오늘날까지 어딘가에 남아 있다고 한다.'],
+  ],
   // ---- 블롬 ----
   voc: () => [
     ['narr', '블롬은 사금을 퍼 담아 배를 가득 채웠다.'],
@@ -132,13 +173,19 @@ const Ending = {
   kind(){
     const e = save.story.flags.ending;
     if(save.hero === 'blom') return e === 'voc' ? 'voc' : 'secret';
+    if(save.hero === 'emilia') return e === 'royal' ? 'royal' : 'open';
     return e === 'gold' ? 'gold' : 'legend';
   },
-  endStep: () => save.hero === 'blom' ? 'b_end' : 'c6_end',
-  freeStep: () => save.hero === 'blom' ? 'b_free' : 'free',
+  endStep: () => save.hero === 'blom' ? 'b_end' : save.hero === 'emilia' ? 'e_end' : 'c6_end',
+  freeStep: () => save.hero === 'blom' ? 'b_free' : save.hero === 'emilia' ? 'e_free' : 'free',
   // 이번 판에 열린 숨은 장면
   hidden(){
     const f = save.story.flags, v = save.story.v || {}, out = [];
+    if(save.hero === 'emilia'){
+      if(f.helpHaegang) out.push('east'); // 4장 류큐에서 윤해강에게 배를 구해 줌
+      if(f.codex) out.push('codex');      // 2장 세비야에서 미겔 할머니의 그림책을 찾아 줌
+      return out;
+    }
     if(save.hero === 'blom'){
       if(f.spareJoao) out.push('jrival');   // 마지막 결투에서 주앙을 살려 줌
       if(f.widows) out.push('north');       // 1장에서 노바야제믈랴 선원 가족을 도움
@@ -153,7 +200,7 @@ const Ending = {
   play(){
     const kind = this.kind(), hid = this.hidden();
     Story.setStep(this.endStep());
-    if(kind === 'gold' || kind === 'voc'){
+    if(kind === 'gold' || kind === 'voc' || kind === 'royal'){
       const q = Math.min(20, cargoSpace());
       if(q > 0) addCargo('gold', q, 0);
       addGold(3000);
@@ -164,7 +211,7 @@ const Ending = {
     }
     persist();
     const lines = [...ENDING_LINES[kind]()];
-    if(save.hero !== 'blom' && save.story.flags.antonioStays === true) lines.push(...ENDING_LINES.stayed());
+    if(save.hero === 'joao' && save.story.flags.antonioStays === true) lines.push(...ENDING_LINES.stayed());
     for(const h of hid) lines.push(...ENDING_LINES[h]());
     Dialog.playLines(lines, () => this.show());
   },
@@ -223,10 +270,10 @@ const Ending = {
 //  · 아니면 1년 뒤 시작 도시에서 다시: 금화 10%, 장착한 장비 4가지만 남음. 배·짐·물건을 잃고,
 //    처음부터 함께한 동료와 이야기 동료 말고는 모두 죽음
 const Fate = {
-  free: () => ['free', 'b_free', 'c6_end', 'b_end'].includes(save.story.step),
+  free: () => ['free', 'b_free', 'e_free', 'c6_end', 'b_end', 'e_end'].includes(save.story.step),
   keepGold: () => Math.floor(save.gold * 0.1),
   worth(){ return this.keepGold() + Object.values(save.eq).filter(Boolean).reduce((a, id) => a + Items.sellPrice(id), 0); },
-  keepMates(){ const H = HEROES[HERO_ID()]; return save.mates.filter(id => H.mates.includes(id) || id === 'antonio' || id === 'yasube'); },
+  keepMates(){ const H = HEROES[HERO_ID()]; return save.mates.filter(id => H.mates.includes(id) || id === 'antonio' || id === 'yasube' || id === 'miguel'); },
   lost(kind, title){
     if(this.busy || Ending.over) return; this.busy = true;
     const sea = seaScene(); if(sea && sea.player) sea.player.alive = false;

@@ -29,6 +29,11 @@ const MATES = {
     ds:'바렌츠 원정에서 살아 돌아온 늙은 갑판장. 얼음 바다도 견딘 사람이다.' },
   yasube:  { ch:'yasube', from:'이즈', best:'sur', sk:{ nav:3, bat:1, gun:1, sur:4, trd:1, ck:3 },
     ds:'이즈 바다의 어부. 검은 해류(구로시오)를 잘 안다.' },
+  // 에밀리아나의 처음 동료 · 이야기 동료
+  ramon:   { ch:'ramon', from:'하바나', best:'nav', sk:{ nav:3, bat:2, gun:2, sur:1, trd:1, ck:2 },
+    ds:'디에고 벨레스의 배를 몰던 바스크 출신 늙은 키잡이. 지도는 못 읽어도 바다는 읽는다.' },
+  miguel:  { ch:'miguel', from:'베라크루스', best:'sur', sk:{ nav:1, bat:1, gun:1, sur:4, trd:2, ck:2 },
+    ds:'디에고와 함께 누에바 에스파냐의 지도를 그린 나우아 화가. 그림 글자와 별 기호를 읽는다.' },
   antonio: { ch:'antonio', from:'고아', best:'pur', sk:{ nav:1, bat:2, gun:1, sur:2, trd:4, ck:2 },
     ds:'조선말·일본말·포르투갈 말을 하는 통역. 흥정을 잘한다.' },
   ines:    { ch:'ines', from:'마데이라', port:'madeira', fee:100, best:'cook', sk:{ nav:1, bat:1, gun:1, sur:1, trd:2, ck:4 },
@@ -45,6 +50,8 @@ const MATES = {
       ['horhe', '1588년, 무적함대에서 영국 대포를 피해 살아 돌아왔지.'],
       save.hero === 'blom'
         ? ['horhe', '네덜란드 놈 밑이라도 상관없어. 스페인 왕한테 받은 건 빈 지갑뿐이었으니까.']
+        : save.hero === 'emilia'
+        ? ['horhe', '같은 스페인 사람이군. 여자 선장이라도 상관없어. 대포를 제대로 쏘게만 해 준다면.']
         : ['horhe', '포르투갈 배라도 상관없어. 대포를 제대로 쏠 줄 아는 선장 밑이라면.'],
     ] },
   marco:   { ch:'marco', from:'베네치아', port:'venice', fee:500, best:'sur', sk:{ nav:2, bat:1, gun:1, sur:5, trd:2, ck:1 },
@@ -93,15 +100,17 @@ const MATES = {
     ] },
   linmei:  { ch:'linmei', from:'월항', port:'yuegang', fee:500, best:'nav', sk:{ nav:3, bat:2, gun:2, sur:3, trd:3, ck:1 },
     ds:'아버지의 정크선을 물려받은 월항의 여선장. 동쪽 바다를 잘 안다.',
-    cond:{ get t(){ return save.hero === 'blom' ? '포르투갈 선장 주앙을 한 번이라도 이긴 선장' : '네덜란드 선장 블롬을 한 번이라도 이긴 선장'; }, ok:() => { const f = save.story.flags, k = save.hero === 'blom' ? 'joao' : 'blom'; return !!(f['down_' + k + '1'] || f['down_' + k + '2'] || f['down_' + k + '3']); } }, // 3장이든 4장이든 한 번 이기면 됨
+    cond:{ get t(){ return save.hero === 'emilia' ? '류큐 앞바다에서 사쓰마 배를 물리친 선장' : save.hero === 'blom' ? '포르투갈 선장 주앙을 한 번이라도 이긴 선장' : '네덜란드 선장 블롬을 한 번이라도 이긴 선장'; }, ok:() => { const f = save.story.flags; if(save.hero === 'emilia') return !!f.down_esatsuma; const k = save.hero === 'blom' ? 'joao' : 'blom'; return !!(f['down_' + k + '1'] || f['down_' + k + '2'] || f['down_' + k + '3']); } }, // 3장이든 4장이든 한 번 이기면 됨
     meet:[
       ['narr', '월항의 정크선 부두. 붉은 돛 아래 젊은 여인이 선원들에게 지시를 내린다.'],
       ['linmei', '아버지 배를 물려받아 이 바다를 오간 지 5년이야.'],
     ],
-    no:() => save.hero === 'blom'
+    no:() => save.hero === 'emilia'
+      ? [['linmei', '난 아무 배에나 타지 않아. 류큐 바다에서 사쓰마 무사들을 혼내 준 선장이라면 모를까.']]
+      : save.hero === 'blom'
       ? [['linmei', '난 아무 배에나 타지 않아. 요즘 이 바다를 휘젓는 포르투갈 선장 주앙, 그 사람을 이긴 선장이라면 모를까.']]
       : [['linmei', '난 아무 배에나 타지 않아. 요즘 이 바다를 휘젓는 네덜란드 선장 블롬, 그 사람을 이긴 선장이라면 모를까.']],
-    yes:() => [['linmei', `${save.hero === 'blom' ? '주앙' : '블롬'}을 이겼다고? 좋아, 당신 배라면 타 줄게. 동쪽 바다는 내가 안내하지.`]] },
+    yes:() => [['linmei', save.hero === 'emilia' ? '사쓰마 놈들을 쫓아냈다고? 좋아, 당신 배라면 타 줄게. 동쪽 바다는 내가 안내하지.' : `${save.hero === 'blom' ? '주앙' : '블롬'}을 이겼다고? 좋아, 당신 배라면 타 줄게. 동쪽 바다는 내가 안내하지.`]] },
   // 신대륙: 산토도밍고의 타이노 여인 · 관측이 뛰어남
   yara:    { ch:'yara', from:'산토도밍고', port:'santodomingo', fee:450, best:'look', sk:{ nav:2, bat:1, gun:1, sur:2, trd:1, ck:2 },
     ds:'에스파뇰라에서 자란 타이노 여인. 진주 바다에서 잠수하며 자라 누구보다 먼 수평선을 본다.',
@@ -153,7 +162,7 @@ const MATES = {
 };
 
 // 관측(파수꾼): 먼 수평선의 돛과 해안을 먼저 알아보는 눈
-const EYE = { manuel:3, cornelis:3, yasube:4, antonio:1, ines:1, horhe:2, marco:2, ibrahim:3, farhad:1, aman:4, shinsuke:3, linmei:3, yara:5, murad:2, edward:3, kannan:1, taru:3, pedro:4 };
+const EYE = { ramon:2, miguel:3, manuel:3, cornelis:3, yasube:4, antonio:1, ines:1, horhe:2, marco:2, ibrahim:3, farhad:1, aman:4, shinsuke:3, linmei:3, yara:5, murad:2, edward:3, kannan:1, taru:3, pedro:4 };
 for(const [id, v] of Object.entries(EYE)) if(MATES[id]) MATES[id].sk.eye = v;
 
 // 주점 주인이 먼저 알려 주는 말 (이 말을 들어야 그 동료와 이야기할 수 있음)
@@ -196,6 +205,7 @@ const Crew = {
     const STORY_MATES = [
       { id:'antonio', hero:'joao', after:'c3_goa', gone:() => save.story.flags.antonioStays === true },
       { id:'yasube',  hero:'blom', after:'b5_sakai' },
+      { id:'miguel',  hero:'emilia', after:'e2_hire' }, // 에밀리아나 2장 베라크루스에서 고용
     ];
     for(const sm of STORY_MATES){
       const want = HERO_ID() === sm.hero && cur > idx(sm.after) && !(sm.gone && sm.gone());
@@ -237,7 +247,7 @@ const Crew = {
   },
 
   // 처음부터 함께한 동료와 이야기 동료(안토니오·야스베에)는 고용 수 제한·해고에서 빠짐
-  core(id){ return HEROES[HERO_ID()].mates.includes(id) || ['antonio', 'yasube'].includes(id); },
+  core(id){ return HEROES[HERO_ID()].mates.includes(id) || ['antonio', 'yasube', 'miguel'].includes(id); },
   others(){ return save.mates.filter(id => !this.core(id)); },
   canHire(){ return this.others().length < this.max() + 3; }, // 나머지 동료는 자리 + 3명보다 적을 때만 더 태움 (이미 많아도 내보내지는 않음)
   fire(id){

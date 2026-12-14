@@ -26,11 +26,12 @@ function showTitle(sea, go){
   if(sea) sea.mapOpen = true; // 고르는 동안 바다를 멈춤
   $('pfJoao').innerHTML = portrait({ look:'hero', bg:'#3d6b7d' });
   $('pfBlom').innerHTML = portrait({ look:'dutch', bg:'#a8642a' });
+  $('pfEmilia').innerHTML = portrait({ look:'emilia', bg:'#8a3a4a' });
   renderTitle();
   $('heroPick').hidden = false;
 }
 function renderTitle(){
-  for(const [h, k] of [['joao', 'Joao'], ['blom', 'Blom']]){
+  for(const [h, k] of [['joao', 'Joao'], ['blom', 'Blom'], ['emilia', 'Emilia']]){
     const s = slotSave(h);
     $(`prog${k}`).textContent = s ? `📍 ${slotPort(s)} · ${slotText(s)}` : '아직 시작하지 않았어요';
     $(`pick${k}`).textContent = s ? '⛵ 이어하기' : '⛵ 시작하기';
@@ -50,14 +51,14 @@ document.querySelectorAll('#heroPick [data-a]').forEach(b => b.addEventListener(
     return reloadTo('go', h);                                              // 다른 주인공 이어하기
   }
   // 새로 시작: 진행이 있으면 팝업으로 한 번 더 물어봄
-  const other = h === 'joao' ? 'blom' : 'joao';
   askConfirm({
     title:`${HEROES[h].nm}의 진행을 지울까요?`,
-    text:`📍 ${slotPort(s)} · ${slotText(s)}<br><br>지우면 되돌릴 수 없어요.<br>${HEROES[other].nm}의 저장과 엔딩 모음은 그대로 남아요.`,
+    text:`📍 ${slotPort(s)} · ${slotText(s)}<br><br>지우면 되돌릴 수 없어요.<br>다른 주인공의 저장과 엔딩 모음은 그대로 남아요.`,
     yes:'지우고 새로 시작',
   }, () => reloadTo('new', h));
 }));
 if(save.hero === 'blom') $('piecesBtn').textContent = '📜 단서';
+if(save.hero === 'emilia') $('piecesBtn').textContent = '📜 지도책';
 
 $('buildNo').textContent = `(v.${BUILD})`; // 제목 옆 빌드 번호 (js/version.js)
 

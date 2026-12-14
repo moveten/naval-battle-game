@@ -60,6 +60,34 @@ const SIDE = {
     ] }],
     reward:{ skill:['yasube', 'ck'], items:{ medicine:1 } } },
 
+  // ---- 에밀리아나의 동료 이야기 ----
+  ramon: { nm:'바스크의 고래잡이', mate:'ramon', hero:'emilia', start:'any', cond:() => sideIdx(save.story.step) >= sideIdx('e2_cochineal'),
+    intro:[
+      ['ramon', '아가씨, 이 늙은이가 젊을 때 무엇을 했는지 아십니까? 바스크 고래잡이였습니다.'],
+      ['ramon', '저 북쪽 대구 어장 너머, 붉은 만이라는 곳에서 여름마다 고래를 잡았지요. 형님은 거기 묻혀 있습니다.'],
+      ['ramon', '언젠가 북쪽 바다에 가게 되면, 그 만 앞에 잠깐 배를 세워 주시겠습니까?'],
+    ],
+    steps:[{ goal:'북쪽 대구 어장 너머 붉은 만(래브라도) 앞바다로', reach:{ lon:-56.2, lat:51.4, r:170, nm:'붉은 만' }, scene:[
+      ['narr', '차가운 안개 속, 해안에 고래 기름을 끓이던 화덕 자국과 무너진 오두막이 보인다.'],
+      ['ramon', '…형님, 라몬이 왔습니다. 이번엔 고래 말고 지도를 찾아서요.'],
+      ['narr', '늙은 키잡이는 바다에 포도주 한 잔을 붓고, 오래도록 모자를 벗고 서 있었다.'],
+      ['ramon', '고맙습니다, 아가씨. 이건 형님과 쓰던 모래시계입니다. 이제 아가씨 배에서 쓰십시오.'],
+    ] }],
+    reward:{ skill:['ramon', 'nav'], items:{ hourglass:1 }, gold:200 } },
+
+  miguel: { nm:'인쇄된 세상', mate:'miguel', hero:'emilia', start:'any', cond:() => sideIdx(save.story.step) >= sideIdx('e3_cape'),
+    intro:[
+      ['miguel', '선장님, 베네치아라는 도시에서는 지도를 종이에 찍어서 판대요. 손으로 그리지 않고요.'],
+      ['miguel', '내 눈으로 꼭 보고 싶어요. 세상을 찍어 내는 가게를요.'],
+    ],
+    steps:[{ goal:'베네치아에 들르기', port:'venice', scene:[
+      ['narr', '베네치아 리알토 다리 옆 지도 가게. 벽마다 찍어 낸 세계 지도가 걸려 있다.'],
+      ['miguel', '…세상에. 같은 지도가 백 장이나 있어요. 이렇게 하면 누구나 세상을 볼 수 있겠네요.'],
+      ['narr', '미겔은 가게 주인과 밤새 이야기했다. 새벽에 돌아온 그의 손에는 놋쇠 직각기가 들려 있었다.'],
+      ['miguel', '지도 그림 몇 장이랑 바꿨어요. 이걸로 별을 재면 더 정확하게 그릴 수 있어요.'],
+    ] }],
+    reward:{ skill:['miguel', 'sur'], items:{ crossstaff:1 } } },
+
   ines: { nm:'이네스의 잔치', mate:'ines', start:'any',
     intro:[
       ['ines', '선장, 동방에 가면 꼭 써 보고 싶은 향신료가 있어요. 후추와 계피!'],

@@ -18,7 +18,7 @@ const CREW_COST = 12;      // 선원 1명 모집 비용
 // naval-active: 지금 하는 주인공
 // 제목 화면(heropick.js)에서 고른 것은 주소 끝으로 넘어와요: #go=blom 이어하기 · #new=joao 새로 시작 · #reset=joao 지우고 제목 화면
 // (저장소에 적고 바로 다시 불러오면 가끔 적은 것이 사라져서, 주소로 넘김)
-const SLOT = { joao:'naval-save-v2', blom:'naval-save-blom' };
+const SLOT = { joao:'naval-save-v2', blom:'naval-save-blom', emilia:'naval-save-emilia' };
 const store = {
   get:k => { try { return localStorage.getItem(k); } catch(e) { return null; } },
   set:(k, v) => { try { localStorage.setItem(k, v); } catch(e) {} },
@@ -52,13 +52,13 @@ try { // 예전 저장: 주앙 칸에 블롬 저장이 들어 있으면 블롬 �
   if(o && o.hero === 'blom' && !store.get(SLOT.blom)){ store.set(SLOT.blom, JSON.stringify(o)); store.del(SLOT.joao); if(!store.get('naval-active')) store.set('naval-active', 'blom'); }
 } catch(e) {}
 const PICK = (() => {
-  const m = /^#(go|new|reset)=(joao|blom)$/.exec(location.hash || '');
+  const m = /^#(go|new|reset)=(joao|blom|emilia)$/.exec(location.hash || '');
   if(!m) return null;
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {} // 주소 끝은 지움
   return { a:m[1], h:m[2] };
 })();
 let ACTIVE = PICK ? PICK.h : store.get('naval-active');
-if(!SLOT[ACTIVE]) ACTIVE = store.get(SLOT.joao) ? 'joao' : store.get(SLOT.blom) ? 'blom' : 'joao';
+if(!SLOT[ACTIVE]) ACTIVE = store.get(SLOT.joao) ? 'joao' : store.get(SLOT.blom) ? 'blom' : store.get(SLOT.emilia) ? 'emilia' : 'joao';
 const SAVE_KEY = SLOT[ACTIVE];
 if(PICK){
   store.set('naval-active', ACTIVE);
@@ -86,8 +86,10 @@ function persist(){
 // ================= 주인공 =================
 // 새 게임을 시작할 때 고름 (heropick.js). 이야기·시작 항구·배·동료·장비가 주인공마다 다름
 const HEROES = {
-  joao: { nm:'주앙', start:'lisbon',    step:'c1_intro', ship:'barca', mates:['manuel'],   seats:{ nav:'manuel' },   eq:{ wpn:'fdagger', arm:null, tool:null, chm:null } },
-  blom: { nm:'블롬', start:'amsterdam', step:'b1_intro', ship:'jacht', mates:['cornelis'], seats:{ nav:'cornelis' }, eq:{ wpn:'cutlass', arm:null, tool:'bcompass', chm:null } },
+  joao: { nm:'주앙', start:'lisbon',    step:'c1_intro', ship:'barca', mates:['manuel'],   seats:{ nav:'manuel' },   eq:{ wpn:'fdagger', arm:null, tool:null, chm:null }, story:['antonio'] },
+  blom: { nm:'블롬', start:'amsterdam', step:'b1_intro', ship:'jacht', mates:['cornelis'], seats:{ nav:'cornelis' }, eq:{ wpn:'cutlass', arm:null, tool:'bcompass', chm:null }, story:['yasube'] },
+  // 에밀리아나: 하바나에서 시작 · 이야기 동료 미겔(측량 4)은 2장 베라크루스에서 고용 (story_emilia.js)
+  emilia: { nm:'에밀리아나', start:'havana', step:'e1_intro', ship:'barca', mates:['ramon'], seats:{ nav:'ramon' }, eq:{ wpn:'cutlass', arm:null, tool:'vquadrant', chm:null }, story:['miguel'] },
 };
 // 제목 화면에서 '새로 시작'을 골랐으면 그 주인공의 처음 상태로
 if(PICK && PICK.a === 'new'){

@@ -105,8 +105,8 @@ $('pTavern').addEventListener('click', () => {
   const p = seaScene().inPort; if(!p) return;
   passDays(1); portStatus(); // 소문을 듣는 데 하루
   // J:로 시작하는 소문은 주앙에게만, B:는 블롬에게만
-  const me = save.hero === 'blom' ? 'B' : 'J';
-  const r = $('pRumor'), list = p.rumors.filter(t => !/^[JB]:/.test(t) || t[0] === me).map(t => t.replace(/^[JB]:/, ''));
+  const me = save.hero === 'blom' ? 'B' : save.hero === 'emilia' ? 'E' : 'J'; // E: 에밀리아나
+  const r = $('pRumor'), list = p.rumors.filter(t => !/^[JBE]:/.test(t) || t[0] === me).map(t => t.replace(/^[JBE]:/, ''));
   let pick = list[Math.floor(Math.random()*list.length)];
   if(list.length > 1) while(pick === r.dataset.last) pick = list[Math.floor(Math.random()*list.length)];
   if(Math.random() < 0.5){ const m = marketRumor(p.id); if(m && m !== r.dataset.last) pick = m; }
@@ -424,7 +424,7 @@ function drawMap(){
     ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   const n = PORTS.filter(p => save.found[p.id]).length, ns = SiteSet.list().filter(st => Explore.st(st.id).found).length;
-  $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 탐험지 ${ns}/${SiteSet.list().length} · ${save.hero === 'blom' ? '단서' : '해도 조각'} ${save.story.pieces.length}/6`;
+  $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 탐험지 ${ns}/${SiteSet.list().length} · ${save.hero === 'emilia' ? `전설 ${EmMaps.legends().length}/5 · 지도 소식 ${save.story.infoN || 0}/3` : `${save.hero === 'blom' ? '단서' : '해도 조각'} ${save.story.pieces.length}/6`}`;
   $('mapSeason').textContent = Calendar.seasonText();
   // 대서양 바람 화살표 (일 년 내내): 무역풍은 서쪽으로, 편서풍은 동쪽으로
   const arrow = (lo, la, a, col) => {
@@ -469,6 +469,14 @@ $('titleBtn').addEventListener('click', () => {
 
 // ---------- 해도 조각 ----------
 function renderPieces(){
+  if(save.hero === 'emilia'){ // 에밀리아나: 해도 조각 대신 아버지의 지도책 (지도 소식 · 전설)
+    const L = EmMaps.legends(), list = EmMaps.list();
+    $('pieces').querySelector('h2').textContent = '놀라운 바다의 책';
+    $('piecesInfo').textContent = `지도 소식 ${save.story.infoN || 0}/3 · 모은 전설 ${L.length}/5 · 전설 다섯 가지를 모아 마요르카로`;
+    $('pieceGrid').innerHTML = list.map((m, i) => `<div class="piece got p${i + 1}"><b>${m.t}</b><span class="where">${m.nm}</span><span class="clue">${m.where}</span></div>`).join('')
+      + `<div class="piece ${L.length ? 'got p6' : 'missing'}"><b>전설 ${L.length}/5</b><span class="where">${L.length ? L.map(id => ITEMS[id].nm).join(' · ') : '아직 찾지 못했어요'}</span></div>`;
+    return;
+  }
   const have = save.story.pieces, B = save.hero === 'blom', w = B ? '단서' : '조각'; // 블롬은 해도 조각 대신 단서
   $('pieces').querySelector('h2').textContent = B ? '황금의 섬 단서' : '아버지의 해도';
   $('piecesInfo').textContent = have.length === 6 ? (B ? '여섯 단서가 모두 모였다. 섬의 위치가 드러난다.' : '여섯 조각이 모두 모였다. 섬의 위치가 드러난다.') : `모은 ${w} ${have.length}/6 · 모두 모으면 황금의 섬이 지도에 나타나요`;

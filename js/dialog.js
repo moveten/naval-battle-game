@@ -41,6 +41,16 @@ function portrait(c){
     ryukyu: `<circle cx="50" cy="18" r="7" fill="#0a0e10"/><path d="M33 36 Q33 22 50 22 Q67 22 67 36 Z" fill="#0a0e10"/><rect x="32" y="29" width="36" height="5" rx="2" fill="#c94a4a"/><path d="M68 31 L78 36 L68 35 Z" fill="#c94a4a"/>`,
     // 짧은 곱슬머리 + 귀고리 (시마론)
     pedro: `<path d="M33 36 Q32 20 50 20 Q68 20 67 36 Q60 27 50 27 Q40 27 33 36 Z" fill="#0a0e10"/><circle cx="36" cy="25" r="4" fill="#0a0e10"/><circle cx="50" cy="21" r="4" fill="#0a0e10"/><circle cx="64" cy="25" r="4" fill="#0a0e10"/><circle cx="33" cy="52" r="2.5" fill="#d9a441"/>`,
+    // 에밀리아나: 챙 모자 아래 길게 묶은 머리 + 흰 깃
+    emilia: `<path d="M31 60 Q28 30 50 27 Q72 30 69 60 Q64 42 50 40 Q36 42 31 60 Z" fill="#3a2014"/><path d="M68 44 Q80 56 74 74 Q70 60 66 52 Z" fill="#3a2014"/><ellipse cx="50" cy="31" rx="26" ry="5" fill="#5a2a3a"/><path d="M36 30 Q38 16 50 15 Q62 16 64 30 Z" fill="#5a2a3a"/><circle cx="62" cy="22" r="3" fill="#c9a24a"/><path d="M38 76 Q50 70 62 76" stroke="#f3ecd9" stroke-width="4" fill="none"/>`,
+    // 나우아 화가: 단발 + 붓 깃털 머리띠
+    nahua: `<path d="M31 50 Q30 24 50 23 Q70 24 69 50 Q66 36 50 34 Q34 36 31 50 Z" fill="#0a0e10"/><rect x="32" y="30" width="36" height="4" rx="2" fill="#2f8a7a"/><path d="M64 30 Q72 14 78 12 Q74 22 68 32 Z" fill="#3aa86a"/>`,
+    // 윤해강 (조선): 망건 + 상투 + 짧은 수염
+    haegang: `<path d="M33 38 Q33 26 50 25 Q67 26 67 38 Q58 32 50 32 Q42 32 33 38 Z" fill="#1a1a1a"/><rect x="32" y="33" width="36" height="4" rx="2" fill="#2a2a2a"/><ellipse cx="50" cy="20" rx="7" ry="6" fill="#1a1a1a"/><path d="M42 60 Q50 66 58 60 Q50 63 42 60 Z" fill="#1a1a1a"/>`,
+    // 나비 (류큐): 높이 올린 머리 + 비녀(지파)
+    nabi: `<path d="M32 46 Q31 26 50 25 Q69 26 68 46 Q62 34 50 33 Q38 34 32 46 Z" fill="#0a0e10"/><ellipse cx="50" cy="20" rx="9" ry="7" fill="#0a0e10"/><path d="M36 16 L66 22" stroke="#d9a441" stroke-width="2.5"/><circle cx="66" cy="22" r="2.5" fill="#d9a441"/><path d="M38 78 Q50 72 62 78" stroke="#3a6ab8" stroke-width="4" fill="none"/>`,
+    // 마르그리트 (프랑스): 깃털 달린 남자 모자 + 땋은 머리
+    marguerite: `<path d="M32 54 Q30 30 50 29 Q70 30 68 54 Q64 40 50 38 Q36 40 32 54 Z" fill="#c9a24a"/><path d="M66 46 Q72 62 68 76" stroke="#c9a24a" stroke-width="5" fill="none"/><path d="M30 33 L70 33 L64 18 Q50 13 36 18 Z" fill="#2a3a6b"/><path d="M60 20 Q74 6 82 10 Q72 14 64 24 Z" fill="#f3ecd9"/>`,
     // 쪽 찐 머리 + 비녀
     bun: `<circle cx="50" cy="26" r="9" fill="${ink}"/><path d="M40 22 L62 18" stroke="#c9a24a" stroke-width="2.5"/><path d="M38 78 Q50 70 62 78" stroke="#c9533b" stroke-width="4" fill="none"/>`,
     // 해녀: 흰 물수건
@@ -89,9 +99,12 @@ const Dialog = (() => {
       return;
     }
     // 블롬 이야기에서는 마누엘 대신 코르넬리스가 말함 (이벤트·탐험 대사)
-    const who = save.hero === 'blom' && line[0] === 'manuel' ? 'cornelis' : line[0], words = line[1], c = CHARS[who] || CHARS.narr;
+    // 주앙 말고 다른 주인공 이야기에서는 마누엘 대신 그 주인공의 처음 동료가 말함 (이벤트·탐험 대사)
+    const mate0 = HEROES[HERO_ID()].mates[0], who = save.hero && save.hero !== 'joao' && line[0] === 'manuel' ? mate0 : line[0], c = CHARS[who] || CHARS.narr;
+    let words = line[1];
+    if(save.hero === 'emilia' && who === mate0) words = words.replace(/도련님/g, '아가씨').replace(/나으리/g, '나리'); // 에밀리아나는 아가씨
     const nm = typeof c.nm === 'function' ? c.nm() : c.nm;
-    full = save.hero === 'blom' ? words : words.replace(/주앙/g, HERO()); // 주앙 이름 바꾸기는 주앙 이야기에서만
+    full = HERO_ID() !== 'joao' ? words : words.replace(/주앙/g, HERO()); // 주앙 이름 바꾸기는 주앙 이야기에서만
     $box.dataset.kind = who === 'narr' || who === 'sys' || who === 'title' ? who : 'talk';
     $face.innerHTML = c.look ? portrait(c) : '';
     $face.hidden = !c.look;
