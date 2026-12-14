@@ -20,6 +20,7 @@ const surStep = n => (9 - Math.min(8, Math.max(1, n))) / 2;
 const mateSk = (id, k) => (MATES[id].sk[k] || 0) + (((save.mateUp || {})[id] || {})[k] || 0);
 
 const FIRE_COST = 300; // 해고할 때 주는 돈
+const REHIRE_DAYS = 183, REHIRE_FEE = 500; // 해고한 동료: 6개월 뒤 다시 나타남 · 다시 고용비
 // 동료 · port: 만나는 항구 · fee: 고용비 · cond: 고용 조건 · best: 처음 앉을 자리
 const MATES = {
   manuel:  { ch:'manuel', from:'리스본', best:'nav', sk:{ nav:3, bat:2, gun:2, sur:2, trd:1, ck:1 },
@@ -241,10 +242,13 @@ const Crew = {
   canHire(){ return this.others().length < this.max() + 3; }, // 나머지 동료는 자리 + 3명보다 적을 때만 더 태움 (이미 많아도 내보내지는 않음)
   fire(id){
     if(this.core(id) || !this.has(id) || save.gold < FIRE_COST) return false;
-    addGold(-FIRE_COST); save.mates = save.mates.filter(m => m !== id); this.clearMate(id); persist(); return true;
+    addGold(-FIRE_COST); save.mates = save.mates.filter(m => m !== id); this.clearMate(id); (save.fired || (save.fired = {}))[id] = save.day; persist(); return true;
   },
   // 이 항구 주점에 있는, 아직 태우지 않은 동료
-  here(portId){ const e = Object.entries(MATES).find(([id, m]) => m.port === portId && !this.has(id) && !(save.dead || []).includes(id)); return e ? e[0] : null; }, // 죽은 동료는 다시 못 만남
+  here(portId){ const e = Object.entries(MATES).find(([id, m]) => m.port === portId && !this.has(id) && !(save.dead || []).includes(id) && !this.away(id)); return e ? e[0] : null; }, // 죽은 동료는 다시 못 만남
+  // 해고한 동료는 6개월(183일) 뒤에 원래 도시 주점에 다시 나타남 · 다시 고용하려면 금화 500
+  away(id){ const d = (save.fired || {})[id]; return d !== undefined && save.day < d + REHIRE_DAYS; },
+  fee(id){ return (save.fired || {})[id] !== undefined ? REHIRE_FEE : MATES[id].fee; },
 };
 
 // ---------- 주점에서 만나기 ----------
@@ -271,9 +275,9 @@ $('pMeet').addEventListener('click', () => {
   else {
     lines.push(...val(m.yes));
     lines.push({ choice:[
-      save.gold >= m.fee
-        ? { t:`${nm}${eul(nm)} 고용한다 · 금화 ${m.fee}`, reply:[{ run:() => { addGold(-m.fee); Crew.join(id); return [['sys', `${nm}${ga(nm)} 배에 올랐다`]]; } }] }
-        : { t:`(금화 ${m.fee}닢이 모자라다)`, reply:[['sys', `고용비 금화 ${m.fee}닢을 모아서 다시 오세요.`]] },
+      save.gold >= Crew.fee(id)
+        ? { t:`${nm}${eul(nm)} 고용한다 · 금화 ${Crew.fee(id)}`, reply:[{ run:() => { addGold(-Crew.fee(id)); if(save.fired) delete save.fired[id]; Crew.join(id); return [['sys', `${nm}${ga(nm)} 배에 올랐다`]]; } }] }
+        : { t:`(금화 ${Crew.fee(id)}닢이 모자라다)`, reply:[['sys', `고용비 금화 ${Crew.fee(id)}닢을 모아서 다시 오세요.`]] },
       { t:'다음에 오겠다', reply:[] },
     ]});
   }
@@ -349,7 +353,7 @@ $('rMates').addEventListener('click', e => {
     if(roomFire !== id){ roomFire = id; renderRoom(); return; } // 한 번 더 눌러야 해고
     roomFire = null;
     if(save.gold < FIRE_COST){ toast(`해고하려면 금화 ${FIRE_COST}닢이 필요해요`); renderRoom(); return; }
-    Crew.fire(id); toast(`${nm}${josa(nm, '과', '와')} 작별했어요 · 금화 -${FIRE_COST} (${MATES[id].from} 주점에서 다시 만날 수 있어요)`);
+    Crew.fire(id); toast(`${nm}${josa(nm, '과', '와')} 작별했어요 · 금화 -${FIRE_COST} (6개월 뒤 ${MATES[id].from} 주점에서 금화 ${REHIRE_FEE}닢에 다시 만날 수 있어요)`);
     renderRoom(); return;
   }
   roomFire = null;

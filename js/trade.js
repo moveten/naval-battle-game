@@ -220,11 +220,12 @@ function renderTrade(){
     const bp = buyPrice(g, p.id), sp = sellPrice(g, p.id), c = save.cargo[g.id], q = c ? c.q : 0;
     const avg = q ? Math.round(c.c / q) : 0;
     const cls = q ? (sp > avg ? 'up' : sp < avg ? 'down' : '') : '';
-    const canBuy = bp !== null && cargoSpace() > 0 && save.gold >= bp;
+    const st = bp !== null ? Econ.stock(p.id, g.id) : 0;
+    const canBuy = bp !== null && cargoSpace() > 0 && save.gold >= bp && st > 0;
     return `<div class="good">
       <div class="gInfo">
         <div class="gName">${g.nm}<span class="tag cat ${g.cat}">${CAT_NM[g.cat]}</span>${newsMul(p.id, g.id) !== 1 ? `<span class="tag news">📰 ${newsMul(p.id, g.id) > 1 ? '값 2배' : '값 절반'}</span>` : ''}</div>
-        <div class="gPrice">${bp !== null ? `살 때 <b>${bp}</b> · ` : ''}팔 때 <b class="${cls}">${sp}</b></div>
+        <div class="gPrice">${bp !== null ? `살 때 <b>${bp}</b> · ` : ''}팔 때 <b class="${cls}">${sp}</b>${bp !== null ? ` · <span class="gStock${st < 20 ? ' low' : ''}">재고 ${st}</span>` : ''}</div>
         ${q ? `<div class="gHold">보유 ${q} · 평균 ${avg}</div>` : ''}
       </div>
       ${bp !== null ? `<button class="buy" data-g="${g.id}" ${canBuy ? '' : 'disabled'}>사기</button>` : '<span></span>'}
@@ -240,10 +241,10 @@ function renderTrade(){
 function doBuy(gid, want){
   const p = seaScene().inPort, g = GOOD[gid];
   const price = buyPrice(g, p.id);                       // 이번 거래 내내 이 값
-  const n = Math.min(want, cargoSpace(), Math.floor(save.gold / price));
+  const n = Math.min(want, cargoSpace(), Math.floor(save.gold / price), Econ.stock(p.id, gid));
   if(n > 0){
     const spent = price * n;
-    save.gold -= spent; addCargo(gid, n, spent);
+    save.gold -= spent; addCargo(gid, n, spent); Econ.setStock(p.id, gid, Econ.stock(p.id, gid) - n); // 산 만큼 재고가 줆
     moveMarket(p.id, gid, 'scar', 0.008 * n, 1); // 거래 뒤 값이 오름 (같은 분류도 조금)
     persist(); showGold(); toast(`${g.nm} ${n}개 구입 · 개당 ${price} · -${spent} 금화`);
   }
@@ -257,6 +258,7 @@ function doSell(gid, want){
   const earned = price * n, cost = c.c / c.q * n;
   save.gold += earned; c.q -= n; c.c -= cost;
   if(c.q <= 0) delete save.cargo[gid];
+  if(isLocal(g, p.id)) Econ.setStock(p.id, gid, Econ.stock(p.id, gid) + n); // 산지에 되팔면 재고로 돌아감
   moveMarket(p.id, gid, 'glut', 0.01 * n, 0.6); // 거래 뒤 값이 떨어짐 (같은 분류도 조금)
   persist(); showGold();
   const profit = Math.round(earned - cost);
@@ -274,7 +276,7 @@ const Qty = {
   open(kind, gid){
     const p = seaScene().inPort, g = GOOD[gid], c = save.cargo[gid];
     const price = kind === 'buy' ? buyPrice(g, p.id) : sellPrice(g, p.id);
-    const max = kind === 'buy' ? Math.min(cargoSpace(), Math.floor(save.gold / price)) : (c ? c.q : 0);
+    const max = kind === 'buy' ? Math.min(cargoSpace(), Math.floor(save.gold / price), Econ.stock(p.id, gid)) : (c ? c.q : 0);
     if(max <= 0) return;
     this.s = { kind, gid, g, price, max, n:max, avg:c && c.q ? c.c / c.q : 0 };
     $('qHead').innerHTML = `${g.nm} <b>${kind === 'buy' ? '사기' : '팔기'}</b> · 개당 <b>${price}</b> 금화`;
@@ -287,7 +289,7 @@ const Qty = {
     $('qNum').value = s.n; $('qRange').value = s.n;
     const total = s.price * s.n;
     if(s.kind === 'buy'){
-      $('qSum').innerHTML = `<b>${s.n}개</b> · 금화 <b>${total}</b> 내기 · 남는 금화 ${save.gold - total} · 남는 짐칸 ${cargoSpace() - s.n}`;
+      $('qSum').innerHTML = `<b>${s.n}개</b> · 금화 <b>${total}</b> 내기 · 남는 금화 ${save.gold - total} · 남는 짐칸 ${cargoSpace() - s.n} · 남는 재고 ${Econ.stock(seaScene().inPort.id, s.gid) - s.n}`;
     } else {
       const profit = Math.round(total - s.avg * s.n);
       $('qSum').innerHTML = `<b>${s.n}개</b> · 금화 <b>+${total}</b> · 이익 <b class="${profit >= 0 ? 'gain' : 'loss'}">${profit >= 0 ? '+' : ''}${profit}</b> · 남는 짐 ${(save.cargo[s.gid] ? save.cargo[s.gid].q : 0) - s.n}개`;

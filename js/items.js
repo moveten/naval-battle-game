@@ -619,19 +619,25 @@ const Explore = {
     const early = this.wait(s) > 0;
     Supply.day(days); Calendar.add(days);
     const ok = Math.random() < this.chance(deep);
+    // 이른 재탐험: 금화·지도·실패면 기다리는 시간 +30일 · 전설을 얻으면 처음부터 다시 셈
     if(early && ok){
-      st.last = save.day; st.wait = 120 + Math.floor(Math.random() * 61); persist(); sea.siteShown = null;
-      Cond.add(1);
-      if(deep && s.legend && !st.legend && this.hasMap(s) && Math.random() < 0.5) return [...this.giveLegend(sea, s, st), ['sys', `${days}일이 지났다`]];
+      sea.siteShown = null; Cond.add(1);
+      if(deep && s.legend && !st.legend && this.hasMap(s) && Math.random() < 0.5){
+        st.last = save.day; st.wait = 120 + Math.floor(Math.random() * 61); persist();
+        return [...this.giveLegend(sea, s, st), ['sys', `${days}일이 지났다`]];
+      }
+      st.wait = (st.wait || SITE_WAIT) + 30; persist();
       const gold = Math.round((5 + Math.random() * 15) * s.tier * (deep ? 2 : 1)); addGold(gold);
       const out = [['narr', '이미 누가 다 뒤지고 간 자리다. 바닥에 흘린 동전 몇 닢만 주웠다.']], got = [];
       const mds = Maps.atSite(s).filter(id => this.mapForSale(id)), md = mds[Math.floor(Math.random() * mds.length)];
-      if(md && Math.random() < 0.05){ Items.add(md); this.gotMap(md); got.push(ITEMS[md].nm); out.push(['narr', '돌아 나오는 길에, 바위틈에 끼워 둔 가죽 통에서 낡은 지도 한 장이 나왔다.']); }
+      if(md && Math.random() < 0.15){ Items.add(md); this.gotMap(md); got.push(ITEMS[md].nm); out.push(['narr', '돌아 나오는 길에, 바위틈에 끼워 둔 가죽 통에서 낡은 지도 한 장이 나왔다.']); }
       out.push(['sys', `${days}일이 지났다 · ${got.length ? got.join(', ') + ' · ' : ''}금화 +${gold}`]);
       return out;
     }
     // 다시 탐험: 성공하면 4~6개월, 실패하면 3~4개월 뒤
-    st.last = save.day; st.wait = ok ? 120 + Math.floor(Math.random() * 61) : 90 + Math.floor(Math.random() * 31); persist(); sea.siteShown = null;
+    if(early) st.wait = (st.wait || SITE_WAIT) + 30; // 이른 재탐험 실패: +30일
+    else { st.last = save.day; st.wait = ok ? 120 + Math.floor(Math.random() * 61) : 90 + Math.floor(Math.random() * 31); }
+    persist(); sea.siteShown = null;
     Cond.add(ok ? 5 : -20); // 선원 컨디션 (실패하면 크게 지침)
     if(!ok){ // 실패 패널티 (예전의 2배): 컨디션 -20 · 깊이 탐험이면 선원 2~4명 부상, 선체 -20%
       if(!deep) return [['narr', '해안을 한참 뒤졌지만 쓸 만한 것은 나오지 않았다. 헛걸음에 다들 지쳤다.'], ['sys', `${days}일이 지났다 · 선원들이 많이 지쳤다`]];

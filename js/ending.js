@@ -248,7 +248,7 @@ const Fate = {
     Maps.lost(lostMaps);
     save.sup = { food:0, water:0, w:0, h:0 };
     save.noShip = true; save.up.hull = 0; save.roomLv = 0;
-    save.lastPort = H.start; save.day += 365; save.cond = 80; Cap.full(); // 1년 쉬고 다시 시작: 선장 체력도 회복
+    save.lastPort = H.start; save.day += 365; save.cond = 80; Cap.full(); Econ.check({ pay:false }); // 쉬는 1년 동안 급료는 없음 // 1년 쉬고 다시 시작: 선장 체력도 회복
     const sea = seaScene(); if(sea && sea.player) sea.player.crew = 0;
     save.crewN = 0; persist();
     this.busy = false; $over.hidden = true;
