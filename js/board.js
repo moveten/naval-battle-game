@@ -49,8 +49,8 @@ class Board extends Phaser.Scene {
 
   addUnit(team, x, y, captain){
     const hero = captain && team === 'me'; // 우리 선장은 장비 효과를 받음 (items.js)
-    const hp = captain ? 90 + (hero ? itemFx('hp') : 0) : 30;
-    const u = { team, x, y, captain, alive:true, hp, maxHp: hp,
+    const hp = captain ? (hero ? Cap.v() : 90) : 30; // 우리 선장은 지난 싸움에서 깎인 체력 그대로 (Cap)
+    const u = { team, x, y, captain, alive:true, hp, maxHp: hero ? Cap.max() : hp,
       dmg: captain ? 14 * (hero ? 1 + itemFx('atk') : 1) : 6, cd: Math.random()*0.6, speed: captain ? 130 : 60 + Math.random()*20, face: team === 'me' ? 0 : PI, swing:0 };
     this.units.push(u); return u;
   }
@@ -161,6 +161,7 @@ class Board extends Phaser.Scene {
     this.ended = true;
     this.add.text(this.scale.width/2, this.scale.height/2, msg || (win ? '나포 성공!' : '선장이 쓰러졌다…'), { fontFamily:FONT, fontSize:'30px', fontStyle:'bold', color: win ? '#c9a24a' : '#ff9a85', stroke:'#0b1e26', strokeThickness:6 }).setOrigin(0.5).setDepth(12);
     const survivors = this.units.filter(u => u.team === 'me' && !u.captain && u.alive).length;
+    if(this.cap.alive || win) Cap.set(this.cap.hp); else Cap.set(1); // 선장 체력은 싸움 뒤에도 남음
     this.time.delayedCall(1500, () => {
       document.body.classList.remove('boarding');
       this.d.onEnd({ win, survivors });

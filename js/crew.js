@@ -19,6 +19,7 @@ const surStep = n => (9 - Math.min(8, Math.max(1, n))) / 2;
 // 동료 능력치 = 기본 + 곁가지 이야기 보상으로 오른 만큼 (side.js)
 const mateSk = (id, k) => (MATES[id].sk[k] || 0) + (((save.mateUp || {})[id] || {})[k] || 0);
 
+const FIRE_COST = 300; // 해고할 때 주는 돈
 // 동료 · port: 만나는 항구 · fee: 고용비 · cond: 고용 조건 · best: 처음 앉을 자리
 const MATES = {
   manuel:  { ch:'manuel', from:'리스본', best:'nav', sk:{ nav:3, bat:2, gun:2, sur:2, trd:1, ck:1 },
@@ -56,7 +57,7 @@ const MATES = {
     yes:[['marco', '이 정도면 됐어요. 당신 배에서 세상 끝까지 지도를 그리고 싶어요.']] },
   ibrahim: { ch:'ibrahim', from:'몸바사', port:'mombasa', fee:400, best:'nav', sk:{ nav:4, bat:2, gun:1, sur:3, trd:1, ck:1 },
     ds:'스와힐리 해안의 항해사 집안. 인도양 계절풍을 잘 안다.',
-    cond:{ t:'식량·물을 30일치 이상 싣는 배 (선원 가득 기준 · 조선소 공간 나누기)', ok:() => Supply.cap() / (stat.crew() / 10) >= 30 },
+    cond:{ t:'식량·물을 30일치 이상 싣는 배 (선원 가득 기준 · 조선소 공간 나누기)', ok:() => Supply.cap() / (stat.crew() / Admin.get('eatN')) >= 30 },
     meet:[
       ['narr', '몸바사 부두. 흰 모자를 쓴 노련한 뱃사람이 바다를 가리킨다.'],
       ['ibrahim', '우리 할아버지는 백 년 전, 포르투갈 배를 인도까지 이끈 항해사였소.'],
@@ -108,11 +109,69 @@ const MATES = {
       ['yara', '저기, 돛이 셋. 아직 당신들 눈엔 안 보이겠지만.'],
       ['yara', '나는 야라. 마르가리타 진주 바다에서 잠수하며 자랐어. 망대에 올려 주면 누구보다 먼저 땅과 배를 찾아 줄게.'],
     ] },
+  // ---- v.0008 새 동료 5명 ----
+  murad:   { ch:'murad', from:'알제', port:'algiers', fee:550, best:'bos', sk:{ nav:2, bat:5, gun:2, sur:1, trd:1, ck:1 },
+    ds:'알제의 바르바리 해적선에서 잔뼈가 굵은 사내. 갤리선 위 칼싸움이라면 누구에게도 지지 않는다.',
+    meet:[
+      ['narr', '초승달 간판 아래, 팔뚝에 흉터가 가득한 사내가 칼날을 숫돌에 갈고 있다.'],
+      ['murad', '나는 무라드. 열두 살부터 해적선 갑판에서 자랐소.'],
+      ['murad', '해적질은 이제 지겹소. 정직한 배에서 칼을 쓰고 싶군. 단, 품삯은 두둑이.'],
+    ] },
+  edward:  { ch:'edward', from:'런던', port:'london', fee:500, best:'sur', sk:{ nav:3, bat:1, gun:3, sur:4, trd:1, ck:1 },
+    ds:'드레이크 함대에서 세상을 한 바퀴 돈 영국 항해사. 별을 재는 솜씨가 뛰어나다.',
+    cond:{ t:'해적선 10척 이상 처치한 선장', ok:() => (save.kills || 0) >= 10 },
+    meet:[
+      ['narr', '백조와 왕관 주점. 낡은 직각기를 만지작거리던 노신사가 고개를 든다.'],
+      ['edward', '에드워드요. 젊을 때 드레이크 경의 골든 하인드호를 타고 세상을 한 바퀴 돌았지.'],
+    ],
+    no:[['edward', '하지만 늙은 몸을 아무 배에나 맡길 순 없소. 해적선 열 척쯤은 혼내 준 선장이라면 모를까.']],
+    yes:[['edward', '소문 들었소. 해적들이 당신 돛만 보면 달아난다지. 좋소, 내 직각기를 당신 배에서 쓰겠소.']] },
+  kannan:  { ch:'kannan', from:'코친', port:'cochin', fee:350, best:'cook', sk:{ nav:1, bat:1, gun:1, sur:1, trd:3, ck:5 },
+    ds:'말라바르 해안의 요리사. 후추와 계피 한 줌으로 상한 고기도 먹을 만하게 만든다.',
+    meet:[
+      ['narr', '후추 냄새가 진동하는 부엌. 땀을 닦던 사내가 국자를 내민다.'],
+      ['kannan', '한 숟갈 드셔 보시오. …어떻소? 나는 칸난, 이 해안에서 제일가는 요리사요.'],
+      ['kannan', '배 위에서도 이 맛을 낼 수 있소. 향신료만 조금 실어 준다면.'],
+    ] },
+  taru:    { ch:'taru', from:'류큐', port:'ryukyu', fee:500, best:'nav', sk:{ nav:4, bat:1, gun:1, sur:3, trd:2, ck:2 },
+    ds:'명나라와 시암을 오가는 류큐 무역선의 키잡이. 섬과 섬 사이 물길을 별처럼 외운다.',
+    cond:{ t:'항구 15곳 이상 발견', ok:() => Object.keys(save.found).length >= 15 },
+    meet:[
+      ['narr', '나하 항구. 붉은 기와 지붕 아래, 햇볕에 그을린 젊은이가 해도를 접고 있다.'],
+      ['taru', '나는 다루. 진공선을 타고 푸젠과 시암을 몇 번이나 오갔지.'],
+    ],
+    no:[['taru', '그런데 바다를 많이 모르는 선장이라면 곤란해. 항구를 열다섯 곳은 다녀 보고 와.']],
+    yes:[['taru', '이만큼 다녔으면 진짜 뱃사람이네. 좋아, 키는 내게 맡겨.']] },
+  pedro:   { ch:'pedro', from:'포르투벨류', port:'portobelo', fee:450, best:'bos', sk:{ nav:2, bat:4, gun:3, sur:1, trd:1, ck:1 },
+    ds:'스페인 노예 농장에서 도망쳐 밀림 마을에서 자란 시마론. 밀림과 바다 양쪽 싸움을 다 안다.',
+    meet:[
+      ['narr', '노새 행렬이 지나는 부두 뒷골목. 키 큰 사내가 벽에 기대 바다를 보고 있다.'],
+      ['pedro', '페드로라고 하오. 이 도시 사람들은 나를 도망친 노예라고 부르지.'],
+      ['pedro', '난 누구의 것도 아니오. 다만 바다로 나가고 싶소. 싸움이라면 자신 있소.'],
+    ] },
 };
 
 // 관측(파수꾼): 먼 수평선의 돛과 해안을 먼저 알아보는 눈
-const EYE = { manuel:3, cornelis:3, yasube:4, antonio:1, ines:1, horhe:2, marco:2, ibrahim:3, farhad:1, aman:4, shinsuke:3, linmei:3, yara:5 };
+const EYE = { manuel:3, cornelis:3, yasube:4, antonio:1, ines:1, horhe:2, marco:2, ibrahim:3, farhad:1, aman:4, shinsuke:3, linmei:3, yara:5, murad:2, edward:3, kannan:1, taru:3, pedro:4 };
 for(const [id, v] of Object.entries(EYE)) if(MATES[id]) MATES[id].sk.eye = v;
+
+// 주점 주인이 먼저 알려 주는 말 (이 말을 들어야 그 동료와 이야기할 수 있음)
+const MATE_TV = {
+  ines:    '혹시 이네스를 아시오? 저기 큰 솥 젓는 여자요. 마른 비스킷도 그 손을 거치면 잔칫상이 된다니까.',
+  horhe:   '혹시 호르헤라는 포수 아시오? 무적함대에서 살아 돌아온 사람이라오. 저 구석에서 화약 냄새 풍기는 사내요.',
+  marco:   '베네치아의 지도쟁이 마르코를 아시오? 창가에서 컴퍼스 굴리는 젊은이요. 먼바다 이야기라면 눈을 반짝이지.',
+  ibrahim: '이브라힘 영감을 아시오? 할아버지가 바스쿠 다 가마의 배를 인도까지 이끌었다는 집안이오.',
+  farhad:  '파르하드라는 상인 아시오? 주판알 튕기는 소리만 들어도 금화가 불어난다는 사람이오. 다만 콧대가 높지.',
+  aman:    '아만을 아시오? 해협 물길이며 해적 소굴이며 모르는 게 없는 사람이오. 저기 머리에 천 두른 사내요.',
+  shinsuke:'요즘 칼 찬 떠돌이 무사들이 자주 오는데… 신스케라는 무사를 아시오? 칼솜씨가 대단하다더군.',
+  linmei:  '린메이 선장을 아시오? 아버지 정크선을 물려받은 여선장이오. 웬만한 선장은 눈에도 안 차 한다오.',
+  yara:    '야라라는 아가씨를 아시오? 부두 끝에서 늘 수평선을 보는 타이노 여인이오. 그 눈은 매보다 밝다오.',
+  murad:   '무라드를 아시오? 해적선에서 자란 사내인데, 이제 손 씻고 정직한 배를 찾는다오. 칼 하나는 알제 최고지.',
+  edward:  '에드워드 영감을 아시오? 드레이크 경과 세상을 한 바퀴 돈 항해사라오. 별 재는 솜씨가 런던 제일이지.',
+  kannan:  '칸난을 아시오? 이 동네 제일가는 요리사요. 그 사람 카레 한 그릇이면 뱃멀미도 낫는다니까.',
+  taru:    '다루를 아시오? 진공선 키를 잡던 젊은이요. 섬과 섬 사이 물길을 별처럼 외운다오.',
+  pedro:   '페드로를 아시오? 농장에서 도망쳐 밀림에서 자란 사내요. 싸움이라면 이 도시 병사들도 피해 다니지.',
+};
 const Crew = {
   init(){
     const H = HEROES[HERO_ID()];
@@ -176,15 +235,26 @@ const Crew = {
     if(!quiet) toast(at ? `${nm} 합류! ${at} 자리에 앉았어요` : `${nm} 합류! 자리가 꽉 차서 쉬는 중이에요 (⚓ 배에서 바꿀 수 있어요)`);
   },
 
+  // 처음부터 함께한 동료와 이야기 동료(안토니오·야스베에)는 고용 수 제한·해고에서 빠짐
+  core(id){ return HEROES[HERO_ID()].mates.includes(id) || ['antonio', 'yasube'].includes(id); },
+  others(){ return save.mates.filter(id => !this.core(id)); },
+  canHire(){ return this.others().length < this.max() + 3; }, // 나머지 동료는 자리 + 3명보다 적을 때만 더 태움 (이미 많아도 내보내지는 않음)
+  fire(id){
+    if(this.core(id) || !this.has(id) || save.gold < FIRE_COST) return false;
+    addGold(-FIRE_COST); save.mates = save.mates.filter(m => m !== id); this.clearMate(id); persist(); return true;
+  },
   // 이 항구 주점에 있는, 아직 태우지 않은 동료
   here(portId){ const e = Object.entries(MATES).find(([id, m]) => m.port === portId && !this.has(id) && !(save.dead || []).includes(id)); return e ? e[0] : null; }, // 죽은 동료는 다시 못 만남
 };
 
 // ---------- 주점에서 만나기 ----------
+// 주점 주인이 먼저 그 사람 이야기를 해 줘야(MATE_TV) 이야기를 나눌 수 있음
+const tvHeard = id => !!(save.tvHeard || {})[id];
 function renderMeetBtn(){
   const p = seaScene().inPort, id = p && Crew.here(p.id), b = $('pMeet');
-  b.hidden = !id; if(!id) return;
-  b.textContent = `👤 주점 구석의 낯선 사람 · ${CHARS[MATES[id].ch].nm}`;
+  b.hidden = !id || (!tvHeard(id) && !!MATE_TV[id]); if(b.hidden) return;
+  const nm = CHARS[MATES[id].ch].nm;
+  b.textContent = `👤 ${nm}${josa(nm, '과', '와')} 이야기하기`;
 }
 $('pMeet').addEventListener('click', () => {
   const p = seaScene().inPort, id = p && Crew.here(p.id); if(!id) return;
@@ -192,6 +262,12 @@ $('pMeet').addEventListener('click', () => {
   const val = v => typeof v === 'function' ? v() : (v || []); // 주인공에 따라 대사가 다른 동료
   const lines = [...val(m.meet)];
   if(!ok){ lines.push(...val(m.no), ['sys', `고용 조건: ${m.cond.t}`]); }
+  else if(!Crew.canHire()){ // 동료가 너무 많음 → 처음부터 함께한 동료가 말림
+    const core = HEROES[HERO_ID()].mates[0];
+    lines.push(...val(m.yes), [core, `선장, 지금 배에 동료가 너무 많아요. 자리는 ${Crew.max()}개뿐인데 쉬는 사람만 늘면 다툼이 납니다.`],
+      [core, '새 사람을 태우려면 먼저 누군가와 작별하셔야겠어요. (⚓ 배 화면에서 해고할 수 있어요)'],
+      ['sys', `처음 동료·이야기 동료를 뺀 동료가 자리 수 + 3 (${Crew.max() + 3}명)보다 적어야 더 고용할 수 있어요 · 지금 ${Crew.others().length}명`]);
+  }
   else {
     lines.push(...val(m.yes));
     lines.push({ choice:[
@@ -207,13 +283,14 @@ $('pMeet').addEventListener('click', () => {
 
 // ---------- 배 상태창 ----------
 let roomSeat = null; // 고른 자리
+let roomFire = null; // 해고 확인 중인 동료
 const face = ch => `<span class="rFace">${portrait(CHARS[ch])}</span>`;
 const skillLine = (id, hi) => Object.entries(SKILLS).map(([k, nm]) => `<span class="${k === hi ? 'hi' : ''}">${nm} ${mateSk(id, k)}</span>`).join('');
 
 function openRoom(){
   const sea = seaScene(); if(!sea) return;
   sea.roomOpen = true; sea.gasId = null; held.L = held.R = false;
-  roomSeat = null; renderRoom(); showRoomTab('seats');
+  roomSeat = null; roomFire = null; renderRoom(); showRoomTab('seats');
   $('shipRoom').hidden = false;
 }
 function closeRoom(){
@@ -230,7 +307,7 @@ function renderRoom(){
   $('rStats').innerHTML = [
     `선체 <b>${Math.ceil(pl.hull)}/${pl.maxHull}</b>`, `선원 <b>${pl.crew}/${pl.maxCrew}</b>`, `대포 <b>${stat.guns()}문</b>`,
     `보급 <b>${Supply.daysLeft(pl.crew, lat)}일</b>`, `속도 <b>${Math.round(stat.speedMul()*100)}%</b>`,
-  ].join(' · ') + `<br><span class="rCargo">짐 <b>${cargoUsed()}/${stat.hold()}</b>${goods ? ` · ${goods}` : ' · 비어 있음'}</span>`;
+  ].join(' · ') + `<br><span class="rCargo">선장 체력 <b>${Cap.v()}/${Cap.max()}</b> · 짐 <b>${cargoUsed()}/${stat.hold()}</b>${goods ? ` · ${goods}` : ' · 비어 있음'}</span>`;
   $('rUsed').textContent = `${Crew.used()}/${Crew.max()}`;
   // 자리 카드
   const hero = `<div class="rSeat cap">${face('hero')}<div><span class="sn">선장</span><b>${HERO()}</b><small>배 전체를 이끈다</small></div></div>`;
@@ -249,6 +326,7 @@ function renderRoom(){
   $('rMates').innerHTML = save.mates.map(id => {
     const m = MATES[id], at = Crew.seatOf(id);
     let btn = '';
+    if(!s && !Crew.core(id)) btn = `<button class="fire" data-fire="${id}">${roomFire === id ? `정말 해고? · 금화 ${FIRE_COST}` : '해고'}</button>`; // 두 번 눌러야 해고
     if(s){
       if(at === s.id) btn = `<button data-off="${s.id}">자리 비우기</button>`;
       else btn = `<button class="primary" data-put="${id}">여기 앉히기${s ? ` (${s.ds(mateSk(id, s.sk)).split(' · ')[0]})` : ''}</button>`;
@@ -256,7 +334,7 @@ function renderRoom(){
     return `<div class="rMate${at ? ' on' : ''}">${face(m.ch)}
       <div class="mi"><div class="mn"><b>${CHARS[m.ch].nm}</b> <small>${m.from} · ${at ? SEAT[at].nm : '쉬는 중'}</small></div>
       <div class="ms">${m.ds}</div><div class="sk">${skillLine(id, s && s.sk)}</div></div>${btn}</div>`;
-  }).join('') + `<p class="rTip">새 동료는 항구 주점에서 만날 수 있어요. 큰 배일수록 자리가 많아요.</p>`;
+  }).join('') + `<p class="rTip">새 동료는 항구 주점 주인에게 소개를 받아 만날 수 있어요. 처음 동료·이야기 동료를 뺀 동료는 자리 수 + 3명보다 적어야 더 태울 수 있어요 (지금 ${Crew.others().length}명 · 자리 ${Crew.max()}개) · 해고하면 금화 ${FIRE_COST}닢을 줘요.</p>`;
 }
 $('rSeats').addEventListener('click', e => {
   const b = e.target.closest('[data-seat]'); if(!b) return;
@@ -265,6 +343,16 @@ $('rSeats').addEventListener('click', e => {
   roomSeat = roomSeat === id ? null : id; renderRoom();
 });
 $('rMates').addEventListener('click', e => {
+  const fire = e.target.closest('[data-fire]');
+  if(fire){
+    const id = fire.dataset.fire, nm = CHARS[MATES[id].ch].nm;
+    if(roomFire !== id){ roomFire = id; renderRoom(); return; } // 한 번 더 눌러야 해고
+    roomFire = null;
+    if(save.gold < FIRE_COST){ toast(`해고하려면 금화 ${FIRE_COST}닢이 필요해요`); renderRoom(); return; }
+    Crew.fire(id); toast(`${nm}${josa(nm, '과', '와')} 작별했어요 · 금화 -${FIRE_COST} (${MATES[id].from} 주점에서 다시 만날 수 있어요)`);
+    renderRoom(); return;
+  }
+  roomFire = null;
   const put = e.target.closest('[data-put]'), off = e.target.closest('[data-off]');
   if(put && roomSeat){
     if(!Crew.seat(roomSeat, put.dataset.put)){ toast(`자리가 ${Crew.max()}개뿐이에요. 먼저 다른 자리를 비우세요`); return; }

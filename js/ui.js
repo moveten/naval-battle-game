@@ -117,6 +117,9 @@ $('pTavern').addEventListener('click', () => {
     const s = Calendar.season();
     pick = s === 'sw' ? '지금은 남서 계절풍 철이오. 동쪽이나 북쪽으로 가는 배라면 지금 떠나게.' : s === 'ne' ? '북동 계절풍이 부는 철이라 서쪽으로 돌아가기 좋다네. 동쪽으로 가려면 5월까지 기다리게.' : '바람이 바뀌는 달이오. 한 달만 기다리면 계절풍이 제대로 불 거요.';
   }
+  // 이 주점에 동료가 될 사람이 있으면, 주인이 먼저 그 사람을 아느냐고 물어봄 → 그 뒤에 이야기할 수 있음
+  const mid = Crew.here(p.id);
+  if(mid && !tvHeard(mid) && MATE_TV[mid]){ pick = MATE_TV[mid]; (save.tvHeard || (save.tvHeard = {}))[mid] = true; persist(); renderMeetBtn(); }
   r.dataset.last = pick; Tavern.show(p, pick); // 주점 장면: 주인이 말풍선으로 들려줌 (tavern.js)
 });
 // 다른 메뉴를 누르면 원래 항구 화면으로
@@ -414,14 +417,14 @@ function drawMap(){
     ctx.strokeStyle = '#7ec8e3'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 7, 0, PI*2); ctx.stroke();
   }
   // 찾은 탐험지: 금빛 마름모 (전설을 찾은 곳은 흐리게)
-  for(const st of SITES){
+  for(const st of SiteSet.list()){
     if(!Explore.st(st.id).found) continue;
     const x = ox + st.x*s, y = oy + st.y*s, done = st.legend && Explore.st(st.id).legend;
     ctx.fillStyle = done ? '#8a7a5a' : '#e8c172'; ctx.strokeStyle = '#2a1a0c'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-  const n = PORTS.filter(p => save.found[p.id]).length, ns = SITES.filter(st => Explore.st(st.id).found).length;
-  $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 탐험지 ${ns}/${SITES.length} · ${save.hero === 'blom' ? '단서' : '해도 조각'} ${save.story.pieces.length}/6`;
+  const n = PORTS.filter(p => save.found[p.id]).length, ns = SiteSet.list().filter(st => Explore.st(st.id).found).length;
+  $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 탐험지 ${ns}/${SiteSet.list().length} · ${save.hero === 'blom' ? '단서' : '해도 조각'} ${save.story.pieces.length}/6`;
   $('mapSeason').textContent = Calendar.seasonText();
   // 대서양 바람 화살표 (일 년 내내): 무역풍은 서쪽으로, 편서풍은 동쪽으로
   const arrow = (lo, la, a, col) => {
@@ -496,6 +499,7 @@ const ADMIN_ROWS = [
   { k:'view',    nm:'기본 시야', ds:'탐험지를 찾는 거리', fmt:v => `${v}px` },
   { k:'daySec',  nm:'바다의 하루', ds:'바다에서 하루가 지나는 시간', fmt:v => `${v}초` },
   { k:'knot',    nm:'순풍 속도', ds:'배 속도 100%로 바람을 등지고 갈 때', fmt:v => `${v}노트` },
+  { k:'eatN',    nm:'하루 보급', ds:'선원 몇 명이 하루에 식량 1 · 물 1을 먹는지', fmt:v => `${v}명당 1` },
 ];
 function renderAdmin(){
   $('admBuild').textContent = `v.${BUILD}`;

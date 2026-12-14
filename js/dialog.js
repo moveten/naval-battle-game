@@ -37,6 +37,10 @@ function portrait(c){
     samurai: `<rect x="45" y="17" width="10" height="13" rx="3" fill="${ink}"/><path d="M45 21 L58 18" stroke="${ink}" stroke-width="4"/><path d="M36 76 L50 94 L64 76" stroke="#8a8f9a" stroke-width="4" fill="none"/><path d="M70 74 L86 52" stroke="#c9a24a" stroke-width="3"/>`,
     // 타이노: 긴 머리 + 조개 목걸이 + 깃털
     taino: `<path d="M31 62 Q28 26 50 26 Q72 26 69 62 Q66 40 50 38 Q34 40 31 62 Z" fill="#0a0e10"/><path d="M60 28 Q70 12 76 14 Q70 20 64 32 Z" fill="#d9a441"/><path d="M38 76 Q50 84 62 76" stroke="#f3ecd9" stroke-width="3" fill="none" stroke-dasharray="3 3"/>`,
+    // 류큐: 머리 위 상투 + 머리띠
+    ryukyu: `<circle cx="50" cy="18" r="7" fill="#0a0e10"/><path d="M33 36 Q33 22 50 22 Q67 22 67 36 Z" fill="#0a0e10"/><rect x="32" y="29" width="36" height="5" rx="2" fill="#c94a4a"/><path d="M68 31 L78 36 L68 35 Z" fill="#c94a4a"/>`,
+    // 짧은 곱슬머리 + 귀고리 (시마론)
+    pedro: `<path d="M33 36 Q32 20 50 20 Q68 20 67 36 Q60 27 50 27 Q40 27 33 36 Z" fill="#0a0e10"/><circle cx="36" cy="25" r="4" fill="#0a0e10"/><circle cx="50" cy="21" r="4" fill="#0a0e10"/><circle cx="64" cy="25" r="4" fill="#0a0e10"/><circle cx="33" cy="52" r="2.5" fill="#d9a441"/>`,
     // 쪽 찐 머리 + 비녀
     bun: `<circle cx="50" cy="26" r="9" fill="${ink}"/><path d="M40 22 L62 18" stroke="#c9a24a" stroke-width="2.5"/><path d="M38 78 Q50 70 62 78" stroke="#c9533b" stroke-width="4" fill="none"/>`,
     // 해녀: 흰 물수건

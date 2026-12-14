@@ -14,10 +14,28 @@ const FOOD_PRICE = 2, WATER_PRICE = 1, MIN_CREW = 3;
 // 항해사와 갑판장이 둘 다 앉아 있으면 왼쪽 위 계기판에 '상태'로 보임 (config.js hudBars)
 const Cond = {
   v: () => save.cond ?? 80,
-  add(n){ save.cond = Math.max(0, Math.min(100, Cond.v() + n)); },
-  hire(now, n){ if(n > 0) save.cond = Math.round((Cond.v() * Math.max(0, now) + 80 * n) / (Math.max(0, now) + n)); },
+  add(n){ const b = Cond.v(); save.cond = Math.max(0, Math.min(100, b + n)); Cap.follow(save.cond - b); },
+  hire(now, n){ if(n > 0){ const b = Cond.v(); save.cond = Math.round((b * Math.max(0, now) + 80 * n) / (Math.max(0, now) + n)); Cap.follow(save.cond - b); } },
   dock(){ const c = Cond.v(); Cond.add(c < 60 ? Math.round((80 - c) / 4) : 5); persist(); },
   shown: () => typeof Crew !== 'undefined' && !!save.seats && ['nav', 'bos'].every(k => save.seats[k] && Crew.has(save.seats[k])),
+};
+
+// ---------- 선장 체력 ----------
+// 백병전·결투에서 깎인 체력은 싸움이 끝나도 그대로 남음 (save.capHp)
+// 선원 상태가 오르내리면 선장 체력도 같이 오르내림 (상태 1 = 최대 체력의 1%)
+// 항해 중에는 상태가 떨어져도 선장 체력이 30 아래로는 내려가지 않음
+const CAP_FLOOR = 30;
+const Cap = {
+  max: () => 90 + itemFx('hp'),
+  v(){ const m = Cap.max(); return Math.max(1, Math.min(m, Math.round(save.capHp ?? m))); },
+  set(hp){ save.capHp = Math.max(1, Math.min(Cap.max(), Math.round(hp))); },
+  full(){ delete save.capHp; },
+  follow(dc){
+    if(!dc) return;
+    const h = Cap.v(), d = dc * Cap.max() / 100;
+    if(d > 0) Cap.set(h + d);
+    else if(h > CAP_FLOOR) Cap.set(Math.max(CAP_FLOOR, h + d));
+  },
 };
 
 // ---------- 다친 선원 (약 상자로만 치료) ----------
@@ -60,7 +78,7 @@ const Supply = {
   },
 
   hot: lat => Math.abs(lat) < 23.5,
-  use(crew, lat){ const k = crew / 10 * Math.max(0.1, 1 - 0.03*seatVal('cook') - itemFx('sup')); // 요리사(3%/능력)와 물건 효과를 더한 뒤 한 번만 곱함
+  use(crew, lat){ const k = crew / Admin.get('eatN') * Math.max(0.1, 1 - 0.03*seatVal('cook') - itemFx('sup')); // 요리사(3%/능력)와 물건 효과를 더한 뒤 한 번만 곱함
     return { food:k, water:k * (this.hot(lat) ? 1.5 : 1) }; },
   daysLeft(crew, lat){
     const u = this.use(crew, lat), s = save.sup;

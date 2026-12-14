@@ -40,6 +40,11 @@ const CHARS = {
   shinsuke:{ nm:'신스케',   look:'samurai',   bg:'#3a3a4a' },
   linmei:  { nm:'린메이',   look:'bun',       bg:'#7a3a3a' },
   yara:    { nm:'야라',     look:'taino',     bg:'#2f6b5a' },
+  murad:   { nm:'무라드',   look:'corsair',   bg:'#7a5a2a' },
+  edward:  { nm:'에드워드', look:'officer',   bg:'#3a4a6b' },
+  kannan:  { nm:'칸난',     look:'raju',      bg:'#8a5a2a' },
+  taru:    { nm:'다루',     look:'ryukyu',    bg:'#2f5a6b' },
+  pedro:   { nm:'페드로',   look:'pedro',     bg:'#4a6b3a' },
   title:   { nm:'' },
 };
 

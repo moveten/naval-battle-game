@@ -32,8 +32,8 @@ const store = {
 const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
 const KNOT_PX = 12; // 계기판 속도: 1노트 = 초당 12픽셀
 const ADMIN_KEY = 'naval-admin';
-const ADMIN_DEF = { view:160, daySec:4, knot:16, sailDmg:0.2 }; // 돛 피해 ×0.2는 고정 (관리자 창에서 뺌) · 밤낮은 모두에게 // 게임 기본값: 탐험지 찾는 거리 160px · 하루 4초 · 순풍 16노트 · 돛 피해 ×0.2
-const ADMIN_RANGE = { view:[1, 320, 1], daySec:[1, 20, 1], knot:[10, 20, 1], sailDmg:[0.1, 2, 0.1] };
+const ADMIN_DEF = { view:160, daySec:4, knot:16, sailDmg:0.2, eatN:10 }; // eatN: 선원 N명이 하루에 식량 1 · 물 1 // 돛 피해 ×0.2는 고정 (관리자 창에서 뺌) · 밤낮은 모두에게 // 게임 기본값: 탐험지 찾는 거리 160px · 하루 4초 · 순풍 16노트 · 돛 피해 ×0.2
+const ADMIN_RANGE = { view:[1, 320, 1], daySec:[1, 20, 1], knot:[10, 20, 1], sailDmg:[0.1, 2, 0.1], eatN:[5, 20, 5] };
 const Admin = {
   s: (() => { try { return JSON.parse(store.get(ADMIN_KEY)) || {}; } catch(e) { return {}; } })(),
   on(){ return !!this.s.on; },
