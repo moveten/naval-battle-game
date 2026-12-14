@@ -15,7 +15,7 @@ const SLOTS = { wpn:'무기', arm:'방어구', tool:'항해 도구', chm:'부적
 
 // 가게 지역
 const REG = {
-  eu:['lisbon', 'madeira', 'seville', 'venice', 'london', 'amsterdam'],
+  eu:['lisbon', 'madeira', 'seville', 'bordeaux', 'venice', 'london', 'amsterdam'],
   af:['capeverde', 'elmina', 'luanda', 'saotome', 'mozambique', 'mombasa', 'sofala', 'mogadishu'],
   me:['hormuz', 'algiers', 'aden', 'muscat', 'diu'],
   in:['goa', 'cochin', 'colombo', 'masulipatnam', 'bengal'],
@@ -48,6 +48,7 @@ const ITEMS = {
   scale:     { nm:'명나라 장수의 비늘 갑옷', slot:'arm', g:'e', fx:{ hp:70 }, ds:'쇠 비늘을 촘촘히 꿰맨 명나라 장수의 갑옷.' },
   immortal:  { nm:'불사 부대의 비늘 갑옷', slot:'arm', g:'l', fx:{ hp:90, atk:.10 }, ds:'옛 페르시아 왕을 지키던 \'불사 부대\'의 황금 비늘 갑옷이라 전해진다.' },
   // ---- 항해 도구 ----
+  hwando:    { nm:'조선 환도', slot:'wpn', g:'c', fx:{ atk:.15 }, nosell:true, ds:'조선 수군 시절부터 허리에 찬 칼. 칠천량에서도 놓지 않았다.' },
   vquadrant: { nm:'아버지의 사분의', slot:'tool', g:'c', fx:{ speed:.02, find:.08 }, nosell:true, ds:'디에고 벨레스가 별의 높이를 재던 놋쇠 사분의. 손때가 반질반질하다.' },
   bcompass:  { nm:'아버지의 나침반', slot:'tool', g:'c', fx:{ speed:.03, find:.05 }, nosell:true, ds:'바렌츠 원정에서 코르넬리스가 가지고 돌아온 얀 블롬의 나침반.' },
   hourglass: { nm:'모래시계', slot:'tool', g:'c', fx:{ speed:.02 }, price:90, shop:ALL, ds:'배의 속도를 재는 데 쓴다.' },

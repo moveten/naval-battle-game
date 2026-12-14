@@ -27,7 +27,7 @@ const Story = {
   step(){ return STEPS[save.story.step] || { chap:'-', goal:'자유 항해', target:null }; },
 
   goalText(){
-    if(this.stormLon !== null) return `폭풍을 뚫고 동경 ${this.step().storm.passLon}°까지 (지금 ${this.stormLon.toFixed(1)}°)`;
+    if(this.stormLon !== null) return `폭풍을 뚫고 동경 ${this.step().storm.passLon}°까지 ${this.step().storm.west ? '서쪽으로 ' : ''}(지금 ${this.stormLon.toFixed(1)}°)`;
     const g = this.step().goal; return typeof g === 'function' ? g() : g;
   },
   stormLon: null, // 폭풍 구간 안에 있을 때 내 경도
@@ -57,7 +57,7 @@ const Story = {
       return p ? { x:p.x, y:p.y, nm:p.nm } : null;
     }
     if(this.stormLon !== null){
-      const st = this.step().storm, [x, y] = geo(st.passLon + 1.5, -36);
+      const st = this.step().storm, [x, y] = geo(st.passLon + (st.west ? -1.5 : 1.5), -36);
       return { x, y, nm:`동경 ${st.passLon}°` };
     }
     if(t.pt){ const [x, y] = geo(t.pt.lon, t.pt.lat), rc = this.step().reach; return { x, y, nm:t.pt.nm, r:ringR(t.pt.lon, t.pt.lat, rc ? rc.r : 999) }; }
@@ -150,16 +150,18 @@ const Story = {
     const st = this.step().storm;
     if(!st || !sea.player.alive){ if(sea.forceStorm) sea.forceStorm = false; this.stormLon = null; return; }
     const [lon, lat] = toLonLat(sea.player.img.x, sea.player.img.y);
-    if(st.zone(lon, lat) && lon < st.passLon){
+    // west: 서쪽으로 넘는 폭풍 (동쪽으로 밀어냄 · passLon보다 서쪽으로 가면 통과)
+    const before = st.west ? lon > st.passLon : lon < st.passLon, push = st.west ? 0 : PI;
+    if(st.zone(lon, lat) && before){
       this.stormLon = lon;
       if(!sea.forceStorm){
-        sea.forceStorm = true; sea.wind.a = PI; // 폭풍이 닥치면 바로 서풍(서쪽으로 미는 바람)
+        sea.forceStorm = true; sea.wind.a = push; // 폭풍이 닥치면 바로 반대쪽으로 미는 바람
         if(!save.story.flags.stormSeen){ save.story.flags.stormSeen = true; persist(); Dialog.play(st.start); }
       }
-      sea.wind.target = PI; sea.wind.t = 5; // 바람이 서쪽으로 밀어냄
+      sea.wind.target = push; sea.wind.t = 5; // 바람이 밀어냄
     } else if(sea.forceStorm){
       sea.forceStorm = false; this.stormLon = null;
-      if(lon >= st.passLon){ // 통과!
+      if(!before){ // 통과!
         sea.weather.t = 0.5; sea.wind.t = 0;
         this.fire(st);
       }

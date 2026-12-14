@@ -103,6 +103,7 @@ const Dialog = (() => {
     const mate0 = HEROES[HERO_ID()].mates[0], who = save.hero && save.hero !== 'joao' && line[0] === 'manuel' ? mate0 : line[0], c = CHARS[who] || CHARS.narr;
     let words = line[1];
     if(save.hero === 'emilia' && who === mate0) words = words.replace(/도련님/g, '아가씨').replace(/나으리/g, '나리'); // 에밀리아나는 아가씨
+    if(save.hero === 'haegang' && who === mate0) words = words.replace(/도련님/g, '해강 씨').replace(/나으리/g, '해강 씨'); // 나비는 '해강 씨'
     const nm = typeof c.nm === 'function' ? c.nm() : c.nm;
     full = HERO_ID() !== 'joao' ? words : words.replace(/주앙/g, HERO()); // 주앙 이름 바꾸기는 주앙 이야기에서만
     $box.dataset.kind = who === 'narr' || who === 'sys' || who === 'title' ? who : 'talk';

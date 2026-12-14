@@ -14,7 +14,7 @@ const FOOD_PRICE = 2, WATER_PRICE = 1, MIN_CREW = 3;
 // 항해사와 갑판장이 둘 다 앉아 있으면 왼쪽 위 계기판에 '상태'로 보임 (config.js hudBars)
 const Cond = {
   v: () => save.cond ?? 80,
-  add(n){ const b = Cond.v(); save.cond = Math.max(0, Math.min(100, b + n)); Cap.follow(save.cond - b); },
+  add(n){ const b = Cond.v(); save.cond = Math.max(0, Math.min(100, b + n)); Cap.follow(n > 0 ? n : save.cond - b); }, // 오를 때는 상태가 100이라 더 못 올라도 선장 체력은 회복
   hire(now, n){ if(n > 0){ const b = Cond.v(); save.cond = Math.round((b * Math.max(0, now) + 80 * n) / (Math.max(0, now) + n)); Cap.follow(save.cond - b); } },
   dock(){ const c = Cond.v(); Cond.add(c < 60 ? Math.round((80 - c) / 4) : 5); persist(); },
   shown: () => typeof Crew !== 'undefined' && !!save.seats && ['nav', 'bos'].every(k => save.seats[k] && Crew.has(save.seats[k])),

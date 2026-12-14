@@ -393,7 +393,8 @@ class Sea extends Phaser.Scene {
     const vx = s.vx + Math.cos(this.wind.a)*drift, vy = s.vy + Math.sin(this.wind.a)*drift;
     const ox = img.x, oy = img.y, nx = ox + vx*dt, ny = oy + vy*dt, sp = Math.hypot(vx, vy) || 1;
     // 빠를 때만 뱃머리 앞쪽까지 검사 (느릴 땐 바람에 밀려도 갇히지 않게)
-    const blocked = (x, y) => isLand(x, y) || (sp > 40 && isLand(x + vx/sp*24, y + vy/sp*24));
+    // 윤해강의 빌린 정크: 상단의 바다 밖(북위 0° 남쪽 · 동경 100° 서쪽)도 막힘 (story_haegang.js)
+    const fence = sh.isPlayer && save.rental, blocked = (x, y) => isLand(x, y) || (fence && fenced(x, y)) || (sp > 40 && isLand(x + vx/sp*24, y + vy/sp*24));
     let bump = false;
     s.bumpCool = Math.max(0, s.bumpCool - dt);
     if(isLand(ox, oy) || !blocked(nx, ny)){ img.x = nx; img.y = ny; }
@@ -401,7 +402,8 @@ class Sea extends Phaser.Scene {
       if(!blocked(nx, oy)){ img.x = nx; s.vy *= -0.2; }
       else if(!blocked(ox, ny)){ img.y = ny; s.vx *= -0.2; }
       else { s.vx *= -0.3; s.vy *= -0.3; }
-      if(sp > 110 && s.bumpCool === 0){ bump = true; s.bumpCool = 1; }
+      if(fence && fenced(nx, ny) && !(this.fenceT > time)){ this.fenceT = time + 4000; toast('임씨 상단과 약속한 바다 밖으로는 갈 수 없어요 (북위 0° · 동경 100°)'); }
+      if(sp > 110 && s.bumpCool === 0 && !(fence && fenced(nx, ny))){ bump = true; s.bumpCool = 1; }
       if(sp > 60) s.speed *= 0.6;
     }
     img.x = Phaser.Math.Clamp(img.x, 40, WORLD_W - 40);

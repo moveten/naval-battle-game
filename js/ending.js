@@ -20,23 +20,28 @@ const ENDINGS = {
   open:   { hero:'emilia', nm:'모두의 바다', desc:'「놀라운 바다의 책」은 수백 부로 찍혀 세상의 항구로 흩어졌다. 왕실은 그녀를 반역자라 불렀다.' },
   east:   { hero:'emilia', nm:'숨은 장면 · 동쪽에서 온 배' },
   codex:  { hero:'emilia', nm:'숨은 장면 · 토나티우의 그림책' },
+  west:   { hero:'haegang', nm:'두 바다의 상단', desc:'보르도에서 세운 대상단은 동쪽과 서쪽 바다를 잇는 가장 큰 상단이 되었다.' },
+  homesea:{ hero:'haegang', nm:'조선으로 가는 깃발', desc:'대상단의 깃발을 단 배들이 조선 바다로 돌아갔다. 끌려갔던 사람들이 그 배를 타고 고향에 닿았다.' },
+  noryang:{ hero:'haegang', nm:'숨은 장면 · 노량의 바다' },
+  doyun:  { hero:'haegang', nm:'숨은 장면 · 고아의 소년' },
   // 공통 엔딩 (어느 주인공이든) · 보고 나면 그 주인공 저장이 지워짐
   bad_sea:    { hero:'all', nm:'바다에 잠든 꿈', desc:'배를 잃고 다시 일어설 밑천도 남지 않았다. 선장의 이름은 부두의 소문 속에서 잊혔다.' },
   bad_hunger: { hero:'all', nm:'굶주린 바다', desc:'마지막 선원이 쓰러진 뒤, 배는 주인 없이 바다를 떠돌았다.' },
   bad_time:   { hero:'all', nm:'늦어 버린 항해', desc:'1625년. 스물다섯 해가 흘렀지만 황금의 섬은 끝내 찾지 못했다.' },
   retire:     { hero:'all', nm:'부자 선장의 은퇴', desc:'금화 10만 닢을 모아 고향 항구에 닻을 내렸다. 황금의 섬은 다른 이의 꿈으로 남겨 두었다.' },
 };
-const ENDING_ROWS = [['joao', '주앙'], ['blom', '블롬'], ['emilia', '에밀리아나'], ['all', '공통']];
+const ENDING_ROWS = [['joao', '주앙'], ['blom', '블롬'], ['emilia', '에밀리아나'], ['haegang', '윤해강'], ['all', '공통']];
 // 공통 엔딩 대사
 const COMMON_LINES = {
-  bad_sea:    () => [['narr', '배는 가라앉았고, 다시 일어설 밑천도 남지 않았다.'], ['narr', `${HERO()}는 항구의 싸구려 여관에서 다른 배의 선원 자리를 알아보았지만, 아무도 침몰한 선장을 태우려 하지 않았다.`], ['narr', '해도 조각은 낡은 궤짝 바닥에서 바래 갔다.']],
+  bad_sea:    () => [['narr', '배는 가라앉았고, 다시 일어설 밑천도 남지 않았다.'], ['narr', `${HERO()}${josa(HERO(), '은', '는')} 항구의 싸구려 여관에서 다른 배의 선원 자리를 알아보았지만, 아무도 침몰한 선장을 태우려 하지 않았다.`], ['narr', '해도 조각은 낡은 궤짝 바닥에서 바래 갔다.']],
   bad_hunger: () => [['narr', '식량도 물도 떨어진 지 오래였다. 선원들은 하나둘 갑판에 쓰러졌다.'], ['narr', `마지막까지 키를 잡던 ${HERO()}도 끝내 눈을 감았다.`], ['narr', '몇 달 뒤, 주인 없는 배 한 척이 먼 해안에서 발견되었다.']],
   bad_time:   () => [['narr', '1625년 새해. 처음 바다에 나선 지 스물다섯 해가 흘렀다.'], ['narr', `${HERO()}의 머리는 하얗게 세었고, 해도 조각을 맞추던 손은 떨렸다.`], ['narr', '황금의 섬은 끝내 수평선 너머에 있었다. 이제는 젊은 선장들의 이야기다.']],
-  retire:     () => [['narr', `${HERO()}는 ${portName(HEROES[HERO_ID()].start)} 언덕 위에 큰 집을 짓고, 다시는 배에 오르지 않았다.`], ['narr', '저녁마다 창가에 앉아 들어오는 배들을 세었다. 가끔은 황금의 섬 생각도 났다.'], ['narr', '…그래도 금화 10만 닢이면, 충분히 좋은 항해였다.']],
+  retire:     () => [['narr', `${HERO()}${josa(HERO(), '은', '는')} ${portName(HEROES[HERO_ID()].start)} 언덕 위에 큰 집을 짓고, 다시는 배에 오르지 않았다.`], ['narr', '저녁마다 창가에 앉아 들어오는 배들을 세었다. 가끔은 황금의 섬 생각도 났다.'], ['narr', '…그래도 금화 10만 닢이면, 충분히 좋은 항해였다.']],
 };
 const portName = id => (PORTS.find(p => p.id === id) || {}).nm || id;
 const ENDING_NOTE = {
   joao:'안토니오 코레아는 실존 인물을 바탕으로 했지만, 게임 속 이야기는 지어낸 것이에요. 실제 안토니오는 이탈리아로 건너간 것으로 전해져요.',
+  haegang:'윤해강, 나비, 마르그리트, 임씨 상단, 도윤은 지어낸 인물이에요. 칠천량(1597)·노량(1598) 해전, 일본에 끌려간 조선 사람들과 고아·마카오로 팔려 간 조선 포로, 류큐의 중계 무역, 낭트 칙령(1598)은 실제 역사예요.',
   emilia:'에밀리아나와 그 가족, 라몬, 미겔, 아라나, 윤해강·나비·마르그리트는 지어낸 인물이에요. 카사 데 콘트라타시온(1503), 펠리페 2세의 지리 보고서와 원주민 화가들의 지도(1577~86), 마요르카의 카탈루냐 지도(1375), 마닐라 갤리온 무역은 실제 역사예요.',
   blom:'블롬과 그 가족, 코르넬리스, 야스베에, 편지는 지어낸 이야기예요. 바렌츠 원정(1596~97), 리프더호(1600), 동인도회사(1602), 바렌츠 오두막 발견(1871), 크바스트의 금은도 탐색(1639)은 실제 역사예요.',
 };
@@ -49,6 +54,40 @@ const VIZCAINO = ['narr', '1611년, 스페인 왕실은 탐험가 비스카이�
 const QUAST = ['narr', '1639년, 동인도회사는 크바스트와 타스만을 보내 일본 동쪽 바다에서 금의 섬과 은의 섬을 찾게 했다. 넉 달 넘게 헤맨 끝에, 그해 10월 크바스트는 빈손으로 뱃머리를 돌렸다.'];
 
 const ENDING_LINES = {
+  // ---- 윤해강 ----
+  west: () => [
+    ['hero', '나는 여기 남겠소. 동쪽 바다에서 배운 것과 서쪽 바다에서 배운 것을 하나로 엮어 보겠소.'],
+    ['sys', Ending.reward],
+    ['narr', '1605년, 보르도. 정크선 깃발과 백합 문장을 함께 단 「두 바다 상단」이 세워졌다.'],
+    ['narr', '상단의 배들은 보르도 포도주를 싣고 희망봉을 돌아 말라카와 월항까지 갔고, 비단과 차를 싣고 돌아왔다.'],
+    ['marguerite', '총수님, 이번 달 장부예요. 또 올랐어요!'],
+    ['nabi', '해강 씨, 오늘은 바다 보러 가요. 장부는 내일 봐도 돼요.'],
+    ['narr', '사람들은 그를 「동쪽에서 온 총수」라 불렀다. 그는 끝내 조선 바다로 돌아가지 못했지만, 상단의 배는 해마다 동쪽으로 떠났다.'],
+  ],
+  homesea: () => [
+    ['hero', '총수 자리는 받겠소. 하지만 이 상단의 깃발은 조선 바다로 가야 하오.'],
+    ['sys', Ending.reward],
+    ['narr', '1607년, 상단의 배 여섯 척이 희망봉을 돌아 동쪽으로 떠났다.'],
+    ['narr', '그해 조선과 일본 사이에 다시 사신이 오가기 시작했다. 끌려갔던 사람들이 하나둘 고향으로 돌아왔다.'],
+    ['narr', '해강의 배들은 나가사키와 사쓰마의 포구를 돌며 조선 사람들을 찾아 태웠다. 돈은 상단이 치렀다.'],
+    ['marguerite', '드디어 조선 바다 지도를 내 눈으로 그리게 됐네요!'],
+    ['nabi', '해강 씨, 저기… 저 산이 고향이에요?'],
+    ['hero', '…그렇소. 10년 만이오.'],
+  ],
+  noryang: () => [
+    ['title', '숨은 장면 · 노량의 바다'],
+    ['narr', '몇 해 뒤, 조선 남해 노량 앞바다. 해강은 작은 배를 띄우고 술 한 잔을 바다에 부었다.'],
+    ['hero', '칠천량에서 함께 싸운 동료들, 그리고 이 바다에서 돌아가신 통제사 어른. 저는 살아서 돌아왔습니다.'],
+    ['narr', '나하에서 노로가 불러 준 노래를 나비가 나지막이 따라 불렀다.'],
+    ['nabi', '바다는 다 이어져 있으니까, 류큐 노래도 들리실 거예요.'],
+  ],
+  doyun: () => [
+    ['title', '숨은 장면 · 고아의 소년'],
+    ['narr', '고아의 성당 학교. 키가 훌쩍 큰 청년이 포르투갈 말과 라틴 말로 쓴 편지를 들고 부두로 달려온다.'],
+    ['doyun', '선장님! 아니, 총수님! 저 이제 통역사가 됐어요. 조선 말, 포르투갈 말, 라틴 말 다 해요!'],
+    ['doyun', '상단 배를 타게 해 주세요. 조선으로 돌아가는 사람들 말을 제가 옮길게요.'],
+    ['hero', '…진주의 도윤이가 이렇게 컸구나. 그래, 같이 가자.'],
+  ],
   // ---- 에밀리아나 ----
   royal: () => [
     ['narr', '에밀리아나는 완성된 책과 전설 다섯 가지를 아라나에게 건넸다.'],
@@ -174,13 +213,19 @@ const Ending = {
     const e = save.story.flags.ending;
     if(save.hero === 'blom') return e === 'voc' ? 'voc' : 'secret';
     if(save.hero === 'emilia') return e === 'royal' ? 'royal' : 'open';
+    if(save.hero === 'haegang') return e === 'west' ? 'west' : 'homesea';
     return e === 'gold' ? 'gold' : 'legend';
   },
-  endStep: () => save.hero === 'blom' ? 'b_end' : save.hero === 'emilia' ? 'e_end' : 'c6_end',
-  freeStep: () => save.hero === 'blom' ? 'b_free' : save.hero === 'emilia' ? 'e_free' : 'free',
+  endStep: () => ({ blom:'b_end', emilia:'e_end', haegang:'h_end' })[save.hero] || 'c6_end',
+  freeStep: () => ({ blom:'b_free', emilia:'e_free', haegang:'h_free' })[save.hero] || 'free',
   // 이번 판에 열린 숨은 장면
   hidden(){
     const f = save.story.flags, v = save.story.v || {}, out = [];
+    if(save.hero === 'haegang'){
+      if(f.memorial) out.push('noryang'); // 1장 나하에서 동료들의 넋을 위로함
+      if(f.doyun) out.push('doyun');      // 3장 고아에서 조선 소년 도윤을 풀어 줌
+      return out;
+    }
     if(save.hero === 'emilia'){
       if(f.helpHaegang) out.push('east'); // 4장 류큐에서 윤해강에게 배를 구해 줌
       if(f.codex) out.push('codex');      // 2장 세비야에서 미겔 할머니의 그림책을 찾아 줌
@@ -200,7 +245,8 @@ const Ending = {
   play(){
     const kind = this.kind(), hid = this.hidden();
     Story.setStep(this.endStep());
-    if(kind === 'gold' || kind === 'voc' || kind === 'royal'){
+    if(kind === 'west' || kind === 'homesea'){ addGold(5000); this.reward = '대상단의 총수 · 금화 +5000'; }
+    else if(kind === 'gold' || kind === 'voc' || kind === 'royal'){
       const q = Math.min(20, cargoSpace());
       if(q > 0) addCargo('gold', q, 0);
       addGold(3000);
@@ -270,10 +316,10 @@ const Ending = {
 //  · 아니면 1년 뒤 시작 도시에서 다시: 금화 10%, 장착한 장비 4가지만 남음. 배·짐·물건을 잃고,
 //    처음부터 함께한 동료와 이야기 동료 말고는 모두 죽음
 const Fate = {
-  free: () => ['free', 'b_free', 'e_free', 'c6_end', 'b_end', 'e_end'].includes(save.story.step),
+  free: () => ['free', 'b_free', 'e_free', 'h_free', 'c6_end', 'b_end', 'e_end', 'h_end'].includes(save.story.step),
   keepGold: () => Math.floor(save.gold * 0.1),
   worth(){ return this.keepGold() + Object.values(save.eq).filter(Boolean).reduce((a, id) => a + Items.sellPrice(id), 0); },
-  keepMates(){ const H = HEROES[HERO_ID()]; return save.mates.filter(id => H.mates.includes(id) || id === 'antonio' || id === 'yasube' || id === 'miguel'); },
+  keepMates(){ const H = HEROES[HERO_ID()]; return save.mates.filter(id => H.mates.includes(id) || id === 'antonio' || id === 'yasube' || id === 'miguel' || id === 'marguerite'); },
   lost(kind, title){
     if(this.busy || Ending.over) return; this.busy = true;
     const sea = seaScene(); if(sea && sea.player) sea.player.alive = false;
@@ -294,7 +340,7 @@ const Fate = {
     save.gold = this.keepGold(); save.inv = {}; clearCargo(); save.hurt = 0;
     Maps.lost(lostMaps);
     save.sup = { food:0, water:0, w:0, h:0 };
-    save.noShip = true; save.up.hull = 0; save.roomLv = 0;
+    save.noShip = !save.rental; save.up.hull = 0; save.roomLv = 0; // 빌린 정크는 상단이 다시 빌려줌
     save.lastPort = H.start; save.day += 365; save.cond = 80; Cap.full(); Econ.check({ pay:false }); // 쉬는 1년 동안 급료는 없음 // 1년 쉬고 다시 시작: 선장 체력도 회복
     const sea = seaScene(); if(sea && sea.player) sea.player.crew = 0;
     save.crewN = 0; persist();

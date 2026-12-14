@@ -14,6 +14,7 @@ function portStatus(){
   $('pStatus').innerHTML = `<b>${Calendar.fmt()}</b> · 선체 <b>${Math.ceil(pl.hull)}/${pl.maxHull}</b> · 돛 <b>${Math.ceil(pl.sail)}%</b> · 선원 <b>${pl.crew}/${pl.maxCrew}</b> · 금화 <b>${save.gold}</b>`;
   $('pStatus').innerHTML += ` · 짐 <b>${cargoUsed()}/${stat.hold()}</b>`;
   const p = seaScene().inPort, lat = p ? p.lat : 0, days = Supply.daysLeft(pl.crew, lat), sc = Supply.fullCost();
+  if(p) $('pTavern').textContent = `주점 · 소문 듣기 · 하루 · 금화 ${tavernFee(p.id)}`;
   $('pStatus').innerHTML += ` · 보급 <b>${days}일</b>`;
   Supply.hud(pl, lat);
   $('pSupply').textContent = sc <= 0 ? '🍞 보급 · 식량·물 가득' : save.gold >= sc ? `🍞 보급 · 식량·물 채우기 · ${sc} 금화` : `🍞 보급 · 가진 돈만큼 채우기 · ${save.gold} 금화`;
@@ -103,10 +104,13 @@ $('pCrew').addEventListener('click', () => {
 });
 $('pTavern').addEventListener('click', () => {
   const p = seaScene().inPort; if(!p) return;
+  const fee = tavernFee(p.id); // 해역마다 정해진 술값 (금화 1~5)
+  if(save.gold < fee){ toast(`술 한 잔 값 금화 ${fee}닢이 없어요`); return; }
+  addGold(-fee);
   passDays(1); portStatus(); // 소문을 듣는 데 하루
   // J:로 시작하는 소문은 주앙에게만, B:는 블롬에게만
-  const me = save.hero === 'blom' ? 'B' : save.hero === 'emilia' ? 'E' : 'J'; // E: 에밀리아나
-  const r = $('pRumor'), list = p.rumors.filter(t => !/^[JBE]:/.test(t) || t[0] === me).map(t => t.replace(/^[JBE]:/, ''));
+  const me = ({ blom:'B', emilia:'E', haegang:'H' })[save.hero] || 'J'; // E: 에밀리아나 · H: 윤해강
+  const r = $('pRumor'), list = p.rumors.filter(t => !/^[JBEH]:/.test(t) || t[0] === me).map(t => t.replace(/^[JBEH]:/, ''));
   let pick = list[Math.floor(Math.random()*list.length)];
   if(list.length > 1) while(pick === r.dataset.last) pick = list[Math.floor(Math.random()*list.length)];
   if(Math.random() < 0.5){ const m = marketRumor(p.id); if(m && m !== r.dataset.last) pick = m; }
@@ -165,6 +169,13 @@ function collectOrders(){
 const shipsHere = () => { const p = seaScene().inPort; return !!p && Object.entries(SHIPS).some(([id, sh]) => sh.sold.includes(p.id) && (save.noShip || id !== save.ship)); };
 function renderShop(){
   showGold();
+  if(save.rental){ // 윤해강: 빌린 정크는 배 바꾸기 · 공간 나누기 · 강화를 못 함
+    document.querySelectorAll('#shopTabs button').forEach(b => { b.hidden = true; });
+    $('shipPane').hidden = true; $('layPane').hidden = true; $('upPane').hidden = false;
+    $('upInfo').innerHTML = '임씨 상단에서 빌린 정크예요.<br>배 바꾸기 · 공간 나누기 · 강화는 독립한 뒤에 할 수 있어요.';
+    $('upList').innerHTML = ''; return;
+  }
+  document.querySelectorAll('#shopTabs button').forEach(b => { b.hidden = false; });
   const showShips = save.noShip || shipsHere();
   document.querySelector('#shopTabs button[data-t="ships"]').hidden = !showShips;
   if(!showShips && shopTab === 'ships') shopTab = 'lay';
@@ -424,7 +435,7 @@ function drawMap(){
     ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   const n = PORTS.filter(p => save.found[p.id]).length, ns = SiteSet.list().filter(st => Explore.st(st.id).found).length;
-  $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 탐험지 ${ns}/${SiteSet.list().length} · ${save.hero === 'emilia' ? `전설 ${EmMaps.legends().length}/5 · 지도 소식 ${save.story.infoN || 0}/3` : `${save.hero === 'blom' ? '단서' : '해도 조각'} ${save.story.pieces.length}/6`}`;
+  $('mapInfo').textContent = `${Calendar.fmt()} · 발견한 항구 ${n}/${PORTS.length} · 탐험지 ${ns}/${SiteSet.list().length} · ${save.hero === 'haegang' ? (save.rental ? '빌린 정크 · 상단의 바다 안' : '독립한 정크') : save.hero === 'emilia' ? `전설 ${EmMaps.legends().length}/5 · 지도 소식 ${save.story.infoN || 0}/3` : `${save.hero === 'blom' ? '단서' : '해도 조각'} ${save.story.pieces.length}/6`}`;
   $('mapSeason').textContent = Calendar.seasonText();
   // 대서양 바람 화살표 (일 년 내내): 무역풍은 서쪽으로, 편서풍은 동쪽으로
   const arrow = (lo, la, a, col) => {
@@ -469,6 +480,18 @@ $('titleBtn').addEventListener('click', () => {
 
 // ---------- 해도 조각 ----------
 function renderPieces(){
+  if(save.hero === 'haegang'){ // 윤해강: 해도 조각 대신 상단 장부 (독립 · 7장 조건)
+    const card = (t, a, b, ok) => `<div class="piece ${ok ? 'got p2' : 'missing'}"><b>${t}</b><span class="where">${a}</span><span class="clue">${b}</span></div>`;
+    $('pieces').querySelector('h2').textContent = '상단 장부';
+    $('piecesInfo').textContent = save.rental ? '임씨 상단의 정크를 빌려 모는 중 · 독립하면 어느 바다로든 갈 수 있어요' : '독립한 정크 선장 · 세상 모든 바다를 알고 금화를 모아 보르도로';
+    $('pieceGrid').innerHTML =
+      card('배', save.rental ? '빌린 정크' : '내 배', save.rental ? `독립 값 금화 ${FREE_GOLD.toLocaleString()} + 쌀 ${FREE_RICE}` : '임씨 상단에서 독립했어요', !save.rental) +
+      card('상납금', save.rental ? `매달 1일 금화 ${RENT_TRIBUTE}` : '없음', save.rental ? '북위 0° 북쪽 · 동경 100° 동쪽만' : '어느 바다로든', !save.rental) +
+      card('항구', `${H7.ports()}/${PORTS.length}`, '모든 항구를 발견', H7.ports() >= PORTS.length) +
+      card('탐험지', `${H7.sites()}/${SiteSet.list().length}`, '이번 이야기의 모든 탐험지', H7.sites() >= SiteSet.list().length) +
+      card('금화', `${save.gold.toLocaleString()}/${H7_GOLD.toLocaleString()}`, '보르도 대상단의 총수가 되려면', save.gold >= H7_GOLD);
+    return;
+  }
   if(save.hero === 'emilia'){ // 에밀리아나: 해도 조각 대신 아버지의 지도책 (지도 소식 · 전설)
     const L = EmMaps.legends(), list = EmMaps.list();
     $('pieces').querySelector('h2').textContent = '놀라운 바다의 책';

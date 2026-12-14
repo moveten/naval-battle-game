@@ -60,6 +60,31 @@ const SIDE = {
     ] }],
     reward:{ skill:['yasube', 'ck'], items:{ medicine:1 } } },
 
+  // ---- 윤해강의 동료 이야기 ----
+  nabi: { nm:'나비의 아버지', mate:'nabi', hero:'haegang', start:'any', cond:() => !!save.story.flags.free,
+    intro:[
+      ['nabi', '해강 씨, 우리 아버지는 류큐 진공선을 몰고 시암을 오가다 돌아오지 못했어요.'],
+      ['nabi', '아유타야에 아버지가 묵던 류큐 사람들의 집이 있대요. 거기 가 보고 싶어요.'],
+    ],
+    steps:[{ goal:'시암 아유타야에 들르기', port:'ayutthaya', scene:[
+      ['narr', '아유타야 강가의 류큐 상인 숙소. 늙은 주인이 나비의 얼굴을 보더니 눈시울을 붉힌다.'],
+      ['narr', '"자네 아버지가 맡기고 간 것이네. 딸이 오면 주라고." 낡은 나침반 하나가 나비의 손에 쥐어졌다.'],
+      ['nabi', '…아버지. 이제 이걸로 해강 씨 배를 끝까지 데려갈게요.'],
+    ] }],
+    reward:{ skill:['nabi', 'nav'], items:{ compass:1 }, gold:200 } },
+
+  marguerite: { nm:'생말로의 집', mate:'marguerite', hero:'haegang', start:'any', cond:() => sideIdx(save.story.step) >= sideIdx('h6_bordeaux'),
+    intro:[
+      ['marguerite', '선장님, 내 고향 생말로는 보르도 북쪽이에요. 집을 나온 지 4년… 어머니께 살아 있다고만 말하고 싶어요.'],
+      ['marguerite', '생말로는 작은 항구라 배를 댈 순 없으니, 앞바다까지만 가 줘요.'],
+    ],
+    steps:[{ goal:'프랑스 생말로 앞바다로', reach:{ lon:-2.2, lat:48.85, r:170, nm:'생말로 앞바다' }, scene:[
+      ['narr', '성벽으로 둘러싸인 작은 항구 도시. 마르그리트가 작은 배를 타고 부두로 노를 저어 간다.'],
+      ['narr', '해 질 무렵 돌아온 그녀의 눈이 빨갛다. 손에는 어머니가 싸 준 빵과 낡은 직각기가 들려 있었다.'],
+      ['marguerite', '어머니가 그러셨어요. 「남자 옷이든 여자 옷이든, 살아서 돌아오면 됐다」고요.'],
+    ] }],
+    reward:{ skill:['marguerite', 'trd'], items:{ crossstaff:1 } } },
+
   // ---- 에밀리아나의 동료 이야기 ----
   ramon: { nm:'바스크의 고래잡이', mate:'ramon', hero:'emilia', start:'any', cond:() => sideIdx(save.story.step) >= sideIdx('e2_cochineal'),
     intro:[

@@ -2,7 +2,7 @@
 // 특산품: from = 싸게 살 수 있는 항구, base = 산지 가격
 const GOODS = [
   // 유럽
-  { id:'wine',      nm:'포도주', base:12, from:['lisbon','madeira','seville'] },
+  { id:'wine',      nm:'포도주', base:12, from:['lisbon','madeira','seville','bordeaux'] },
   { id:'cloth',     nm:'모직물', base:15, from:['lisbon','london','amsterdam'] },
   { id:'olive',     nm:'올리브유', base:9, from:['seville','algiers'] },
   { id:'arms',      nm:'화승총', base:35, from:['amsterdam','london','lisbon'] },
@@ -74,12 +74,15 @@ const SPILL = 0.35; // 같은 분류의 다른 물건에 번지는 정도
 // 지역: 유럽 7 · 아프리카 8 · 서아시아(인도까지) 9 · 동남아시아 9 · 동북아시아 5 · 신대륙 9
 const ZONE = {
   veracruz:'am', havana:'am', santodomingo:'am', sanjuan:'am', jamaica:'am', portobelo:'am', maracaibo:'am', cayenne:'am', pernambuco:'am',
-  lisbon:'eu', madeira:'eu', seville:'eu', algiers:'eu', venice:'eu', london:'eu', amsterdam:'eu',
+  lisbon:'eu', madeira:'eu', seville:'eu', bordeaux:'eu', algiers:'eu', venice:'eu', london:'eu', amsterdam:'eu',
   capeverde:'af', elmina:'af', saotome:'af', luanda:'af', sofala:'af', mozambique:'af', mombasa:'af', mogadishu:'af',
   aden:'wa', muscat:'wa', hormuz:'wa', diu:'wa', goa:'wa', cochin:'wa', colombo:'wa', masulipatnam:'wa', bengal:'wa',
   pegu:'sea', ayutthaya:'sea', aceh:'sea', malacca:'sea', banten:'sea', brunei:'sea', ternate:'sea', banda:'sea', manila:'sea',
   macau:'nea', yuegang:'nea', ryukyu:'nea', nagasaki:'nea', sakai:'nea',
 };
+// 주점 한 번 이용하는 값 (해역마다 다름)
+const TAVERN_FEE = { eu:5, am:4, nea:3, wa:3, sea:2, af:1 };
+const tavernFee = portId => TAVERN_FEE[ZONE[portId]] || 3;
 // 교역 배율 (기본 1): 사는 값 = 원래 값 × 전세계.buy × 지역.buy, 파는 값 = 원래 값 × 전세계.sell × 지역.sell
 const MARKET = {
   world:{ nm:'전세계',     buy:1, sell:0.91 },

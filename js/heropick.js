@@ -27,11 +27,12 @@ function showTitle(sea, go){
   $('pfJoao').innerHTML = portrait({ look:'hero', bg:'#3d6b7d' });
   $('pfBlom').innerHTML = portrait({ look:'dutch', bg:'#a8642a' });
   $('pfEmilia').innerHTML = portrait({ look:'emilia', bg:'#8a3a4a' });
+  $('pfHaegang').innerHTML = portrait({ look:'haegang', bg:'#3a4a5a' });
   renderTitle();
   $('heroPick').hidden = false;
 }
 function renderTitle(){
-  for(const [h, k] of [['joao', 'Joao'], ['blom', 'Blom'], ['emilia', 'Emilia']]){
+  for(const [h, k] of [['joao', 'Joao'], ['blom', 'Blom'], ['emilia', 'Emilia'], ['haegang', 'Haegang']]){
     const s = slotSave(h);
     $(`prog${k}`).textContent = s ? `📍 ${slotPort(s)} · ${slotText(s)}` : '아직 시작하지 않았어요';
     $(`pick${k}`).textContent = s ? '⛵ 이어하기' : '⛵ 시작하기';
@@ -59,6 +60,7 @@ document.querySelectorAll('#heroPick [data-a]').forEach(b => b.addEventListener(
 }));
 if(save.hero === 'blom') $('piecesBtn').textContent = '📜 단서';
 if(save.hero === 'emilia') $('piecesBtn').textContent = '📜 지도책';
+if(save.hero === 'haegang') $('piecesBtn').textContent = '📜 상단 장부';
 
 $('buildNo').textContent = `(v.${BUILD})`; // 제목 옆 빌드 번호 (js/version.js)
 

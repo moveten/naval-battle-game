@@ -41,7 +41,7 @@ const Econ = {
   // 1월 1일: 도시마다 생산량이 조금씩 바뀜
   year(){ for(const p of PORTS) save.prod[p.id] = Math.max(PROD_MIN, Math.min(PROD_MAX, (save.prod[p.id] || 40) + Math.floor(Math.random() * 11) - 5)); },
   // 매달 1일 급료
-  due(){ const sea = seaScene(), crew = sea && sea.player ? sea.player.crew : 0; return { mates:save.mates.length, crew, gold:save.mates.length * WAGE_MATE + crew * WAGE_CREW }; },
+  due(){ const sea = seaScene(), crew = sea && sea.player ? sea.player.crew : 0, tribute = save.rental ? RENT_TRIBUTE : 0; return { mates:save.mates.length, crew, tribute, gold:save.mates.length * WAGE_MATE + crew * WAGE_CREW + tribute }; }, // 윤해강: 빌린 정크면 상납금도
   pay(){
     const d = this.due(); if(d.gold <= 0) return 0;
     const [y, m] = Calendar.ymd(), give = Math.min(save.gold, d.gold);
@@ -49,7 +49,7 @@ const Econ = {
     if(give < d.gold){ // 다 못 주면 선원들이 실망함
       Cond.add(-10);
       toast(`${m}월 1일 급료 ${d.gold} 중 ${give}만 줬어요 · 선원 상태 -10`);
-    } else toast(`${m}월 1일 급료 · 동료 ${d.mates}명 × ${WAGE_MATE} + 선원 ${d.crew}명 × ${WAGE_CREW} = 금화 -${d.gold}`);
+    } else toast(`${m}월 1일 급료 · 동료 ${d.mates}명 × ${WAGE_MATE} + 선원 ${d.crew}명 × ${WAGE_CREW}${d.tribute ? ` + 상단 상납금 ${d.tribute}` : ''} = 금화 -${d.gold}`);
     return give;
   },
 };
