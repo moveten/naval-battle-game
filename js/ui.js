@@ -532,7 +532,7 @@ window.addEventListener('resize', () => { if(!$map.hidden) drawMap(); });
 
 // ---------- 관리자 창 (테스트 모드에서만 · 세계 지도 아래 [관리자]) ----------
 const ADMIN_ROWS = [
-  { k:'view',    nm:'기본 시야', ds:'탐험지를 찾는 거리 (항구는 × 2.5)', fmt:v => `${v}px` },
+  { k:'view',    nm:'기본 시야', ds:'탐험지를 찾는 거리 (항구는 × 1.25)', fmt:v => `${v}px` },
   { k:'daySec',  nm:'바다의 하루', ds:'바다에서 하루가 지나는 시간', fmt:v => `${v}초` },
   { k:'knot',    nm:'순풍 속도', ds:'배 속도 100%로 바람을 등지고 갈 때', fmt:v => `${v}노트` },
   { k:'eatN',    nm:'하루 보급', ds:'선원 몇 명이 하루에 식량 1 · 물 1을 먹는지', fmt:v => `${v}명당 1` },

@@ -43,7 +43,7 @@ const Admin = {
   turn(on){ this.s.on = on; this.save(); },
   // 실제로 쓰는 값
   siteR(){ return this.get('view'); },               // 탐험지 찾는 기본 거리 (기본 80)
-  portR(){ return this.get('view') * 2.5; },         // 항구 찾는 거리 = 탐험지 거리 × 2.5 (기본 200 · 그대로)
+  portR(){ return this.get('view') * 1.25; },        // 항구 찾는 거리 = 탐험지 거리 × 1.25 (기본 100)
   maxSpeed(){ return this.get('knot') * KNOT_PX / 1.25; }, // 배 속도 100%로 순풍(바람 +25%)일 때 knot노트가 되게 (기본 16노트)
   sailHit(){ return Math.max(1, Math.round(12 * ADMIN_DEF.sailDmg)); }, // 포탄이 돛에 맞으면 12 × 배율 (기본 ×0.2 = 2)
 };
