@@ -230,7 +230,7 @@ class Sea extends Phaser.Scene {
     this.drawPorts();
     const g = Math.round(GOLD_DISCOVER * (1 + 0.25*seatVal('look'))); // 파수꾼이 있으면 보상이 커짐
     addGold(g);
-    toast(`새 항구 발견: ${p.nm} +${g} 금화`);
+    toast(`새 항구 발견: ${p.nm} +${g} 금화`, 'explore'); // 항해일지 '탐험'에 기록
   }
 
   makeShip(x, y, key, isPlayer, lvl){

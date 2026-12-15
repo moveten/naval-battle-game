@@ -31,6 +31,7 @@ class Board extends Phaser.Scene {
     this.joyG = this.add.graphics().setDepth(10);
     this.ended = false; this.dueling = false;
 
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT'); // 키보드로도 움직임 (W A S D · 방향키)
     this.input.addPointer(2);
     this.joy = { id:null, bx:0, by:0, dx:0, dy:0 };
     this.input.on('pointerdown', p => { if(this.joy.id === null) Object.assign(this.joy, { id:p.id, bx:p.x, by:p.y, dx:0, dy:0 }); });
@@ -92,8 +93,10 @@ class Board extends Phaser.Scene {
       u.swing = Math.max(0, u.swing - dt);
       const [t, d] = this.nearestFoe(u, u.captain); // 선장은 선원만 공격 (선장끼리는 결투)
       if(u === this.cap){
+        const k = this.keys, kx = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0), ky = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
         const m = Math.hypot(this.joy.dx, this.joy.dy) / JOY_R;
-        if(this.joy.id !== null && m > 0.1){ const a = Math.atan2(this.joy.dy, this.joy.dx); u.x += Math.cos(a)*u.speed*m*dt; u.y += Math.sin(a)*u.speed*m*dt; u.face = a; }
+        if(kx || ky){ const a = Math.atan2(ky, kx); u.x += Math.cos(a)*u.speed*dt; u.y += Math.sin(a)*u.speed*dt; u.face = a; } // 키보드가 우선
+        else if(this.joy.id !== null && m > 0.1){ const a = Math.atan2(this.joy.dy, this.joy.dx); u.x += Math.cos(a)*u.speed*m*dt; u.y += Math.sin(a)*u.speed*m*dt; u.face = a; }
       } else if(u === this.enCap){ // 적 선장: 내 선장을 찾아옴
         const c = this.cap; if(c.alive){ const a = Math.atan2(c.y - u.y, c.x - u.x); u.face = a; u.x += Math.cos(a)*u.speed*0.45*dt; u.y += Math.sin(a)*u.speed*0.45*dt; }
       } else if(t && d > REACH - 4){

@@ -516,7 +516,7 @@ function renderPieces(){
   }).join('');
 }
 $('piecesBtn').addEventListener('click', () => { $map.hidden = true; renderPieces(); $('pieces').hidden = false; });
-// 탐험일지: 최근 30건 (새 것이 위)
+// 항해일지: 최근 30건 (새 것이 위)
 const LOG_ICON = { toast:'💬', rumor:'🍺', explore:'🧭' };
 let logKind = 'all';
 function renderJournal(){
@@ -526,9 +526,20 @@ function renderJournal(){
   $('logList').innerHTML = L.length ? L.map(e => `<div class="logRow k-${e.k}"><span class="lDate">${fmt(e.d)}</span><span class="lText">${LOG_ICON[e.k] || '💬'} ${e.t}</span></div>`).join('')
     : '<p class="tNone">아직 기록이 없어요.</p>';
 }
-$('logBtn').addEventListener('click', () => { $map.hidden = true; renderJournal(); $('logBox').hidden = false; });
+// 어디서 열었는지 기억해 두었다가 닫으면 그리로 돌아감 (지도 버튼 · 바다 · 항구)
+let logBack = 'map';
+function openJournal(){
+  const sea = seaScene(); if(!sea) return;
+  logBack = !$map.hidden ? 'map' : $port.hidden ? 'sea' : 'port';
+  if(logBack === 'map') $map.hidden = true; else if(logBack === 'sea'){ sea.mapOpen = true; sea.gasId = null; held.L = held.R = false; } // 보는 동안 바다를 멈춤
+  renderJournal(); $('logBox').hidden = false;
+}
+$('logBtn').addEventListener('click', openJournal);
 $('logTabs').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if(!b) return; logKind = b.dataset.k; renderJournal(); });
-$('logClose').addEventListener('click', () => { $('logBox').hidden = true; $map.hidden = false; drawMap(); });
+$('logClose').addEventListener('click', () => {
+  $('logBox').hidden = true;
+  if(logBack === 'map'){ $map.hidden = false; drawMap(); } else if(logBack === 'sea') seaScene().mapOpen = false;
+});
 $('piecesClose').addEventListener('click', () => { $('pieces').hidden = true; $map.hidden = false; drawMap(); });
 
 // 처음부터 다시 (팝업으로 한 번 더 물어봄)

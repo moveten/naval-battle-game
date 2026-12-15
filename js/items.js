@@ -262,6 +262,7 @@ function reviewMap(id){
     q = g[id] = { who, m, lat:r5(site.lat), lon:r5(site.lon) }; persist();
   }
   const la = q.lat === 0 ? '적도' : `${q.lat > 0 ? '북위' : '남위'} ${Math.abs(q.lat)}°`, lo = `${q.lon >= 0 ? '동경' : '서경'} ${Math.abs(q.lon)}°`;
+  Log.add(`${nm} 검토 - 측량 ${m}·대략 ${la}, ${lo}`, 'explore'); persist(); // 항해일지 '탐험'에 기록
   Dialog.playLines([
     ['narr', `${CHARS[MATES[who].ch].nm}${josa(CHARS[MATES[who].ch].nm, '이', '가')} ${nm}${josa(nm, '을', '를')} 한참 들여다본다.`],
     [MATES[who].ch, `해안선 모양이랑 별 표시를 보니… 대략 ${la}, ${lo} 근처를 가리키는 것 같습니다.`],
@@ -569,7 +570,7 @@ const Explore = {
   },
   discover(sea, s){
     this.st(s.id).found = true; persist(); this.draw(sea);
-    toast(`탐험지 발견: ${s.nm}`);
+    toast(`탐험지 발견: ${s.nm}`, 'explore');
   },
   // 바다에서 매 프레임: 발견, 탐험 버튼
   update(sea, pl, enemyD){
@@ -671,7 +672,7 @@ const Explore = {
     out.push(['sys', `${days}일이 지났다 · 얻은 것: ${got.join(', ')} · 금화 +${gold}`]);
     return out;
   },
-  // 탐험일지에 결과 남기기 (sys · title 줄)
+  // 항해일지에 결과 남기기 (sys · title 줄)
   logged(s, deep, out){
     const info = out.filter(o => o[0] === 'sys' || o[0] === 'title').map(o => o[1]).join(' · ');
     Log.add(`${s.nm} · ${deep ? '깊이' : '가볍게'} 탐험 · ${info}`, 'explore'); persist();
