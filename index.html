@@ -156,6 +156,15 @@
 </div>
 
 <!-- 해도 조각 -->
+<div class="overlay" id="logBox" hidden>
+  <div class="sheet logSheet">
+    <h2>탐험일지</h2>
+    <p class="gold">알림 · 탐험지 소문 · 탐험 결과 (종류마다 최근 30건)</p>
+    <div class="logTabs" id="logTabs"><button data-k="all" class="on">전체</button><button data-k="toast">💬 알림</button><button data-k="rumor">🍺 소문</button><button data-k="explore">🧭 탐험</button></div>
+    <div class="logList" id="logList"></div>
+    <button class="primary" id="logClose">지도로 돌아가기</button>
+  </div>
+</div>
 <div class="overlay" id="pieces" hidden>
   <div class="sheet pieceSheet">
     <h2>아버지의 해도</h2>
@@ -279,7 +288,7 @@
   <div class="mapHead"><b>세계 지도</b><span id="mapInfo"></span></div>
   <p class="mapSeason" id="mapSeason"></p>
   <canvas id="mapCanvas"></canvas>
-  <div class="mapBtns"><button class="primary" id="mapClose">닫기</button><button class="reset" id="piecesBtn">📜 해도 조각</button><button class="reset" id="titleBtn">🏠 주인공 바꾸기</button><button class="reset" id="resetBtn">처음부터 다시</button><button class="reset admin" id="adminBtn" hidden>관리자</button></div>
+  <div class="mapBtns"><button class="primary" id="mapClose">닫기</button><button class="reset" id="piecesBtn">📜 해도 조각</button><button class="reset" id="logBtn">📖 탐험일지</button><button class="reset" id="titleBtn">🏠 주인공 바꾸기</button><button class="reset" id="resetBtn">처음부터 다시</button><button class="reset admin" id="adminBtn" hidden>관리자</button></div>
 </div>
 
 <!-- 관리자 (테스트 모드에서만) -->

@@ -19,6 +19,12 @@ const surStep = n => (9 - Math.min(8, Math.max(1, n))) / 2;
 // 동료 능력치 = 기본 + 곁가지 이야기 보상으로 오른 만큼 (side.js)
 const mateSk = (id, k) => (MATES[id].sk[k] || 0) + (((save.mateUp || {})[id] || {})[k] || 0);
 
+// 동료 능력치 한 줄 (고용 전에 보여 줌)
+function mateStatText(id){
+  const m = MATES[id], sk = Object.entries(SKILLS).map(([k, nm]) => `${nm} ${mateSk(id, k)}`).join(' · ');
+  const best = (SEATS.find(s => s.id === m.best) || {}).nm;
+  return `${CHARS[m.ch].nm}의 능력 · ${sk}${best ? ` · 잘 맞는 자리: ${best}` : ''} · 고용비 금화 ${Crew.fee(id)}`;
+}
 const FIRE_COST = 300; // 해고할 때 주는 돈
 const REHIRE_DAYS = 183, REHIRE_FEE = 500; // 해고한 동료: 6개월 뒤 다시 나타남 · 다시 고용비
 // 동료 · port: 만나는 항구 · fee: 고용비 · cond: 고용 조건 · best: 처음 앉을 자리
@@ -285,6 +291,7 @@ $('pMeet').addEventListener('click', () => {
   const m = MATES[id], nm = CHARS[m.ch].nm, ok = !m.cond || m.cond.ok();
   const val = v => typeof v === 'function' ? v() : (v || []); // 주인공에 따라 대사가 다른 동료
   const lines = [...val(m.meet)];
+  lines.push(['sys', mateStatText(id)]); // 고용하기 전에 능력치 보여 주기
   if(!ok){ lines.push(...val(m.no), ['sys', `고용 조건: ${m.cond.t}`]); }
   else if(!Crew.canHire()){ // 동료가 너무 많음 → 처음부터 함께한 동료가 말림
     const core = HEROES[HERO_ID()].mates[0];
@@ -326,8 +333,7 @@ function renderRoom(){
   const sea = seaScene(), pl = sea.player, sh = SHIP(), lat = sea.inPort ? sea.inPort.lat : toLonLat(pl.img.x, pl.img.y)[1];
   $('rShip').textContent = `${sh.nm} (${sh.org})`;
   // 첫 줄: 배 상태 · 둘째 줄: 짐 (많이 실은 교역품 2가지까지)
-  const top = Object.entries(save.cargo).filter(([, c]) => c.q > 0).sort((a, b) => b[1].q - a[1].q);
-  const goods = top.slice(0, 2).map(([g, c]) => `${GOOD[g].nm} ${c.q}`).join(' · ') + (top.length > 2 ? ` 외 ${top.length - 2}가지` : '');
+  const goods = cargoSummary();
   $('rStats').innerHTML = [
     `선체 <b>${Math.ceil(pl.hull)}/${pl.maxHull}</b>`, `선원 <b>${pl.crew}/${pl.maxCrew}</b>`, `대포 <b>${stat.guns()}문</b>`,
     `보급 <b>${Supply.daysLeft(pl.crew, lat)}일</b>`, `속도 <b>${Math.round(stat.speedMul()*100)}%</b>`,

@@ -115,7 +115,7 @@ $('pTavern').addEventListener('click', () => {
   let pick = list[Math.floor(Math.random()*list.length)];
   if(list.length > 1) while(pick === r.dataset.last) pick = list[Math.floor(Math.random()*list.length)];
   if(Math.random() < 0.5){ const m = marketRumor(p.id); if(m && m !== r.dataset.last) pick = m; }
-  if(Math.random() < 0.35){ const m = Explore.rumor(p); if(m && m !== r.dataset.last) pick = m; } // 가까운 탐험지 소문
+  if(Math.random() < 0.35){ const m = Explore.rumor(p); if(m && m !== r.dataset.last){ pick = m; Log.add(`${p.nm} 주점 · ${m}`, 'rumor'); } } // 가까운 탐험지 소문 (탐험일지에 남김)
   const past = Calendar.pastNews(); // 지난 역사 소식
   if(past.length && Math.random() < 0.25){ const h = past[Math.floor(Math.random()*past.length)]; if(h !== r.dataset.last) pick = h; }
   if(Calendar.inZone(p.lon, p.lat) && Math.random() < 0.25){ // 계절풍 이야기
@@ -516,6 +516,19 @@ function renderPieces(){
   }).join('');
 }
 $('piecesBtn').addEventListener('click', () => { $map.hidden = true; renderPieces(); $('pieces').hidden = false; });
+// 탐험일지: 최근 30건 (새 것이 위)
+const LOG_ICON = { toast:'💬', rumor:'🍺', explore:'🧭' };
+let logKind = 'all';
+function renderJournal(){
+  document.querySelectorAll('#logTabs button').forEach(b => b.classList.toggle('on', b.dataset.k === logKind));
+  const L = (save.log || []).filter(e => logKind === 'all' || e.k === logKind).slice().reverse();
+  const fmt = day => { const t = new Date(DAY0 + day * 864e5); return `${t.getUTCFullYear()}.${t.getUTCMonth() + 1}.${t.getUTCDate()}`; };
+  $('logList').innerHTML = L.length ? L.map(e => `<div class="logRow k-${e.k}"><span class="lDate">${fmt(e.d)}</span><span class="lText">${LOG_ICON[e.k] || '💬'} ${e.t}</span></div>`).join('')
+    : '<p class="tNone">아직 기록이 없어요.</p>';
+}
+$('logBtn').addEventListener('click', () => { $map.hidden = true; renderJournal(); $('logBox').hidden = false; });
+$('logTabs').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if(!b) return; logKind = b.dataset.k; renderJournal(); });
+$('logClose').addEventListener('click', () => { $('logBox').hidden = true; $map.hidden = false; drawMap(); });
 $('piecesClose').addEventListener('click', () => { $('pieces').hidden = true; $map.hidden = false; drawMap(); });
 
 // 처음부터 다시 (팝업으로 한 번 더 물어봄)

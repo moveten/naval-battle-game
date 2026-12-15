@@ -80,6 +80,11 @@ const ZONE = {
   pegu:'sea', ayutthaya:'sea', aceh:'sea', malacca:'sea', banten:'sea', brunei:'sea', ternate:'sea', banda:'sea', manila:'sea',
   macau:'nea', yuegang:'nea', ryukyu:'nea', nagasaki:'nea', sakai:'nea',
 };
+// 짐 요약: 많이 실은 교역품 2가지 + 외 n가지 (배 상태 · 교역소)
+function cargoSummary(){
+  const top = Object.entries(save.cargo).filter(([, c]) => c.q > 0).sort((a, b) => b[1].q - a[1].q);
+  return top.slice(0, 2).map(([g, c]) => `${GOOD[g].nm} ${c.q}`).join(' · ') + (top.length > 2 ? ` 외 ${top.length - 2}가지` : '');
+}
 // 주점 한 번 이용하는 값 (해역마다 다름)
 const TAVERN_FEE = { eu:5, am:4, nea:3, wa:3, sea:2, af:1 };
 const tavernFee = portId => TAVERN_FEE[ZONE[portId]] || 3;
@@ -216,7 +221,8 @@ function renderTrade(){
   const p = seaScene().inPort; if(!p) return;
   hudBars(seaScene().player);
   Story.refreshGoal(); // 짐이 바뀌면 목표 숫자도 바로 바뀌게
-  $('tInfo').innerHTML = `짐칸 <b>${cargoUsed()}/${stat.hold()}</b> · 금화 <b>${save.gold}</b>`;
+  const goods = cargoSummary();
+  $('tInfo').innerHTML = `짐칸 <b>${cargoUsed()}/${stat.hold()}</b>${goods ? ` · ${goods}` : ' · 비어 있음'} · 금화 <b>${save.gold}</b>`; // 배 상태와 같은 짐 정보
   const local = GOODS.filter(g => isLocal(g, p.id));
   const held = GOODS.filter(g => !isLocal(g, p.id) && ((save.cargo[g.id] && save.cargo[g.id].q > 0) || newsMul(p.id, g.id) !== 1));
   const row = g => {

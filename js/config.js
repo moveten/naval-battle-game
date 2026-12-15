@@ -242,7 +242,19 @@ const $spd=$('spd'), $state=$('state'), $needle=$('needle'), $hint=$('hint'), $h
       $crew=$('crew'), $kills=$('kills'), $toast=$('toast'), $over=$('over'), $shop=$('shop'), $pos=$('pos');
 let hintShown = true, kills = 0, toastTimer = null;
 function hideHint(){ if(hintShown){ hintShown = false; $hint.style.opacity = 0; } }
-function toast(t){ $toast.textContent = t; $toast.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(()=>$toast.style.opacity = 0, 1900); }
+// 탐험일지: 토스트 · 탐험지 소문 · 탐험 결과를 종류마다 최근 30건씩 (save.log)
+const LOG_MAX = 30;
+const Log = {
+  add(t, k = 'toast'){
+    if(typeof save === 'undefined' || !save || !t) return;
+    const L = save.log || (save.log = []), last = L[L.length - 1];
+    if(last && last.t === t && last.d === save.day) return; // 같은 날 같은 말은 한 번만
+    L.push({ d:save.day, t, k });
+    const same = L.filter(e => e.k === k); // 종류마다 30건까지 (알림이 많아도 소문·탐험 결과가 밀려나지 않게)
+    if(same.length > LOG_MAX) L.splice(L.indexOf(same[0]), 1);
+  },
+};
+function toast(t){ Log.add(t); $toast.textContent = t; $toast.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(()=>$toast.style.opacity = 0, 1900); }
 // 선원이 최소 선원보다 모자라면 배를 제대로 못 몲: 최소 m명, 지금 p명 → 속도 ×(m+p)/2m, 회전 ×p/m
 function crewShort(p){
   const m = SHIP().minCrew;

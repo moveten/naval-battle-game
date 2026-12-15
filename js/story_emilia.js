@@ -64,10 +64,12 @@ const EmMaps = {
   // 지도책 화면 (해도 조각 대신)
   list(){
     const f = save.story, out = [];
-    if(f.startMap) out.push({ t:'처음 지도', nm:ITEMS[f.startMap].nm, where:'처음부터 가지고 있던 지도' });
+    // 검토한 지도는 측량사가 읽어 준 대략적인 좌표도 적음 (items.js reviewMap · save.mapGuess)
+    const at = id => { const q = (save.mapGuess || {})[id]; if(!q) return ''; const la = q.lat === 0 ? '적도' : `${q.lat > 0 ? '북위' : '남위'} ${Math.abs(q.lat)}°`; return ` · 검토: ${la}, ${q.lon >= 0 ? '동경' : '서경'} ${Math.abs(q.lon)}°`; };
+    if(f.startMap) out.push({ t:'처음 지도', nm:ITEMS[f.startMap].nm, where:`처음부터 가지고 있던 지도${at(f.startMap)}` });
     for(const id of f.mapOpen || []){
       const port = Maps.portOf(id), got = Items.count(id) || (save.mapsGot || {})[id];
-      out.push({ t:'지도 소식', nm:ITEMS[id].nm, where: got ? '손에 넣었어요' : port ? `${portName(port)} 잡화점` : '탐험지 어딘가' });
+      out.push({ t:'지도 소식', nm:ITEMS[id].nm, where: got ? `손에 넣었어요${at(id)}` : port ? `${portName(port)} 잡화점` : '탐험지 어딘가' });
     }
     return out;
   },

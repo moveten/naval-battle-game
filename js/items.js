@@ -55,7 +55,7 @@ const ITEMS = {
   compass:   { nm:'나침반', slot:'tool', g:'c', fx:{ speed:.03, find:.05 }, price:170, shop:['eu', 'in', 'cn', 'am'], ds:'바늘이 늘 북쪽을 가리킨다.' },
   crossstaff:{ nm:'직각기', slot:'tool', g:'u', fx:{ speed:.02, find:.15 }, price:480, shop:['eu'], ds:'별의 높이를 재어 위도를 알아내는 막대.' },
   astrolabe: { nm:'아스트롤라베', slot:'tool', g:'u', fx:{ speed:.05, find:.08 }, price:520, shop:['eu', 'me', 'in'], ds:'해와 별로 위치를 재는 놋쇠 원반.' },
-  portolan:  { nm:'포르톨라노 해도', slot:'tool', g:'e', fx:{ speed:.06, find:.20, sup:.08 }, ds:'해안선과 바람 길을 꼼꼼히 그린 옛 해도.' },
+  portolan:  { nm:'포르톨라노 해도', slot:'tool', g:'e', fx:{ speed:.04, find:.12, sup:.06 }, ds:'해안선과 바람 길을 꼼꼼히 그린 옛 해도.' },
   zhenghe:   { nm:'정화의 나침반', slot:'tool', g:'l', fx:{ speed:.10, find:.20, sup:.15 }, ds:'200년 전 명나라 함대를 이끈 정화가 쓰던 나침반이라 전해진다.' },
   magellan:  { nm:'마젤란의 아스트롤라베', slot:'tool', g:'l', fx:{ speed:.08, find:.30, sup:.05 }, ds:'1521년 막탄 섬에서 쓰러진 마젤란이 지녔던 아스트롤라베라 전해진다.' },
   // ---- 부적 ----
@@ -171,7 +171,7 @@ const Items = {
   // 그 등급의 물건 하나 (전설·아버지 단검 제외, 일반 등급은 소모품도 나옴)
   rollItem(tier, explore){
     const g = this.rollGrade(tier, explore);
-    const pool = Object.keys(ITEMS).filter(id => ITEMS[id].g === g && id !== 'fdagger' && id !== 'bcompass' && !ITEMS[id].map); // 보물지도는 정해진 곳에서만
+    const pool = Object.keys(ITEMS).filter(id => ITEMS[id].g === g && !STARTER_ITEMS.has(id) && !ITEMS[id].nosell && !ITEMS[id].map); // 주인공 처음 장비·팔 수 없는 물건·보물지도는 탐험에서 안 나옴
     return pool[Math.floor(Math.random() * pool.length)];
   },
   // 백병전 승리 전리품: 보통 25%, 보스는 반드시 좋은 물건
@@ -478,6 +478,8 @@ for(const s of SITES){
   s.zone = ZONE[near.id]; // 같은 지역 항구 주점에서 소문을 들을 수 있음
 }
 // 이야기에서 들은 탐험지 (곁가지 이야기가 그곳을 말해 줌)
+// 주인공 처음 장비 (탐험에서 안 나옴)
+const STARTER_ITEMS = new Set(Object.values(HEROES).flatMap(h => Object.values(h.eq)).filter(Boolean));
 const STORY_SITES = { kibir:() => !!(save.side && save.side.sebastian) };
 
 // ---------- 이번 이야기에 나오는 탐험지 ----------
@@ -607,8 +609,8 @@ const Explore = {
       ...(legendLeft ? [[HEROES[HERO_ID()].mates[0], save.hero === 'blom' && s.hintB ? s.hintB : s.hint], ['sys', `${ITEMS['tmap_' + s.id].nm}${josa(ITEMS['tmap_' + s.id].nm, '이', '가')} 이곳을 가리키고 있다.`]] : []),
       ['sys', `깊이 탐험: ${DEEP_DAYS}일 · 성공 ${pct(true)} / 가볍게: ${SAFE_DAYS}일 · 성공 ${pct(false)}${legendLeft ? ' · 전설은 깊이 탐험해야 찾을 수 있어요' : ''}`],
       { choice:[
-        { t:`깊이 들어간다 (${DEEP_DAYS}일 · 위험하지만 좋은 물건)`, reply:[{ run:() => this.result(sea, s, true) }] },
-        { t:`가장자리만 살핀다 (${SAFE_DAYS}일 · 안전)`, reply:[{ run:() => this.result(sea, s, false) }] },
+        { t:`깊이 들어간다 (${DEEP_DAYS}일 · 위험하지만 좋은 물건)`, reply:[{ run:() => this.logged(s, true, this.result(sea, s, true)) }] },
+        { t:`가장자리만 살핀다 (${SAFE_DAYS}일 · 안전)`, reply:[{ run:() => this.logged(s, false, this.result(sea, s, false)) }] },
         { t:'그냥 지나간다', reply:[] },
       ]},
     ]);
@@ -667,6 +669,12 @@ const Explore = {
     const gold = Math.round((20 + Math.random() * 40) * s.tier * (deep ? 2 : 1));
     addGold(gold);
     out.push(['sys', `${days}일이 지났다 · 얻은 것: ${got.join(', ')} · 금화 +${gold}`]);
+    return out;
+  },
+  // 탐험일지에 결과 남기기 (sys · title 줄)
+  logged(s, deep, out){
+    const info = out.filter(o => o[0] === 'sys' || o[0] === 'title').map(o => o[1]).join(' · ');
+    Log.add(`${s.nm} · ${deep ? '깊이' : '가볍게'} 탐험 · ${info}`, 'explore'); persist();
     return out;
   },
   giveLegend(sea, s, st){
